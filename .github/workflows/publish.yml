@@ -1,0 +1,116 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: SDK to publish
+        type: choice
+        options: [node, python, php, go]
+      version:
+        description: Version, without the leading v (must match the version in the package)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.sdk }}
+  cancel-in-progress: false
+
+jobs:
+  check-version:
+    name: Version matches the package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Publish from main, not ${GITHUB_REF}"
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Compare
+        env:
+          SDK: ${{ inputs.sdk }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          case "$SDK" in
+            node)   found=$(node -p "require('./node/package.json').version") ;;
+            python) found=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' python/src/reportei_connect/_version.py) ;;
+            php)    found=$(sed -n "s/.*const VERSION = '\(.*\)';/\1/p" php/src/Connect.php) ;;
+            go)     found=$(sed -n 's/^const Version = "\(.*\)"/\1/p' go/connect.go) ;;
+          esac
+          if [ "$found" != "$VERSION" ]; then
+            echo "::error::$SDK is at version '$found' in the code, not '$VERSION'"
+            exit 1
+          fi
+
+  node:
+    if: inputs.sdk == 'node'
+    needs: check-version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  python:
+    if: inputs.sdk == 'python'
+    needs: check-version
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test and build
+        working-directory: python
+        run: |
+          pip install -e ".[dev]" build
+          pytest
+          python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist
+
+  tag:
+    name: Tag the release
+    # For PHP and Go the tag is the release: Packagist and the Go proxy read it from this repository.
+    needs: [check-version, node, python]
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag
+        env:
+          SDK: ${{ inputs.sdk }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          # Packagist only understands plain vX.Y.Z tags; Go wants go/vX.Y.Z for a module in go/.
+          case "$SDK" in
+            php) tag="v$VERSION" ;;
+            *)   tag="$SDK/v$VERSION" ;;
+          esac
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"

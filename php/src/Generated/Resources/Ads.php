@@ -1,0 +1,1518 @@
+<?php
+
+// Generated from spec/openapi.json by codegen. Do not edit.
+
+declare(strict_types=1);
+
+namespace Reportei\Connect\Generated\Resources;
+
+use Reportei\Connect\Core\ApiResource;
+
+/** Ad management in your customers' ad accounts. */
+final class Ads extends ApiResource
+{
+    /**
+     * Lists the campaigns of all your customers
+     *
+     * Your account overview: what Connect stores, like `source=connect` on `GET /ads/campaigns`,
+     * across all your customers and with just the API key, no `x-customer-token`.
+     *
+     * GET /merchants/ads/campaigns
+     *
+     * @param array{
+     *     customer?: string,
+     *     customer_integration?: string,
+     *     status?: 'active'|'paused',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListMerchantAdsCampaignsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listMerchantAdsCampaigns(array $params = [], array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/merchants/ads/campaigns', 'query' => ['customer', 'customer_integration', 'status', 'effective_status', 'include_deleted', 'page', 'per_page', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => false],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listMerchantAdsCampaigns()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer?: string,
+     *     customer_integration?: string,
+     *     status?: 'active'|'paused',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> AdsCampaign items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listMerchantAdsCampaignsAll(array $params = [], array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'page'],
+            fn (array $page): mixed => $this->listMerchantAdsCampaigns([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * Lists the ad sets of all your customers
+     *
+     * Your account overview: what Connect stores, like `source=connect` on `GET /ads/adsets`, across
+     * all your customers and with just the API key, no `x-customer-token`.
+     *
+     * GET /merchants/ads/adsets
+     *
+     * @param array{
+     *     customer?: string,
+     *     customer_integration?: string,
+     *     status?: 'active'|'paused',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     campaign_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListMerchantAdsAdsetsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listMerchantAdsAdsets(array $params = [], array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/merchants/ads/adsets', 'query' => ['customer', 'customer_integration', 'status', 'effective_status', 'campaign_id', 'include_deleted', 'page', 'per_page', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => false],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listMerchantAdsAdsets()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer?: string,
+     *     customer_integration?: string,
+     *     status?: 'active'|'paused',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     campaign_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> AdsAdset items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listMerchantAdsAdsetsAll(array $params = [], array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'page'],
+            fn (array $page): mixed => $this->listMerchantAdsAdsets([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * Lists the ads of all your customers
+     *
+     * Your account overview: what Connect stores, like `source=connect` on `GET /ads`, across all your
+     * customers and with just the API key, no `x-customer-token`.
+     *
+     * GET /merchants/ads
+     *
+     * @param array{
+     *     customer?: string,
+     *     customer_integration?: string,
+     *     status?: 'active'|'paused',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     campaign_id?: string,
+     *     adset_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListMerchantAdsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listMerchantAds(array $params = [], array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/merchants/ads', 'query' => ['customer', 'customer_integration', 'status', 'effective_status', 'campaign_id', 'adset_id', 'include_deleted', 'page', 'per_page', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => false],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listMerchantAds()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer?: string,
+     *     customer_integration?: string,
+     *     status?: 'active'|'paused',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     campaign_id?: string,
+     *     adset_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> AdsAd items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listMerchantAdsAll(array $params = [], array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'page'],
+            fn (array $page): mixed => $this->listMerchantAds([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * The vocabulary of an ads integration
+     *
+     * What the integration accepts, level by level: the values of the common fields and the block only
+     * it knows. Does not depend on a connection.
+     *
+     * GET /ads/options
+     *
+     * @param array{integration_slug: 'facebook_ads'|'google_adwords'|'tiktok_ads'} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> AdsOptions.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function getAdsOptions(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/options', 'query' => ['integration_slug'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Lists campaigns
+     *
+     * Reads from the Connect database by default (`source=connect`): what Connect created or has
+     * already written in this account, like `GET /posts`. With `source=external`, reads the account
+     * live.
+     *
+     * GET /ads/campaigns
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     status?: 'active'|'paused',
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsCampaignsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsCampaigns(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/campaigns', 'query' => ['customer_integration', 'source', 'effective_status', 'status', 'include_deleted', 'page', 'per_page', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listAdsCampaigns()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     status?: 'active'|'paused',
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> AdsCampaign items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsCampaignsAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'page'],
+            fn (array $page): mixed => $this->listAdsCampaigns([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * Creates a campaign
+     *
+     * Created **paused** without `status`. With `budget`, the budget sits on the campaign (CBO);
+     * without it, on each ad set (ABO).
+     *
+     * POST /ads/campaigns
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     status?: 'active'|'paused',
+     *     budget?: array<string, mixed>|null,
+     *     facebook_ads?: array<string, mixed>,
+     *     google_adwords?: array<string, mixed>,
+     *     tiktok_ads?: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> CreateAdsCampaignResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function createAdsCampaign(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/campaigns', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * A campaign
+     *
+     * From the Connect database by default; with `source=external`, live. With `source=connect`, an
+     * object Connect does not store responds 404.
+     *
+     * GET /ads/campaigns/{id}
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> GetAdsCampaignResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function getAdsCampaign(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/campaigns/{id}', 'query' => ['customer_integration', 'source', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Updates a campaign
+     *
+     * Works for any campaign in the account. One created outside Connect enters the database on this
+     * write (`origin: imported`). Budget on an ABO campaign responds `409 budget_level_mismatch`.
+     *
+     * PATCH /ads/campaigns/{id}
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name?: string,
+     *     status?: 'active'|'paused',
+     *     budget?: array<string, mixed>|null,
+     *     facebook_ads?: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> UpdateAdsCampaignResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function updateAdsCampaign(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'PATCH', 'path' => '/ads/campaigns/{id}', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'optional', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Deletes a campaign
+     *
+     * Takes its ad sets and ads with it, in the integration and in the Connect database.
+     *
+     * DELETE /ads/campaigns/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> AdsDeleted.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deleteAdsCampaign(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'DELETE', 'path' => '/ads/campaigns/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => 'optional', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Duplicates a campaign
+     *
+     * Copies the campaign **without** its ad sets and ads: the copy keeps the objective, budget level
+     * (CBO/ABO) and special categories, and gets the requested name. It is created paused; `status:
+     * active` activates it once it exists.
+     *
+     * POST /ads/campaigns/{id}/duplicate
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     status?: 'paused'|'active',
+     *     budget?: array<string, mixed>|null
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> DuplicateCampaignResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function duplicateCampaign(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/campaigns/{id}/duplicate', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Duplicates an ad set
+     *
+     * Copies the ad set **without** its ads, into the `campaign_id` campaign (or into its own
+     * campaign, without it). Audience, placements, optimization and promoted object come from the
+     * source; name, budget and schedule can change. It is created paused; `status: active` activates
+     * it once it exists.
+     *
+     * POST /ads/adsets/{id}/duplicate
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     status?: 'paused'|'active',
+     *     campaign_id?: string,
+     *     budget?: array<string, mixed>|null,
+     *     schedule?: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> DuplicateAdsetResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function duplicateAdset(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/adsets/{id}/duplicate', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Lists ad sets
+     *
+     * Reads from the Connect database by default (`source=connect`): what Connect created or has
+     * already written in this account, like `GET /posts`. With `source=external`, reads the account
+     * live.
+     *
+     * GET /ads/adsets
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     status?: 'active'|'paused',
+     *     campaign_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsAdsetsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsAdsets(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/adsets', 'query' => ['customer_integration', 'source', 'effective_status', 'status', 'campaign_id', 'include_deleted', 'page', 'per_page', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listAdsAdsets()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     status?: 'active'|'paused',
+     *     campaign_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> AdsAdset items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsAdsetsAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'page'],
+            fn (array $page): mixed => $this->listAdsAdsets([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * Creates an ad set
+     *
+     * In an existing campaign. Created **paused** without `status`. Budget on an ad set of a CBO
+     * campaign responds `409 budget_level_mismatch`.
+     *
+     * POST /ads/adsets
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     campaign_id: string,
+     *     name: string,
+     *     status?: 'active'|'paused',
+     *     budget?: array<string, mixed>|null,
+     *     schedule?: array<string, mixed>,
+     *     targeting?: array<string, mixed>,
+     *     facebook_ads?: array<string, mixed>,
+     *     tiktok_ads?: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> CreateAdsAdsetResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function createAdsAdset(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/adsets', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * An ad set
+     *
+     * From the Connect database by default; with `source=external`, live. With `source=connect`, an
+     * object Connect does not store responds 404.
+     *
+     * GET /ads/adsets/{id}
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> GetAdsAdsetResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function getAdsAdset(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/adsets/{id}', 'query' => ['customer_integration', 'source', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Updates an ad set
+     *
+     * Works for any ad set in the account. Budget on an ad set of a CBO campaign responds `409
+     * budget_level_mismatch`.
+     *
+     * PATCH /ads/adsets/{id}
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name?: string,
+     *     status?: 'active'|'paused',
+     *     budget?: array<string, mixed>|null,
+     *     schedule?: array<string, mixed>,
+     *     targeting?: array<string, mixed>,
+     *     facebook_ads?: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> UpdateAdsAdsetResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function updateAdsAdset(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'PATCH', 'path' => '/ads/adsets/{id}', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'optional', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Deletes an ad set
+     *
+     * Takes its ads with it.
+     *
+     * DELETE /ads/adsets/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> AdsDeleted.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deleteAdsAdset(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'DELETE', 'path' => '/ads/adsets/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => 'optional', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Lists ads
+     *
+     * Reads from the Connect database by default (`source=connect`): what Connect created or has
+     * already written in this account, like `GET /posts`. With `source=external`, reads the account
+     * live.
+     *
+     * GET /ads
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     status?: 'active'|'paused',
+     *     campaign_id?: string,
+     *     adset_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAds(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads', 'query' => ['customer_integration', 'source', 'effective_status', 'status', 'campaign_id', 'adset_id', 'include_deleted', 'page', 'per_page', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listAds()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info',
+     *     status?: 'active'|'paused',
+     *     campaign_id?: string,
+     *     adset_id?: string,
+     *     include_deleted?: bool,
+     *     page?: int,
+     *     per_page?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> AdsAd items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'page'],
+            fn (array $page): mixed => $this->listAds([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * Creates an ad and the tree above it
+     *
+     * A single shape: each level uses an existing one (`{"id": …}`) or describes what will be created.
+     *
+     * POST /ads
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     status?: 'active'|'paused',
+     *     campaign?: array<string, mixed>,
+     *     adset: array<string, mixed>,
+     *     ad: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> CreateAdsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function createAds(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Boosts a post
+     *
+     * The same tree as `POST /ads`, with an ad that promotes an existing post. The creative comes from
+     * the post.
+     *
+     * POST /ads/boost
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     status?: 'active'|'paused',
+     *     campaign?: array<string, mixed>,
+     *     adset: array<string, mixed>,
+     *     ad: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> BoostAdsPostResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function boostAdsPost(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/boost', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Validates the tree without creating anything
+     *
+     * The same body as `POST /ads`. The integration validates each level; those that depend on a
+     * parent that doesn't exist yet come back `skipped`. Does not record an operation and does not
+     * need an `Idempotency-Key`.
+     *
+     * POST /ads/validate
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     status?: 'active'|'paused',
+     *     campaign?: array<string, mixed>,
+     *     adset: array<string, mixed>,
+     *     ad: array<string, mixed>
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> AdsValidation.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function validateAds(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/validate', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * An ad
+     *
+     * From the Connect database by default; with `source=external`, live. With `source=connect`, an
+     * object Connect does not store responds 404.
+     *
+     * GET /ads/{id}
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'connect'|'external',
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> GetAdResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function getAd(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/{id}', 'query' => ['customer_integration', 'source', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Updates an ad
+     *
+     * Name, status, and texts. A boosted ad cannot swap its creative
+     * (`boosted_creative_not_replaceable`), nor can an ad with text variations or a feed and story
+     * version (`asset_feed_creative_not_replaceable`).
+     *
+     * PATCH /ads/{id}
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name?: string,
+     *     status?: 'active'|'paused',
+     *     headline?: string|null,
+     *     body?: string,
+     *     description?: string|null,
+     *     link_url?: string,
+     *     call_to_action?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> UpdateAdResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function updateAd(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'PATCH', 'path' => '/ads/{id}', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'optional', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Deletes an ad
+     *
+     * The ad set and campaign remain.
+     *
+     * DELETE /ads/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> AdsDeleted.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deleteAd(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'DELETE', 'path' => '/ads/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => 'optional', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Duplicates an ad
+     *
+     * The copy is always created paused, in the same ad set.
+     *
+     * POST /ads/{id}/duplicate
+     *
+     * @param array{customer_integration: string, name?: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> DuplicateAdResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function duplicateAd(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/{id}/duplicate', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The pages the connection manages
+     *
+     * Each page includes the Instagram account linked to it, which is what an ad needs to publish
+     * through both.
+     *
+     * GET /ads/facebook_ads/pages
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsPagesResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsPages(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/pages', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The ad account's Instagram accounts
+     *
+     * The accounts this ad account can use to publish.
+     *
+     * GET /ads/facebook_ads/instagram-accounts
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsInstagramAccountsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsInstagramAccounts(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/instagram-accounts', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The organic content that can be boosted
+     *
+     * Without `source`, lists **Instagram media**, the only kind `creative.source_post_id` accepts.
+     * With `source=facebook`, lists the page's posts, which work for discovery but not for boosting.
+     *
+     * GET /ads/facebook_ads/posts
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     source?: 'instagram'|'facebook',
+     *     instagram_account_id?: string,
+     *     page_id?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsPostsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsPosts(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/posts', 'query' => ['customer_integration', 'source', 'instagram_account_id', 'page_id', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The ad account's image or video library
+     *
+     * The images or videos already in the ad account, newest first, as `media[]` names them (`hash` or
+     * `id`). Deleted images are left out.
+     *
+     * GET /ads/facebook_ads/library
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsCreativeLibraryResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsCreativeLibrary(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/library', 'query' => ['customer_integration', 'type', 'after', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listAdsCreativeLibrary()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> CreativeLibraryItem items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsCreativeLibraryAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'cursor', 'param' => 'after', 'items' => 'data', 'next' => ['paging', 'after']],
+            fn (array $page): mixed => $this->listAdsCreativeLibrary([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * The ad account's pixels
+     *
+     * A pixel's `id` goes in `adset.facebook_ads.promoted_object.pixel_id` of an ad set optimized for
+     * conversion.
+     *
+     * GET /ads/facebook_ads/pixels
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsPixelsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsPixels(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/pixels', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The events a pixel has recorded
+     *
+     * Count over the last **90 days**, the window the integration uses so rare events don't disappear.
+     *
+     * GET /ads/facebook_ads/pixels/{id}/events
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsPixelEventsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsPixelEvents(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/pixels/{id}/events', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Delivers a file to the ad account
+     *
+     * Delivers an image or a video to the account by URL (for example, the one from `POST /media`) and
+     * returns what ads use to reference it: the image's `hash` or the video's `id`. Deliver once per
+     * account and reuse it in as many ads as you want: that's how a creative with a feed version and a
+     * story version references each file. The image is ready immediately; the video starts as
+     * `processing` and can be used when `GET /ads/facebook_ads/videos/{id}` says `ready`. Connect
+     * stores nothing: store the `hash` or the `id` yourself.
+     *
+     * POST /ads/facebook_ads/media
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     url: string,
+     *     name?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> DeliverAdsMediaResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deliverAdsMedia(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/facebook_ads/media', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The processing of a delivered video
+     *
+     * Only answers for videos this account received via `POST /ads/facebook_ads/media`; any other `id`
+     * is `404`. Give the ad a video's `id` only when `status` is `ready`. `thumbnail_url` is a frame
+     * chosen by the network, used as the ad's thumbnail.
+     *
+     * GET /ads/facebook_ads/videos/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ShowAdsVideoResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function showAdsVideo(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/videos/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Delivers a file to the Google Ads account
+     *
+     * Delivers an image or a video to the Google Ads account and returns its `asset_id`, which ads
+     * name it by. An image is ready at once. A YouTube address (`youtu.be`, `youtube.com/watch`,
+     * `/shorts`) is imported as it is and is ready at once; any other video file is uploaded to
+     * YouTube through Google Ads, unlisted, and is usable once `GET /ads/google_adwords/videos/{id}`
+     * says `ready` and answers its `asset_id`. The upload to YouTube happens inside this request and
+     * has to finish within 60 seconds; for a large file, put it on YouTube and send its address.
+     *
+     * POST /ads/google_adwords/media
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     url: string,
+     *     name?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> DeliverGoogleAdsMediaResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deliverGoogleAdsMedia(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/google_adwords/media', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The processing of a video uploaded to Google Ads
+     *
+     * Only answers for videos this account received via `POST /ads/google_adwords/media`; any other
+     * `id` is `404`. Once `ready`, name the video in ads by `asset_id`.
+     *
+     * GET /ads/google_adwords/videos/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ShowGoogleAdsVideoResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function showGoogleAdsVideo(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/google_adwords/videos/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The account's custom conversions
+     *
+     * A conversion's `id` goes in `adset.facebook_ads.promoted_object.custom_conversion_id`.
+     *
+     * GET /ads/facebook_ads/custom-conversions
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsCustomConversionsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsCustomConversions(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/facebook_ads/custom-conversions', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Creates a custom conversion
+     *
+     * Defines a custom conversion by the rule that triggers it. The created conversion appears in the
+     * next listing without `refresh`.
+     *
+     * POST /ads/facebook_ads/custom-conversions
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     name: string,
+     *     pixel_id: string,
+     *     rule: mixed,
+     *     event_type?: 'add_payment_info'|'add_to_cart'|'add_to_wishlist'|'complete_registration'|'contact'|'content_view'|'customize_product'|'donate'|'find_location'|'initiated_checkout'|'lead'|'other'|'purchase'|'schedule'|'search'|'start_trial'|'submit_application'|'subscribe'
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> CreateAdsCustomConversionResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function createAdsCustomConversion(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/facebook_ads/custom-conversions', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The account's custom audiences
+     *
+     * Read-only. Creating audiences and uploading user lists are not part of this version.
+     *
+     * GET /ads/audiences
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListAdsAudiencesResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listAdsAudiences(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/audiences', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Searches interests, places, and behaviors
+     *
+     * Resolves a term into the ids targeting expects. **This is what takes `targeting.interests` out
+     * of "the merchant has to already know the id".**
+     *
+     * GET /ads/targeting/search
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'interest'|'geo'|'behavior'|'language',
+     *     q?: string,
+     *     country_code?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> SearchAdsTargetingResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function searchAdsTargeting(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/targeting/search', 'query' => ['customer_integration', 'type', 'q', 'country_code', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The Google Ads account's image or YouTube video library
+     *
+     * The images or YouTube videos already in the Google Ads account, newest first, with the
+     * `asset_id` ads name them by (`ad.google_adwords.images[].asset_id`, `video_asset_ids`).
+     *
+     * GET /ads/google_adwords/library
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListGoogleAdsCreativeLibraryResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listGoogleAdsCreativeLibrary(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/google_adwords/library', 'query' => ['customer_integration', 'type', 'after', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listGoogleAdsCreativeLibrary()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> CreativeLibraryItem items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listGoogleAdsCreativeLibraryAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'cursor', 'param' => 'after', 'items' => 'data', 'next' => ['paging', 'after']],
+            fn (array $page): mixed => $this->listGoogleAdsCreativeLibrary([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * The Google Ads account's conversion actions
+     *
+     * The enabled conversion actions of the account. Only on a Google Ads connection; any other
+     * answers `422 ads_unsupported_operation`.
+     *
+     * GET /ads/google_adwords/conversion-actions
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListGoogleAdsConversionActionsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listGoogleAdsConversionActions(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/google_adwords/conversion-actions', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Delivers a file to the TikTok Ads account
+     *
+     * Delivers an image or a video to the TikTok Ads account, which fetches it from the address. An
+     * image answers its `image_id` at once, for `ad.tiktok_ads.cover_image_id`. A video answers its
+     * `id`, which is the `video_id` ads name it by once `GET /ads/tiktok_ads/videos/{id}` says
+     * `ready`; TikTok usually takes from 30 seconds to 5 minutes.
+     *
+     * POST /ads/tiktok_ads/media
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     url: string,
+     *     name?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> DeliverTikTokAdsMediaResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deliverTikTokAdsMedia(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/tiktok_ads/media', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The processing of a video delivered to TikTok Ads
+     *
+     * Only answers for videos this account received via `POST /ads/tiktok_ads/media`; any other `id`
+     * is `404`. Once `ready`, name the video in ads by this `id`.
+     *
+     * GET /ads/tiktok_ads/videos/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ShowTikTokAdsVideoResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function showTikTokAdsVideo(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/tiktok_ads/videos/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The TikTok Ads account's image or video library
+     *
+     * The images or videos already in the TikTok Ads account, newest first, with the `image_id` or
+     * `video_id` ads name them by (`ad.tiktok_ads.cover_image_id`, `ad.tiktok_ads.video_id`).
+     *
+     * GET /ads/tiktok_ads/library
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListTikTokAdsCreativeLibraryResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listTikTokAdsCreativeLibrary(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/tiktok_ads/library', 'query' => ['customer_integration', 'type', 'after', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listTikTokAdsCreativeLibrary()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array<string, mixed>> CreativeLibraryItem items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listTikTokAdsCreativeLibraryAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'cursor', 'param' => 'after', 'items' => 'data', 'next' => ['paging', 'after']],
+            fn (array $page): mixed => $this->listTikTokAdsCreativeLibrary([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * The TikTok Ads account's identities
+     *
+     * The TikTok accounts an ad can run as, for `ad.tiktok_ads.identity_id` and `identity_type`. Only
+     * on a TikTok Ads connection; any other answers `422 ads_unsupported_operation`.
+     *
+     * GET /ads/tiktok_ads/identities
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array<string, mixed> ListTikTokAdsIdentitiesResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listTikTokAdsIdentities(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/tiktok_ads/identities', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+}

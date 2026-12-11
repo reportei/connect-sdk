@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reportei-connect"
+dynamic = ["version"]
+description = "Official Python client for the Reportei Connect API."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+keywords = ["reportei", "connect", "oauth", "social media", "metrics", "ads", "api"]
+dependencies = [
+    "httpx>=0.27,<1",
+    "typing_extensions>=4.7",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "respx", "mypy"]
+
+[project.urls]
+Homepage = "https://developers.reportei.com/connect/sdks/python"
+Source = "https://github.com/reportei/connect-sdk/tree/main/python"
+Issues = "https://github.com/reportei/connect-sdk/issues"
+Documentation = "https://developers.reportei.com/connect/sdks/python"
+
+[tool.hatch.version]
+path = "src/reportei_connect/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reportei_connect"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+mypy_path = "src"
+files = ["src", "examples"]

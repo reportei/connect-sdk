@@ -1,0 +1,87 @@
+{
+  "pagination": {
+    "page": {
+      "operation": "customers.listCustomers",
+      "pages": [
+        {
+          "data": [{ "uuid": "c-1", "name": "Cliente 1" }, { "uuid": "c-2", "name": "Cliente 2" }],
+          "meta": { "current_page": 1, "from": 1, "last_page": 2, "path": "https://connect.reportei.com/api/customers", "per_page": 2, "to": 2, "total": 3, "sortBy": null, "descending": false }
+        },
+        {
+          "data": [{ "uuid": "c-3", "name": "Cliente 3" }],
+          "meta": { "current_page": 2, "from": 3, "last_page": 2, "path": "https://connect.reportei.com/api/customers", "per_page": 2, "to": 3, "total": 3, "sortBy": null, "descending": false }
+        }
+      ],
+      "items": ["c-1", "c-2", "c-3"],
+      "requests": ["page=1", "page=2"]
+    },
+    "ads_page": {
+      "operation": "ads.listAdsCampaigns",
+      "pages": [
+        {
+          "data": [{ "id": "120200000000001" }, { "id": "120200000000002" }],
+          "links": { "first": null, "last": null, "prev": null, "next": "https://connect.reportei.com/api/ads/campaigns?page=2" },
+          "meta": { "current_page": 1, "per_page": 2, "source": "external" }
+        },
+        {
+          "data": [{ "id": "120200000000003" }],
+          "links": { "first": null, "last": null, "prev": "https://connect.reportei.com/api/ads/campaigns?page=1", "next": null },
+          "meta": { "current_page": 2, "per_page": 2, "source": "external" }
+        }
+      ],
+      "items": ["120200000000001", "120200000000002", "120200000000003"],
+      "requests": ["page=1", "page=2"]
+    },
+    "cursor_paging": {
+      "operation": "ads.listAdsCreativeLibrary",
+      "pages": [
+        { "data": [{ "id": "img-1" }, { "id": "img-2" }], "paging": { "after": "QVFIUk1" }, "meta": { "cached": false, "cached_at": null } },
+        { "data": [{ "id": "img-3" }], "paging": { "after": null }, "meta": { "cached": false, "cached_at": null } }
+      ],
+      "items": ["img-1", "img-2", "img-3"],
+      "requests": ["", "after=QVFIUk1"]
+    },
+    "cursor_next": {
+      "operation": "posts.listInstagramAudios",
+      "pages": [
+        { "audios": [{ "id": "a-1" }, { "id": "a-2" }], "next_cursor": "eyJvZmZzZXQiOjJ9" },
+        { "audios": [{ "id": "a-3" }], "next_cursor": null }
+      ],
+      "items": ["a-1", "a-2", "a-3"],
+      "requests": ["", "after=eyJvZmZzZXQiOjJ9"]
+    }
+  },
+  "errors": {
+    "unauthenticated": {
+      "status": 401,
+      "body": { "message": "Unauthenticated.", "error_code": "authentication_failed" },
+      "class": "AuthenticationError"
+    },
+    "forbidden": {
+      "status": 403,
+      "body": { "message": "This action is unauthorized.", "error_code": "forbidden" },
+      "class": "PermissionDeniedError"
+    },
+    "conflict": {
+      "status": 409,
+      "body": { "message": "A post with this external_reference was already published to this account.", "error_code": "post_already_published", "post_uuid": "8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d" },
+      "class": "ConflictError"
+    },
+    "validation": {
+      "status": 422,
+      "body": { "message": "The given data was invalid.", "error_code": "validation_error", "errors": { "name": ["The name field is required."] } },
+      "class": "ValidationError"
+    },
+    "rate_limited": {
+      "status": 429,
+      "headers": { "Retry-After": "42" },
+      "body": { "message": "Too many requests: up to 60 per minute on this endpoint. Retry after 42 seconds.", "error_code": "too_many_requests", "window": "minute", "limit": 60, "retry_after": 42 },
+      "class": "RateLimitError"
+    },
+    "server": {
+      "status": 500,
+      "body": { "message": "Some error occurred while processing your request. Please try again.", "error_code": "unexpected_error" },
+      "class": "InternalServerError"
+    }
+  }
+}
