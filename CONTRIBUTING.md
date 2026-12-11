@@ -56,7 +56,7 @@ The **Publish** workflow runs by hand from `main`, one language at a time, with 
 Before the first release:
 
 - the repository is public: Packagist and the Go proxy can't read a private one;
-- the `@reportei` scope on npm and the `NPM_TOKEN` secret;
+- the `reportei` organization on npm. npm publishes through trusted publishing, with no token, but it's set up on a package that already exists: publish the first version of `@reportei/connect` by hand (`npm publish --access public` in `node/`, with 2FA), then add a trusted publisher in the package settings for `reportei/connect-sdk` and `publish.yml`;
 - the `reportei-connect` project on PyPI with trusted publishing for this repository, the `publish.yml` workflow and the `pypi` environment;
 - `reportei/connect-php` registered on Packagist from this repository, with the GitHub hook so new tags show up;
 - for the spec sync: "Allow GitHub Actions to create and approve pull requests" in the repository settings, and a `SPEC_SYNC_TOKEN` secret if its pull requests should start CI on their own.
