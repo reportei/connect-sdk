@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   APIConnectionError,
+  APIError,
   APITimeoutError,
   AuthenticationError,
   Connect,
@@ -26,6 +27,7 @@ interface Sent {
   url: URL;
   headers: Headers;
   body: unknown;
+  redirect?: RequestRedirect;
 }
 
 type Reply = { status?: number; body?: unknown; headers?: Record<string, string> } | Error;
@@ -40,6 +42,7 @@ function fakeFetch(replies: Reply[]) {
       url: new URL(String(input)),
       headers,
       body: typeof body === "string" ? JSON.parse(body) : body,
+      redirect: init?.redirect,
     });
     const reply = replies.shift() ?? { status: 200, body: {} };
     if (reply instanceof Error) throw reply;
@@ -234,6 +237,19 @@ describe("idempotency and retries", () => {
     const { client: c, sent } = client([{ status: 429, body: {}, headers: { "Retry-After": "0" } }, { body: { data: [] } }]);
     await c.customers.listCustomers();
     expect(sent).toHaveLength(2);
+  });
+});
+
+describe("redirects", () => {
+  it("does not follow a redirect, so the customer token never reaches another host", async () => {
+    const { client: c, sent } = client([{ status: 302, headers: { Location: "https://elsewhere.example/steal" } }], {
+      customerToken: "ct_secret",
+    });
+    const error = await c.customers.listCustomers().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(APIError);
+    expect((error as APIError).status).toBe(302);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].redirect).toBe("manual");
   });
 });
 

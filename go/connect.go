@@ -6,6 +6,7 @@ package connect
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -50,10 +51,28 @@ func NewClient(opts ...Option) (*Client, error) {
 }
 
 func newClient(cfg config) *Client {
+	cfg.httpClient = withoutRedirects(cfg.httpClient)
 	c := &Client{config: cfg}
 	c.resources = newResources(c)
 	return c
 }
+
+// withoutRedirects returns a copy of hc that hands back a redirect instead of following it.
+// Go drops Authorization on a redirect to another host, but x-customer-token would go along.
+func withoutRedirects(hc *http.Client) *http.Client {
+	c := *hc
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &c
+}
+
+// String describes the client without the API key and the customer token, so logging it
+// never leaks them.
+func (c Client) String() string {
+	return fmt.Sprintf("connect.Client{BaseURL: %q, CustomerToken: %t}", c.config.baseURL, c.config.customerToken != "")
+}
+
+// GoString keeps %#v from printing the credentials too.
+func (c Client) GoString() string { return c.String() }
 
 // WithCustomerToken returns a copy of the client that sends x-customer-token on the
 // operations scoped to one customer.

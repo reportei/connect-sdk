@@ -256,7 +256,7 @@ abstract class BaseClient
             }
 
             try {
-                $response = $this->http->send($request, ['timeout' => $timeout, 'http_errors' => false]);
+                $response = $this->http->send($request, ['timeout' => $timeout, 'http_errors' => false, 'allow_redirects' => false]);
             } catch (BadResponseException $e) {
                 $response = $e->getResponse();
             } catch (GuzzleException $e) {

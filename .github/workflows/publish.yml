@@ -50,6 +50,8 @@ jobs:
     if: inputs.sdk == 'node'
     needs: check-version
     runs-on: ubuntu-latest
+    # Required reviewers on this environment keep anyone with write access from publishing alone.
+    environment: npm
     permissions:
       contents: read
       id-token: write
@@ -88,7 +90,7 @@ jobs:
           pip install -e ".[dev]" build
           pytest
           python -m build
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: python/dist
 

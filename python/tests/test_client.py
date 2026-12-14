@@ -7,6 +7,7 @@ import pytest
 
 from reportei_connect import (
     APIConnectionError,
+    APIError,
     AuthenticationError,
     ConflictError,
     Connect,
@@ -206,6 +207,14 @@ def error_cases() -> List[str]:
 
 
 class TestErrors:
+    def test_does_not_follow_redirects(self, api: Api) -> None:
+        sent = api([{"status": 302, "headers": {"Location": "https://elsewhere.example/steal"}}, {"body": {}}])
+        client = make_client(customer_token="ct_secret", http_client=httpx.Client(follow_redirects=True))
+        with pytest.raises(APIError) as caught:
+            client.customers.list_customers()
+        assert caught.value.status_code == 302
+        assert len(sent) == 1
+
     @pytest.mark.parametrize("name", error_cases())
     def test_maps_the_status_to_its_class(self, name: str, api: Api, fixtures: Dict[str, Any]) -> None:
         error = fixtures["errors"][name]

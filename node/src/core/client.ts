@@ -136,7 +136,7 @@ export abstract class BaseClient {
       let response: Response;
       let text: string;
       try {
-        ({ response, text } = await fetchAndRead(fetchImpl, url, { method: spec.method, headers, body }, timeout, options.signal));
+        ({ response, text } = await fetchAndRead(fetchImpl, url, { method: spec.method, headers, body, redirect: "manual" }, timeout, options.signal));
       } catch (error) {
         if (options.signal?.aborted) throw error;
         if (attempt < maxRetries) {

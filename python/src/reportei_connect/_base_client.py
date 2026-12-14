@@ -242,7 +242,7 @@ class SyncAPIClient(_BaseClient):
         attempt = 0
         while True:
             try:
-                response = self._http.send(self._build_request(self._http, p))
+                response = self._http.send(self._build_request(self._http, p), follow_redirects=False)
             except httpx.TransportError as error:
                 if attempt < p.max_retries:
                     _sleep(_backoff(attempt))
@@ -311,7 +311,7 @@ class AsyncAPIClient(_BaseClient):
         attempt = 0
         while True:
             try:
-                response = await self._http.send(self._build_request(self._http, p))
+                response = await self._http.send(self._build_request(self._http, p), follow_redirects=False)
             except httpx.TransportError as error:
                 if attempt < p.max_retries:
                     await _async_sleep(_backoff(attempt))

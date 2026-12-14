@@ -378,6 +378,22 @@ final class ClientTest extends TestCase
         }
     }
 
+    public function testDoesNotFollowRedirects(): void
+    {
+        $c = $this->client([
+            $this->reply(302, null, ['Location' => 'https://elsewhere.example/steal']),
+            $this->reply(),
+        ])->withCustomerToken('ct_secret');
+
+        try {
+            $c->customers->listCustomers();
+            $this->fail('A redirect must not succeed');
+        } catch (ApiException $e) {
+            $this->assertSame(302, $e->status);
+        }
+        $this->assertCount(1, $this->sent);
+    }
+
     public function testReadsTheOpenAiErrorFormat(): void
     {
         $body = ['error' => ['message' => 'No key for this provider.', 'type' => 'invalid_request_error', 'code' => 'llm_credential_missing']];

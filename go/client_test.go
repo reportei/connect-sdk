@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -129,6 +130,29 @@ func TestReadsKeyFromEnvironment(t *testing.T) {
 	t.Setenv("REPORTEI_CONNECT_API_KEY", "")
 	if _, err := NewClient(); err == nil {
 		t.Fatal("expected an error without a key")
+	}
+}
+
+func TestPrintingTheClientHidesCredentials(t *testing.T) {
+	c, err := NewClient(WithAPIKey("sk_secret"), WithCustomerToken("ct_secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := fmt.Sprintf("%v %+v %#v %v %+v %#v %+v", c, c, c, *c, *c, *c, c.Customers)
+	if strings.Contains(out, "sk_secret") || strings.Contains(out, "ct_secret") {
+		t.Fatalf("credentials in %s", out)
+	}
+}
+
+func TestDoesNotFollowRedirects(t *testing.T) {
+	var elsewhere int
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { elsewhere++ }))
+	t.Cleanup(other.Close)
+	api := newFakeAPI(t, reply{status: 302, headers: map[string]string{"Location": other.URL + "/steal"}})
+	_, err := api.client(t, WithCustomerToken("ct_secret")).Customers.ListCustomers(ctx, nil)
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != 302 || elsewhere != 0 {
+		t.Fatalf("err = %v, requests elsewhere = %d", err, elsewhere)
 	}
 }
 
