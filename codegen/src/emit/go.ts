@@ -116,6 +116,40 @@ function requestOnlyTypes(api: Api, ops: Operation[]): Set<string> {
   return new Set([...sent].filter((n) => !received.has(n)));
 }
 
+/**
+ * Gives every string enum written inline on a field a named type of its own, `<Struct><Field>`,
+ * so it gets constants like the enums the spec names.
+ */
+function nameInlineEnums(types: NamedType[]): NamedType[] {
+  const taken = new Set(types.map((t) => t.name));
+  const out: NamedType[] = [];
+  for (const t of types) {
+    if (!t.object) {
+      out.push(t);
+      continue;
+    }
+    const extra: NamedType[] = [];
+    const names = uniqueFieldNames(t.object.properties);
+    const lift = (node: TypeNode, name: string, description?: string): TypeNode => {
+      if (node.kind === "string" && node.enum) {
+        let typeName = name;
+        while (taken.has(typeName)) typeName = `${typeName}Value`;
+        taken.add(typeName);
+        extra.push({ name: typeName, description, alias: node });
+        return { kind: "ref", name: typeName };
+      }
+      if (node.kind === "array") return { ...node, items: lift(node.items, name, description) };
+      if (node.kind === "union" && nonNull(node).length === 1) {
+        return { ...node, variants: node.variants.map((v) => (v.kind === "null" ? v : lift(v, name, description))) };
+      }
+      return node;
+    };
+    const properties = t.object.properties.map((p, i) => ({ ...p, type: lift(p.type, `${t.name}${names[i]}`, p.description) }));
+    out.push({ ...t, object: { ...t.object, properties } }, ...extra);
+  }
+  return out;
+}
+
 function emitTypes(api: Api, ops: Operation[]): { code: string; enums: Set<string>; structs: Set<string> } {
   const enums = new Set<string>();
   const structs = new Set<string>();
@@ -217,7 +251,7 @@ function gofmt(source: string, file: string): string {
 
 export function emitGo(api: Api): Record<string, string> {
   const ops = api.resources.flatMap((r) => r.operations);
-  const { code } = emitTypes(api, ops);
+  const { code } = emitTypes({ ...api, types: nameInlineEnums(api.types) }, ops);
   const header = `// ${HEADER}\n\npackage connect\n\n`;
 
   const types = gofmt(`${header}${code}`, "zz_generated_types.go");

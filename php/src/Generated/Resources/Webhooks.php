@@ -25,7 +25,26 @@ final class Webhooks extends WebhookHelpers
      * GET /webhooks/endpoints
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListWebhookEndpointsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id: string,
+     *         url: string,
+     *         description?: string|null,
+     *         events: list<string>,
+     *         active: bool,
+     *         disabled_at?: string|null,
+     *         disabled_reason?: 'failures'|'gone'|'manual'|null,
+     *         consecutive_failures: int,
+     *         first_failure_at?: string|null,
+     *         last_failure_at?: string|null,
+     *         last_success_at?: string|null,
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         secret?: string
+     *     }>,
+     *     available_events: list<string>,
+     *     limit: int
+     * } ListWebhookEndpointsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -55,7 +74,24 @@ final class Webhooks extends WebhookHelpers
      *     description?: string|null
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateWebhookEndpointResponse.
+     * @return array{
+     *     webhook_endpoint: array{
+     *         id: string,
+     *         url: string,
+     *         description?: string|null,
+     *         events: list<string>,
+     *         active: bool,
+     *         disabled_at?: string|null,
+     *         disabled_reason?: 'failures'|'gone'|'manual'|null,
+     *         consecutive_failures: int,
+     *         first_failure_at?: string|null,
+     *         last_failure_at?: string|null,
+     *         last_success_at?: string|null,
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         secret?: string
+     *     }
+     * } CreateWebhookEndpointResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -79,7 +115,24 @@ final class Webhooks extends WebhookHelpers
      * GET /webhooks/endpoints/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetWebhookEndpointResponse.
+     * @return array{
+     *     webhook_endpoint: array{
+     *         id: string,
+     *         url: string,
+     *         description?: string|null,
+     *         events: list<string>,
+     *         active: bool,
+     *         disabled_at?: string|null,
+     *         disabled_reason?: 'failures'|'gone'|'manual'|null,
+     *         consecutive_failures: int,
+     *         first_failure_at?: string|null,
+     *         last_failure_at?: string|null,
+     *         last_success_at?: string|null,
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         secret?: string
+     *     }
+     * } GetWebhookEndpointResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -109,7 +162,24 @@ final class Webhooks extends WebhookHelpers
      *     active?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateWebhookEndpointResponse.
+     * @return array{
+     *     webhook_endpoint: array{
+     *         id: string,
+     *         url: string,
+     *         description?: string|null,
+     *         events: list<string>,
+     *         active: bool,
+     *         disabled_at?: string|null,
+     *         disabled_reason?: 'failures'|'gone'|'manual'|null,
+     *         consecutive_failures: int,
+     *         first_failure_at?: string|null,
+     *         last_failure_at?: string|null,
+     *         last_success_at?: string|null,
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         secret?: string
+     *     }
+     * } UpdateWebhookEndpointResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -131,7 +201,9 @@ final class Webhooks extends WebhookHelpers
      * DELETE /webhooks/endpoints/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DeleteWebhookEndpointResponse.
+     * @return array{
+     *     success: bool
+     * } DeleteWebhookEndpointResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -155,7 +227,24 @@ final class Webhooks extends WebhookHelpers
      * POST /webhooks/endpoints/{uuid}/rotate-secret
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> RotateWebhookEndpointSecretResponse.
+     * @return array{
+     *     webhook_endpoint: array{
+     *         id: string,
+     *         url: string,
+     *         description?: string|null,
+     *         events: list<string>,
+     *         active: bool,
+     *         disabled_at?: string|null,
+     *         disabled_reason?: 'failures'|'gone'|'manual'|null,
+     *         consecutive_failures: int,
+     *         first_failure_at?: string|null,
+     *         last_failure_at?: string|null,
+     *         last_success_at?: string|null,
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         secret?: string
+     *     }
+     * } RotateWebhookEndpointSecretResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -181,7 +270,21 @@ final class Webhooks extends WebhookHelpers
      * POST /webhooks/endpoints/{uuid}/test
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> TestWebhookEndpointResponse.
+     * @return array{
+     *     webhook_delivery: array{
+     *         id: string,
+     *         event_id?: string|null,
+     *         event_type?: string|null,
+     *         attempt: int,
+     *         status: 'pending'|'succeeded'|'failed'|'exhausted',
+     *         response_status?: int|null,
+     *         response_excerpt?: string|null,
+     *         error?: string|null,
+     *         duration_ms?: int|null,
+     *         next_attempt_at?: string|null,
+     *         created_at?: string|null
+     *     }
+     * } TestWebhookEndpointResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -204,7 +307,21 @@ final class Webhooks extends WebhookHelpers
      * GET /webhooks/endpoints/{uuid}/deliveries
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListWebhookDeliveriesResponse.
+     * @return array{
+     *     data: list<array{
+     *         id: string,
+     *         event_id?: string|null,
+     *         event_type?: string|null,
+     *         attempt: int,
+     *         status: 'pending'|'succeeded'|'failed'|'exhausted',
+     *         response_status?: int|null,
+     *         response_excerpt?: string|null,
+     *         error?: string|null,
+     *         duration_ms?: int|null,
+     *         next_attempt_at?: string|null,
+     *         created_at?: string|null
+     *     }>
+     * } ListWebhookDeliveriesResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -229,7 +346,21 @@ final class Webhooks extends WebhookHelpers
      * POST /webhooks/endpoints/{uuid}/deliveries/{delivery}/redeliver
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> RedeliverWebhookDeliveryResponse.
+     * @return array{
+     *     webhook_delivery: array{
+     *         id: string,
+     *         event_id?: string|null,
+     *         event_type?: string|null,
+     *         attempt: int,
+     *         status: 'pending'|'succeeded'|'failed'|'exhausted',
+     *         response_status?: int|null,
+     *         response_excerpt?: string|null,
+     *         error?: string|null,
+     *         duration_ms?: int|null,
+     *         next_attempt_at?: string|null,
+     *         created_at?: string|null
+     *     }
+     * } RedeliverWebhookDeliveryResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -253,7 +384,27 @@ final class Webhooks extends WebhookHelpers
      *
      * @param array{per_page?: int} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListWebhookSubscriptionsResponse.
+     * @return array{
+     *     data?: list<array{
+     *         id: int,
+     *         url: string,
+     *         events: list<string>,
+     *         is_active: bool,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }>,
+     *     meta?: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListWebhookSubscriptionsResponse.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -282,7 +433,16 @@ final class Webhooks extends WebhookHelpers
      *     is_active?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateWebhookSubscriptionResponse.
+     * @return array{
+     *     webhook_subscription?: array{
+     *         id: int,
+     *         url: string,
+     *         events: list<string>,
+     *         is_active: bool,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }
+     * } CreateWebhookSubscriptionResponse.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -305,7 +465,16 @@ final class Webhooks extends WebhookHelpers
      * GET /webhook-subscriptions/{id}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetWebhookSubscriptionResponse.
+     * @return array{
+     *     webhook_subscription?: array{
+     *         id: int,
+     *         url: string,
+     *         events: list<string>,
+     *         is_active: bool,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }
+     * } GetWebhookSubscriptionResponse.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -333,7 +502,16 @@ final class Webhooks extends WebhookHelpers
      *     is_active?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateWebhookSubscriptionResponse.
+     * @return array{
+     *     webhook_subscription?: array{
+     *         id: int,
+     *         url: string,
+     *         events: list<string>,
+     *         is_active: bool,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }
+     * } UpdateWebhookSubscriptionResponse.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -361,7 +539,16 @@ final class Webhooks extends WebhookHelpers
      *     is_active?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> PatchWebhookSubscriptionResponse.
+     * @return array{
+     *     webhook_subscription?: array{
+     *         id: int,
+     *         url: string,
+     *         events: list<string>,
+     *         is_active: bool,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }
+     * } PatchWebhookSubscriptionResponse.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -384,7 +571,10 @@ final class Webhooks extends WebhookHelpers
      * DELETE /webhook-subscriptions/{id}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SuccessMessage.
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException

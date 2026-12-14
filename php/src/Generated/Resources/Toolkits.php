@@ -35,7 +35,52 @@ final class Toolkits extends ApiResource
      *     ready?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListToolkitsResponse.
+     * @return array{
+     *     data: list<array{
+     *         slug: string,
+     *         name: string,
+     *         description: string,
+     *         category: 'ai_ml'|'analytics'|'communication'|'crm'|'design'|'developer_tools'|'ecommerce'|'education'|'email_marketing'|'file_storage'|'finance'|'hr'|'marketing'|'media'|'productivity'|'project_management'|'scheduling'|'security'|'social_media'|'support',
+     *         category_name: string,
+     *         version: string,
+     *         docs_url: string,
+     *         logo_url: string|null,
+     *         ready: bool,
+     *         auth: list<array{
+     *             mode: 'api_key'|'basic'|'oauth2',
+     *             merchant_credential_required: bool,
+     *             fields?: array<string, array{
+     *                 label: string,
+     *                 placeholder?: string
+     *             }>,
+     *             steps?: list<string>,
+     *             scopes?: list<string>,
+     *             merchant_credential_registered?: bool,
+     *             callback_url?: string,
+     *             setup?: array{
+     *                 portal_url: string,
+     *                 app_type: string,
+     *                 review: array{
+     *                     required: bool,
+     *                     note: string
+     *                 },
+     *                 steps: list<string>
+     *             }|null
+     *         }>,
+     *         base_url_params: array<string, array{
+     *             label: string,
+     *             placeholder?: string,
+     *             format: 'subdomain'
+     *         }>,
+     *         groups: list<array{
+     *             key: string,
+     *             name: string,
+     *             tools_count: int
+     *         }>,
+     *         tools_count: int,
+     *         recommended_count: int
+     *     }>
+     * } ListToolkitsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -60,7 +105,52 @@ final class Toolkits extends ApiResource
      * GET /toolkits/{toolkit_slug}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetToolkitResponse.
+     * @return array{
+     *     toolkit: array{
+     *         slug: string,
+     *         name: string,
+     *         description: string,
+     *         category: 'ai_ml'|'analytics'|'communication'|'crm'|'design'|'developer_tools'|'ecommerce'|'education'|'email_marketing'|'file_storage'|'finance'|'hr'|'marketing'|'media'|'productivity'|'project_management'|'scheduling'|'security'|'social_media'|'support',
+     *         category_name: string,
+     *         version: string,
+     *         docs_url: string,
+     *         logo_url: string|null,
+     *         ready: bool,
+     *         auth: list<array{
+     *             mode: 'api_key'|'basic'|'oauth2',
+     *             merchant_credential_required: bool,
+     *             fields?: array<string, array{
+     *                 label: string,
+     *                 placeholder?: string
+     *             }>,
+     *             steps?: list<string>,
+     *             scopes?: list<string>,
+     *             merchant_credential_registered?: bool,
+     *             callback_url?: string,
+     *             setup?: array{
+     *                 portal_url: string,
+     *                 app_type: string,
+     *                 review: array{
+     *                     required: bool,
+     *                     note: string
+     *                 },
+     *                 steps: list<string>
+     *             }|null
+     *         }>,
+     *         base_url_params: array<string, array{
+     *             label: string,
+     *             placeholder?: string,
+     *             format: 'subdomain'
+     *         }>,
+     *         groups: list<array{
+     *             key: string,
+     *             name: string,
+     *             tools_count: int
+     *         }>,
+     *         tools_count: int,
+     *         recommended_count: int
+     *     }
+     * } GetToolkitResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -93,7 +183,29 @@ final class Toolkits extends ApiResource
      *     deprecated?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListToolkitToolsResponse.
+     * @return array{
+     *     data: list<array{
+     *         slug: string,
+     *         toolkit_slug: string,
+     *         name: string,
+     *         description: string,
+     *         method: 'GET'|'POST'|'PUT'|'PATCH'|'DELETE',
+     *         group: array{
+     *             key: string,
+     *             name: string
+     *         }|null,
+     *         access: 'read'|'create'|'update'|'send'|'delete'|null,
+     *         recommended: bool,
+     *         deprecated: bool,
+     *         input: array<string, mixed>,
+     *         output: array<string, mixed>|null,
+     *         essentials: list<array{
+     *             key: string,
+     *             label: string,
+     *             path: string
+     *         }>
+     *     }>
+     * } ListToolkitToolsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -117,7 +229,29 @@ final class Toolkits extends ApiResource
      * GET /tools/{tool_slug}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetToolResponse.
+     * @return array{
+     *     tool: array{
+     *         slug: string,
+     *         toolkit_slug: string,
+     *         name: string,
+     *         description: string,
+     *         method: 'GET'|'POST'|'PUT'|'PATCH'|'DELETE',
+     *         group: array{
+     *             key: string,
+     *             name: string
+     *         }|null,
+     *         access: 'read'|'create'|'update'|'send'|'delete'|null,
+     *         recommended: bool,
+     *         deprecated: bool,
+     *         input: array<string, mixed>,
+     *         output: array<string, mixed>|null,
+     *         essentials: list<array{
+     *             key: string,
+     *             label: string,
+     *             path: string
+     *         }>
+     *     }
+     * } GetToolResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -141,7 +275,27 @@ final class Toolkits extends ApiResource
      * GET /customer-toolkits
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListCustomerToolkitsResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         toolkit: array{
+     *             slug: string,
+     *             name: string
+     *         },
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired',
+     *         base_url_params: array<string, string>,
+     *         allowed_tools: array{
+     *             access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *             tools?: list<string>,
+     *             recommended?: bool
+     *         },
+     *         expires_at: string|null,
+     *         created_at: string,
+     *         updated_at: string
+     *     }>
+     * } ListCustomerToolkitsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -171,10 +325,34 @@ final class Toolkits extends ApiResource
      *     password?: string,
      *     base_url_params?: array<string, string>,
      *     source_name?: string|null,
-     *     allowed_tools?: array<string, mixed>
+     *     allowed_tools?: array{
+     *         access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *         tools?: list<string>,
+     *         recommended?: bool
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateCustomerToolkitResponse.
+     * @return array{
+     *     customer_toolkit: array{
+     *         uuid: string,
+     *         toolkit: array{
+     *             slug: string,
+     *             name: string
+     *         },
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired',
+     *         base_url_params: array<string, string>,
+     *         allowed_tools: array{
+     *             access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *             tools?: list<string>,
+     *             recommended?: bool
+     *         },
+     *         expires_at: string|null,
+     *         created_at: string,
+     *         updated_at: string
+     *     }
+     * } CreateCustomerToolkitResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -197,7 +375,27 @@ final class Toolkits extends ApiResource
      * GET /customer-toolkits/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetCustomerToolkitResponse.
+     * @return array{
+     *     customer_toolkit: array{
+     *         uuid: string,
+     *         toolkit: array{
+     *             slug: string,
+     *             name: string
+     *         },
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired',
+     *         base_url_params: array<string, string>,
+     *         allowed_tools: array{
+     *             access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *             tools?: list<string>,
+     *             recommended?: bool
+     *         },
+     *         expires_at: string|null,
+     *         created_at: string,
+     *         updated_at: string
+     *     }
+     * } GetCustomerToolkitResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -220,9 +418,35 @@ final class Toolkits extends ApiResource
      *
      * PATCH /customer-toolkits/{uuid}
      *
-     * @param array{allowed_tools: array<string, mixed>} $params
+     * @param array{
+     *     allowed_tools: array{
+     *         access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *         tools?: list<string>,
+     *         recommended?: bool
+     *     }
+     * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateCustomerToolkitResponse.
+     * @return array{
+     *     customer_toolkit: array{
+     *         uuid: string,
+     *         toolkit: array{
+     *             slug: string,
+     *             name: string
+     *         },
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired',
+     *         base_url_params: array<string, string>,
+     *         allowed_tools: array{
+     *             access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *             tools?: list<string>,
+     *             recommended?: bool
+     *         },
+     *         expires_at: string|null,
+     *         created_at: string,
+     *         updated_at: string
+     *     }
+     * } UpdateCustomerToolkitResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -245,7 +469,10 @@ final class Toolkits extends ApiResource
      * DELETE /customer-toolkits/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SuccessMessage.
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -298,7 +525,24 @@ final class Toolkits extends ApiResource
      * GET /tools/executions/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetToolkitExecutionResponse.
+     * @return array{
+     *     execution: array{
+     *         uuid: string,
+     *         tool_slug: string,
+     *         toolkit_slug: string,
+     *         customer_toolkit: string|null,
+     *         customer_uuid: string,
+     *         method: string,
+     *         url: string,
+     *         payload: array<string, mixed>|null,
+     *         outcome: 'succeeded'|'failed'|'refused',
+     *         http_status: int|null,
+     *         response: array<string, mixed>|list<mixed>|null,
+     *         error_message: string|null,
+     *         duration_ms: int|null,
+     *         created_at: string
+     *     }
+     * } GetToolkitExecutionResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -332,7 +576,44 @@ final class Toolkits extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMerchantToolExecutionsResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         tool_slug: string,
+     *         toolkit_slug: string,
+     *         customer_toolkit: string|null,
+     *         customer_uuid: string,
+     *         method: string,
+     *         url: string,
+     *         payload: array<string, mixed>|null,
+     *         outcome: 'succeeded'|'failed'|'refused',
+     *         http_status: int|null,
+     *         response: array<string, mixed>|list<mixed>|null,
+     *         error_message: string|null,
+     *         duration_ms: int|null,
+     *         created_at: string
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListMerchantToolExecutionsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -358,7 +639,22 @@ final class Toolkits extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> ToolkitExecution items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     tool_slug: string,
+     *     toolkit_slug: string,
+     *     customer_toolkit: string|null,
+     *     customer_uuid: string,
+     *     method: string,
+     *     url: string,
+     *     payload: array<string, mixed>|null,
+     *     outcome: 'succeeded'|'failed'|'refused',
+     *     http_status: int|null,
+     *     response: array<string, mixed>|list<mixed>|null,
+     *     error_message: string|null,
+     *     duration_ms: int|null,
+     *     created_at: string
+     * }> ToolkitExecution items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -381,7 +677,24 @@ final class Toolkits extends ApiResource
      * GET /merchants/tools/executions/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetMerchantToolExecutionResponse.
+     * @return array{
+     *     execution: array{
+     *         uuid: string,
+     *         tool_slug: string,
+     *         toolkit_slug: string,
+     *         customer_toolkit: string|null,
+     *         customer_uuid: string,
+     *         method: string,
+     *         url: string,
+     *         payload: array<string, mixed>|null,
+     *         outcome: 'succeeded'|'failed'|'refused',
+     *         http_status: int|null,
+     *         response: array<string, mixed>|list<mixed>|null,
+     *         error_message: string|null,
+     *         duration_ms: int|null,
+     *         created_at: string
+     *     }
+     * } GetMerchantToolExecutionResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

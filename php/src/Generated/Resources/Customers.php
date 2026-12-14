@@ -26,7 +26,28 @@ final class Customers extends ApiResource
      *     name?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListCustomersResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         name: string,
+     *         created_at: string,
+     *         updated_at: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         merchant: string
+     *     }>,
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListCustomersResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -51,7 +72,15 @@ final class Customers extends ApiResource
      *     name?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> Customer items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     name: string,
+     *     created_at: string,
+     *     updated_at: string,
+     *     trial_ends_at: string|null,
+     *     is_paying: bool,
+     *     merchant: string
+     * }> Customer items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -76,7 +105,18 @@ final class Customers extends ApiResource
      *
      * @param array{name: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateCustomerResponse.
+     * @return array{
+     *     customer: array{
+     *         uuid: string,
+     *         name: string,
+     *         created_at: string,
+     *         updated_at: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         merchant: string,
+     *         api_token: string
+     *     }
+     * } CreateCustomerResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -100,7 +140,29 @@ final class Customers extends ApiResource
      * GET /customers/settings
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetCustomerSettingsResponse.
+     * @return array{
+     *     customer: array{
+     *         uuid: string,
+     *         name: string,
+     *         created_at: string,
+     *         updated_at: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         merchant: string,
+     *         integrations: list<array{
+     *             uuid: string,
+     *             integration: string|null,
+     *             name: string,
+     *             slug: string|null,
+     *             status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *             icon?: array{
+     *                 name?: string,
+     *                 color?: string
+     *             }|null
+     *         }>
+     *     },
+     *     include_settings: bool
+     * } GetCustomerSettingsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -124,7 +186,17 @@ final class Customers extends ApiResource
      * GET /customers/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetCustomerResponse.
+     * @return array{
+     *     customer: array{
+     *         uuid: string,
+     *         name: string,
+     *         created_at: string,
+     *         updated_at: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         merchant: string
+     *     }
+     * } GetCustomerResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -147,7 +219,17 @@ final class Customers extends ApiResource
      *
      * @param array{name: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateCustomerResponse.
+     * @return array{
+     *     customer: array{
+     *         uuid: string,
+     *         name: string,
+     *         created_at: string,
+     *         updated_at: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         merchant: string
+     *     }
+     * } UpdateCustomerResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -170,7 +252,17 @@ final class Customers extends ApiResource
      *
      * @param array{name: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> PatchCustomerResponse.
+     * @return array{
+     *     customer: array{
+     *         uuid: string,
+     *         name: string,
+     *         created_at: string,
+     *         updated_at: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         merchant: string
+     *     }
+     * } PatchCustomerResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -192,7 +284,10 @@ final class Customers extends ApiResource
      * DELETE /customers/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SuccessMessage.
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -216,7 +311,10 @@ final class Customers extends ApiResource
      *
      * @param array{is_paying: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SuccessMessage.
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
      *
      * @deprecated
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -242,7 +340,49 @@ final class Customers extends ApiResource
      *
      * @param array{name?: string, integrations?: 'expired'|'none'} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListCustomersWithIntegrationsResponse.
+     * @return array{
+     *     data?: list<array{
+     *         uuid: string,
+     *         name: string,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         created_at: string,
+     *         integrations: list<array{
+     *             uuid: string,
+     *             integration: string|null,
+     *             name: string,
+     *             slug: string|null,
+     *             status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *             icon: array{
+     *                 name?: string,
+     *                 color?: string
+     *             }|null
+     *         }>,
+     *         toolkits: list<array{
+     *             uuid: string,
+     *             slug: string,
+     *             name: string,
+     *             source_name: string,
+     *             status: 'active'|'expired',
+     *             allowed_tools: array{
+     *                 access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *                 tools?: list<string>,
+     *                 recommended?: bool
+     *             }
+     *         }>
+     *     }>,
+     *     meta?: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListCustomersWithIntegrationsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

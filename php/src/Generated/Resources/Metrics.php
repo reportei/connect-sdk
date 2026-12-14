@@ -23,7 +23,34 @@ final class Metrics extends ApiResource
      *
      * @param array{language?: 'en'|'pt_br'|'es'|'fr'|'it'|'de'} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMetricDefinitionsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id: string,
+     *         reference_key: string,
+     *         component: string,
+     *         metrics: list<string>,
+     *         dimensions: list<string|array{
+     *             field: string
+     *         }>,
+     *         references: array{
+     *             title?: string|null,
+     *             description?: string|null,
+     *             tags?: array<string, mixed>
+     *         }
+     *     }>,
+     *     meta: array{
+     *         integration_slug: string,
+     *         language: string,
+     *         setup: array{
+     *             metrics: array<string, array{
+     *                 label?: string
+     *             }>,
+     *             dimensions: array<string, array{
+     *                 label?: string
+     *             }>
+     *         }
+     *     }
+     * } ListMetricDefinitionsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -52,10 +79,20 @@ final class Metrics extends ApiResource
      *     comparison_start?: string,
      *     comparison_end?: string,
      *     client_timezone?: string,
-     *     metrics: list<array<string, mixed>>
+     *     metrics: list<array{
+     *         id: string,
+     *         reference_key: string,
+     *         component: string,
+     *         metrics: list<string>,
+     *         dimensions?: list<string>,
+     *         entity_id?: string,
+     *         entity_type?: string
+     *     }>
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetMetricsResponse.
+     * @return array{
+     *     data: array<string, mixed>
+     * } GetMetricsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -84,11 +121,22 @@ final class Metrics extends ApiResource
      *     comparison_start?: string,
      *     comparison_end?: string,
      *     client_timezone?: string,
-     *     metrics: list<array<string, mixed>>,
+     *     metrics: list<array{
+     *         id: string,
+     *         reference_key: string,
+     *         component: string,
+     *         metrics: list<string>,
+     *         dimensions?: list<string>,
+     *         entity_id?: string,
+     *         entity_type?: string
+     *     }>,
      *     metrics_webhook_url: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SuccessMessage.
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

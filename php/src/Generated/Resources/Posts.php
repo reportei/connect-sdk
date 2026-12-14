@@ -32,7 +32,158 @@ final class Posts extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMerchantPostsResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         customer_uuid?: string|null,
+     *         external_reference: string,
+     *         integration_slug: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         format: 'feed'|'reels'|'story'|'shorts'|'photo',
+     *         caption: string|null,
+     *         status: 'created'|'publishing'|'published'|'failed',
+     *         permalink: string|null,
+     *         publishing: array{
+     *             status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *             external_id: string|null,
+     *             error: array{
+     *                 code: string,
+     *                 message: string|null
+     *             }|null,
+     *             published_at?: string|null
+     *         }|null,
+     *         media: list<array{
+     *             position: int,
+     *             type: 'image'|'video'|'document',
+     *             url: string,
+     *             alt_text: string|null,
+     *             user_tags: list<array{
+     *                 username: string,
+     *                 x?: int|float,
+     *                 y?: int|float
+     *             }>|null,
+     *             publishing: array{
+     *                 status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *                 external_id: string|null,
+     *                 error: array{
+     *                     code: string,
+     *                     message: string|null
+     *                 }|null,
+     *                 published_at?: string|null
+     *             }|null
+     *         }>,
+     *         instagram?: array{
+     *             collaborators?: list<string>,
+     *             location_id?: string,
+     *             share_to_feed?: bool,
+     *             cover_url?: string,
+     *             audio_id?: string,
+     *             audio_volume?: int,
+     *             video_volume?: int,
+     *             trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *             first_comment?: string,
+     *             comments_disabled?: bool,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         facebook?: array{
+     *             link?: string,
+     *             title?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         threads?: array{
+     *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *             link_attachment?: string,
+     *             topic_tag?: string,
+     *             first_comment?: string,
+     *             is_ghost_post?: bool,
+     *             is_made_with_ai?: bool,
+     *             enable_reply_approvals?: bool,
+     *             is_spoiler_media?: bool,
+     *             allowlisted_country_codes?: list<string>,
+     *             text_entities?: list<array{
+     *                 entity_type?: 'SPOILER',
+     *                 offset: int,
+     *                 length: int
+     *             }>,
+     *             poll_attachment?: array{
+     *                 option_a: string,
+     *                 option_b: string,
+     *                 option_c?: string,
+     *                 option_d?: string
+     *             },
+     *             text_attachment?: array{
+     *                 plaintext: string,
+     *                 link_attachment_url?: string
+     *             }
+     *         }|null,
+     *         linkedin?: array{
+     *             title?: string
+     *         }|null,
+     *         pinterest?: array{
+     *             board_id?: string,
+     *             board_section_id?: string,
+     *             title?: string,
+     *             link?: string
+     *         }|null,
+     *         youtube?: array{
+     *             title?: string,
+     *             privacy_status?: 'public'|'unlisted'|'private',
+     *             category_id?: string,
+     *             tags?: list<string>,
+     *             made_for_kids?: bool,
+     *             notify_subscribers?: bool,
+     *             cover_url?: string,
+     *             contains_synthetic_media?: bool
+     *         }|null,
+     *         created_at: string,
+     *         tiktok?: array{
+     *             privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *             disable_comment?: bool,
+     *             disable_duet?: bool,
+     *             disable_stitch?: bool,
+     *             brand_content?: bool,
+     *             brand_organic?: bool,
+     *             ai_generated?: bool,
+     *             title?: string,
+     *             cover_timestamp_ms?: int,
+     *             cover_url?: string,
+     *             auto_add_music?: bool,
+     *             photo_cover_index?: int,
+     *             music_sound_id?: string,
+     *             music_sound_volume?: int,
+     *             original_sound_volume?: int,
+     *             music_sound_start?: int,
+     *             music_sound_end?: int
+     *         }|null,
+     *         google_my_business?: array{
+     *             topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *             language_code?: string,
+     *             title?: string,
+     *             start_date?: string,
+     *             start_time?: string,
+     *             end_date?: string,
+     *             end_time?: string,
+     *             coupon_code?: string,
+     *             redeem_online_url?: string,
+     *             terms_conditions?: string,
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_url?: string
+     *         }|null
+     *     }>,
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListMerchantPostsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -58,7 +209,145 @@ final class Posts extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> PostsPost items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     customer_uuid?: string|null,
+     *     external_reference: string,
+     *     integration_slug: string,
+     *     source_id: string,
+     *     source_name: string,
+     *     format: 'feed'|'reels'|'story'|'shorts'|'photo',
+     *     caption: string|null,
+     *     status: 'created'|'publishing'|'published'|'failed',
+     *     permalink: string|null,
+     *     publishing: array{
+     *         status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *         external_id: string|null,
+     *         error: array{
+     *             code: string,
+     *             message: string|null
+     *         }|null,
+     *         published_at?: string|null
+     *     }|null,
+     *     media: list<array{
+     *         position: int,
+     *         type: 'image'|'video'|'document',
+     *         url: string,
+     *         alt_text: string|null,
+     *         user_tags: list<array{
+     *             username: string,
+     *             x?: int|float,
+     *             y?: int|float
+     *         }>|null,
+     *         publishing: array{
+     *             status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *             external_id: string|null,
+     *             error: array{
+     *                 code: string,
+     *                 message: string|null
+     *             }|null,
+     *             published_at?: string|null
+     *         }|null
+     *     }>,
+     *     instagram?: array{
+     *         collaborators?: list<string>,
+     *         location_id?: string,
+     *         share_to_feed?: bool,
+     *         cover_url?: string,
+     *         audio_id?: string,
+     *         audio_volume?: int,
+     *         video_volume?: int,
+     *         trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *         first_comment?: string,
+     *         comments_disabled?: bool,
+     *         is_ai_generated?: bool
+     *     }|null,
+     *     facebook?: array{
+     *         link?: string,
+     *         title?: string,
+     *         cover_url?: string,
+     *         is_ai_generated?: bool
+     *     }|null,
+     *     threads?: array{
+     *         reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *         link_attachment?: string,
+     *         topic_tag?: string,
+     *         first_comment?: string,
+     *         is_ghost_post?: bool,
+     *         is_made_with_ai?: bool,
+     *         enable_reply_approvals?: bool,
+     *         is_spoiler_media?: bool,
+     *         allowlisted_country_codes?: list<string>,
+     *         text_entities?: list<array{
+     *             entity_type?: 'SPOILER',
+     *             offset: int,
+     *             length: int
+     *         }>,
+     *         poll_attachment?: array{
+     *             option_a: string,
+     *             option_b: string,
+     *             option_c?: string,
+     *             option_d?: string
+     *         },
+     *         text_attachment?: array{
+     *             plaintext: string,
+     *             link_attachment_url?: string
+     *         }
+     *     }|null,
+     *     linkedin?: array{
+     *         title?: string
+     *     }|null,
+     *     pinterest?: array{
+     *         board_id?: string,
+     *         board_section_id?: string,
+     *         title?: string,
+     *         link?: string
+     *     }|null,
+     *     youtube?: array{
+     *         title?: string,
+     *         privacy_status?: 'public'|'unlisted'|'private',
+     *         category_id?: string,
+     *         tags?: list<string>,
+     *         made_for_kids?: bool,
+     *         notify_subscribers?: bool,
+     *         cover_url?: string,
+     *         contains_synthetic_media?: bool
+     *     }|null,
+     *     created_at: string,
+     *     tiktok?: array{
+     *         privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *         disable_comment?: bool,
+     *         disable_duet?: bool,
+     *         disable_stitch?: bool,
+     *         brand_content?: bool,
+     *         brand_organic?: bool,
+     *         ai_generated?: bool,
+     *         title?: string,
+     *         cover_timestamp_ms?: int,
+     *         cover_url?: string,
+     *         auto_add_music?: bool,
+     *         photo_cover_index?: int,
+     *         music_sound_id?: string,
+     *         music_sound_volume?: int,
+     *         original_sound_volume?: int,
+     *         music_sound_start?: int,
+     *         music_sound_end?: int
+     *     }|null,
+     *     google_my_business?: array{
+     *         topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *         language_code?: string,
+     *         title?: string,
+     *         start_date?: string,
+     *         start_time?: string,
+     *         end_date?: string,
+     *         end_time?: string,
+     *         coupon_code?: string,
+     *         redeem_online_url?: string,
+     *         terms_conditions?: string,
+     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *         cta_url?: string
+     *     }|null
+     * }> PostsPost items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -86,7 +375,158 @@ final class Posts extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListPostsResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         customer_uuid?: string|null,
+     *         external_reference: string,
+     *         integration_slug: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         format: 'feed'|'reels'|'story'|'shorts'|'photo',
+     *         caption: string|null,
+     *         status: 'created'|'publishing'|'published'|'failed',
+     *         permalink: string|null,
+     *         publishing: array{
+     *             status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *             external_id: string|null,
+     *             error: array{
+     *                 code: string,
+     *                 message: string|null
+     *             }|null,
+     *             published_at?: string|null
+     *         }|null,
+     *         media: list<array{
+     *             position: int,
+     *             type: 'image'|'video'|'document',
+     *             url: string,
+     *             alt_text: string|null,
+     *             user_tags: list<array{
+     *                 username: string,
+     *                 x?: int|float,
+     *                 y?: int|float
+     *             }>|null,
+     *             publishing: array{
+     *                 status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *                 external_id: string|null,
+     *                 error: array{
+     *                     code: string,
+     *                     message: string|null
+     *                 }|null,
+     *                 published_at?: string|null
+     *             }|null
+     *         }>,
+     *         instagram?: array{
+     *             collaborators?: list<string>,
+     *             location_id?: string,
+     *             share_to_feed?: bool,
+     *             cover_url?: string,
+     *             audio_id?: string,
+     *             audio_volume?: int,
+     *             video_volume?: int,
+     *             trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *             first_comment?: string,
+     *             comments_disabled?: bool,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         facebook?: array{
+     *             link?: string,
+     *             title?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         threads?: array{
+     *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *             link_attachment?: string,
+     *             topic_tag?: string,
+     *             first_comment?: string,
+     *             is_ghost_post?: bool,
+     *             is_made_with_ai?: bool,
+     *             enable_reply_approvals?: bool,
+     *             is_spoiler_media?: bool,
+     *             allowlisted_country_codes?: list<string>,
+     *             text_entities?: list<array{
+     *                 entity_type?: 'SPOILER',
+     *                 offset: int,
+     *                 length: int
+     *             }>,
+     *             poll_attachment?: array{
+     *                 option_a: string,
+     *                 option_b: string,
+     *                 option_c?: string,
+     *                 option_d?: string
+     *             },
+     *             text_attachment?: array{
+     *                 plaintext: string,
+     *                 link_attachment_url?: string
+     *             }
+     *         }|null,
+     *         linkedin?: array{
+     *             title?: string
+     *         }|null,
+     *         pinterest?: array{
+     *             board_id?: string,
+     *             board_section_id?: string,
+     *             title?: string,
+     *             link?: string
+     *         }|null,
+     *         youtube?: array{
+     *             title?: string,
+     *             privacy_status?: 'public'|'unlisted'|'private',
+     *             category_id?: string,
+     *             tags?: list<string>,
+     *             made_for_kids?: bool,
+     *             notify_subscribers?: bool,
+     *             cover_url?: string,
+     *             contains_synthetic_media?: bool
+     *         }|null,
+     *         created_at: string,
+     *         tiktok?: array{
+     *             privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *             disable_comment?: bool,
+     *             disable_duet?: bool,
+     *             disable_stitch?: bool,
+     *             brand_content?: bool,
+     *             brand_organic?: bool,
+     *             ai_generated?: bool,
+     *             title?: string,
+     *             cover_timestamp_ms?: int,
+     *             cover_url?: string,
+     *             auto_add_music?: bool,
+     *             photo_cover_index?: int,
+     *             music_sound_id?: string,
+     *             music_sound_volume?: int,
+     *             original_sound_volume?: int,
+     *             music_sound_start?: int,
+     *             music_sound_end?: int
+     *         }|null,
+     *         google_my_business?: array{
+     *             topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *             language_code?: string,
+     *             title?: string,
+     *             start_date?: string,
+     *             start_time?: string,
+     *             end_date?: string,
+     *             end_time?: string,
+     *             coupon_code?: string,
+     *             redeem_online_url?: string,
+     *             terms_conditions?: string,
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_url?: string
+     *         }|null
+     *     }>,
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListPostsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -111,7 +551,145 @@ final class Posts extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> PostsPost items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     customer_uuid?: string|null,
+     *     external_reference: string,
+     *     integration_slug: string,
+     *     source_id: string,
+     *     source_name: string,
+     *     format: 'feed'|'reels'|'story'|'shorts'|'photo',
+     *     caption: string|null,
+     *     status: 'created'|'publishing'|'published'|'failed',
+     *     permalink: string|null,
+     *     publishing: array{
+     *         status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *         external_id: string|null,
+     *         error: array{
+     *             code: string,
+     *             message: string|null
+     *         }|null,
+     *         published_at?: string|null
+     *     }|null,
+     *     media: list<array{
+     *         position: int,
+     *         type: 'image'|'video'|'document',
+     *         url: string,
+     *         alt_text: string|null,
+     *         user_tags: list<array{
+     *             username: string,
+     *             x?: int|float,
+     *             y?: int|float
+     *         }>|null,
+     *         publishing: array{
+     *             status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *             external_id: string|null,
+     *             error: array{
+     *                 code: string,
+     *                 message: string|null
+     *             }|null,
+     *             published_at?: string|null
+     *         }|null
+     *     }>,
+     *     instagram?: array{
+     *         collaborators?: list<string>,
+     *         location_id?: string,
+     *         share_to_feed?: bool,
+     *         cover_url?: string,
+     *         audio_id?: string,
+     *         audio_volume?: int,
+     *         video_volume?: int,
+     *         trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *         first_comment?: string,
+     *         comments_disabled?: bool,
+     *         is_ai_generated?: bool
+     *     }|null,
+     *     facebook?: array{
+     *         link?: string,
+     *         title?: string,
+     *         cover_url?: string,
+     *         is_ai_generated?: bool
+     *     }|null,
+     *     threads?: array{
+     *         reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *         link_attachment?: string,
+     *         topic_tag?: string,
+     *         first_comment?: string,
+     *         is_ghost_post?: bool,
+     *         is_made_with_ai?: bool,
+     *         enable_reply_approvals?: bool,
+     *         is_spoiler_media?: bool,
+     *         allowlisted_country_codes?: list<string>,
+     *         text_entities?: list<array{
+     *             entity_type?: 'SPOILER',
+     *             offset: int,
+     *             length: int
+     *         }>,
+     *         poll_attachment?: array{
+     *             option_a: string,
+     *             option_b: string,
+     *             option_c?: string,
+     *             option_d?: string
+     *         },
+     *         text_attachment?: array{
+     *             plaintext: string,
+     *             link_attachment_url?: string
+     *         }
+     *     }|null,
+     *     linkedin?: array{
+     *         title?: string
+     *     }|null,
+     *     pinterest?: array{
+     *         board_id?: string,
+     *         board_section_id?: string,
+     *         title?: string,
+     *         link?: string
+     *     }|null,
+     *     youtube?: array{
+     *         title?: string,
+     *         privacy_status?: 'public'|'unlisted'|'private',
+     *         category_id?: string,
+     *         tags?: list<string>,
+     *         made_for_kids?: bool,
+     *         notify_subscribers?: bool,
+     *         cover_url?: string,
+     *         contains_synthetic_media?: bool
+     *     }|null,
+     *     created_at: string,
+     *     tiktok?: array{
+     *         privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *         disable_comment?: bool,
+     *         disable_duet?: bool,
+     *         disable_stitch?: bool,
+     *         brand_content?: bool,
+     *         brand_organic?: bool,
+     *         ai_generated?: bool,
+     *         title?: string,
+     *         cover_timestamp_ms?: int,
+     *         cover_url?: string,
+     *         auto_add_music?: bool,
+     *         photo_cover_index?: int,
+     *         music_sound_id?: string,
+     *         music_sound_volume?: int,
+     *         original_sound_volume?: int,
+     *         music_sound_start?: int,
+     *         music_sound_end?: int
+     *     }|null,
+     *     google_my_business?: array{
+     *         topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *         language_code?: string,
+     *         title?: string,
+     *         start_date?: string,
+     *         start_time?: string,
+     *         end_date?: string,
+     *         end_time?: string,
+     *         coupon_code?: string,
+     *         redeem_online_url?: string,
+     *         terms_conditions?: string,
+     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *         cta_url?: string
+     *     }|null
+     * }> PostsPost items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -140,18 +718,256 @@ final class Posts extends ApiResource
      *     external_reference: string,
      *     format: 'feed'|'reels'|'story'|'shorts'|'photo',
      *     caption?: string|null,
-     *     media?: list<array<string, mixed>>,
-     *     instagram?: array<string, mixed>,
-     *     facebook?: array<string, mixed>,
-     *     threads?: array<string, mixed>,
-     *     linkedin?: array<string, mixed>,
-     *     pinterest?: array<string, mixed>,
-     *     youtube?: array<string, mixed>,
-     *     tiktok?: array<string, mixed>,
-     *     google_my_business?: array<string, mixed>
+     *     media?: list<array{
+     *         type: 'image'|'video'|'document',
+     *         url: string,
+     *         alt_text?: string|null,
+     *         user_tags?: list<array{
+     *             username: string,
+     *             x?: int|float,
+     *             y?: int|float
+     *         }>|null
+     *     }>,
+     *     instagram?: array{
+     *         collaborators?: list<string>,
+     *         location_id?: string,
+     *         share_to_feed?: bool,
+     *         cover_url?: string,
+     *         audio_id?: string,
+     *         audio_volume?: int,
+     *         video_volume?: int,
+     *         trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *         first_comment?: string,
+     *         comments_disabled?: bool,
+     *         is_ai_generated?: bool
+     *     },
+     *     facebook?: array{
+     *         link?: string,
+     *         title?: string,
+     *         cover_url?: string,
+     *         is_ai_generated?: bool
+     *     },
+     *     threads?: array{
+     *         reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *         link_attachment?: string,
+     *         topic_tag?: string,
+     *         first_comment?: string,
+     *         is_ghost_post?: bool,
+     *         is_made_with_ai?: bool,
+     *         enable_reply_approvals?: bool,
+     *         is_spoiler_media?: bool,
+     *         allowlisted_country_codes?: list<string>,
+     *         text_entities?: list<array{
+     *             entity_type?: 'SPOILER',
+     *             offset: int,
+     *             length: int
+     *         }>,
+     *         poll_attachment?: array{
+     *             option_a: string,
+     *             option_b: string,
+     *             option_c?: string,
+     *             option_d?: string
+     *         },
+     *         text_attachment?: array{
+     *             plaintext: string,
+     *             link_attachment_url?: string
+     *         }
+     *     },
+     *     linkedin?: array{
+     *         title?: string
+     *     },
+     *     pinterest?: array{
+     *         board_id?: string,
+     *         board_section_id?: string,
+     *         title?: string,
+     *         link?: string
+     *     },
+     *     youtube?: array{
+     *         title?: string,
+     *         privacy_status?: 'public'|'unlisted'|'private',
+     *         category_id?: string,
+     *         tags?: list<string>,
+     *         made_for_kids?: bool,
+     *         notify_subscribers?: bool,
+     *         cover_url?: string,
+     *         contains_synthetic_media?: bool
+     *     },
+     *     tiktok?: array{
+     *         privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *         disable_comment?: bool,
+     *         disable_duet?: bool,
+     *         disable_stitch?: bool,
+     *         brand_content?: bool,
+     *         brand_organic?: bool,
+     *         ai_generated?: bool,
+     *         title?: string,
+     *         cover_timestamp_ms?: int,
+     *         cover_url?: string,
+     *         auto_add_music?: bool,
+     *         photo_cover_index?: int,
+     *         music_sound_id?: string,
+     *         music_sound_volume?: int,
+     *         original_sound_volume?: int,
+     *         music_sound_start?: int,
+     *         music_sound_end?: int
+     *     },
+     *     google_my_business?: array{
+     *         topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *         language_code?: string,
+     *         title?: string,
+     *         start_date?: string,
+     *         start_time?: string,
+     *         end_date?: string,
+     *         end_time?: string,
+     *         coupon_code?: string,
+     *         redeem_online_url?: string,
+     *         terms_conditions?: string,
+     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *         cta_url?: string
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreatePostResponse.
+     * @return array{
+     *     post: array{
+     *         uuid: string,
+     *         customer_uuid?: string|null,
+     *         external_reference: string,
+     *         integration_slug: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         format: 'feed'|'reels'|'story'|'shorts'|'photo',
+     *         caption: string|null,
+     *         status: 'created'|'publishing'|'published'|'failed',
+     *         permalink: string|null,
+     *         publishing: array{
+     *             status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *             external_id: string|null,
+     *             error: array{
+     *                 code: string,
+     *                 message: string|null
+     *             }|null,
+     *             published_at?: string|null
+     *         }|null,
+     *         media: list<array{
+     *             position: int,
+     *             type: 'image'|'video'|'document',
+     *             url: string,
+     *             alt_text: string|null,
+     *             user_tags: list<array{
+     *                 username: string,
+     *                 x?: int|float,
+     *                 y?: int|float
+     *             }>|null,
+     *             publishing: array{
+     *                 status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *                 external_id: string|null,
+     *                 error: array{
+     *                     code: string,
+     *                     message: string|null
+     *                 }|null,
+     *                 published_at?: string|null
+     *             }|null
+     *         }>,
+     *         instagram?: array{
+     *             collaborators?: list<string>,
+     *             location_id?: string,
+     *             share_to_feed?: bool,
+     *             cover_url?: string,
+     *             audio_id?: string,
+     *             audio_volume?: int,
+     *             video_volume?: int,
+     *             trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *             first_comment?: string,
+     *             comments_disabled?: bool,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         facebook?: array{
+     *             link?: string,
+     *             title?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         threads?: array{
+     *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *             link_attachment?: string,
+     *             topic_tag?: string,
+     *             first_comment?: string,
+     *             is_ghost_post?: bool,
+     *             is_made_with_ai?: bool,
+     *             enable_reply_approvals?: bool,
+     *             is_spoiler_media?: bool,
+     *             allowlisted_country_codes?: list<string>,
+     *             text_entities?: list<array{
+     *                 entity_type?: 'SPOILER',
+     *                 offset: int,
+     *                 length: int
+     *             }>,
+     *             poll_attachment?: array{
+     *                 option_a: string,
+     *                 option_b: string,
+     *                 option_c?: string,
+     *                 option_d?: string
+     *             },
+     *             text_attachment?: array{
+     *                 plaintext: string,
+     *                 link_attachment_url?: string
+     *             }
+     *         }|null,
+     *         linkedin?: array{
+     *             title?: string
+     *         }|null,
+     *         pinterest?: array{
+     *             board_id?: string,
+     *             board_section_id?: string,
+     *             title?: string,
+     *             link?: string
+     *         }|null,
+     *         youtube?: array{
+     *             title?: string,
+     *             privacy_status?: 'public'|'unlisted'|'private',
+     *             category_id?: string,
+     *             tags?: list<string>,
+     *             made_for_kids?: bool,
+     *             notify_subscribers?: bool,
+     *             cover_url?: string,
+     *             contains_synthetic_media?: bool
+     *         }|null,
+     *         created_at: string,
+     *         tiktok?: array{
+     *             privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *             disable_comment?: bool,
+     *             disable_duet?: bool,
+     *             disable_stitch?: bool,
+     *             brand_content?: bool,
+     *             brand_organic?: bool,
+     *             ai_generated?: bool,
+     *             title?: string,
+     *             cover_timestamp_ms?: int,
+     *             cover_url?: string,
+     *             auto_add_music?: bool,
+     *             photo_cover_index?: int,
+     *             music_sound_id?: string,
+     *             music_sound_volume?: int,
+     *             original_sound_volume?: int,
+     *             music_sound_start?: int,
+     *             music_sound_end?: int
+     *         }|null,
+     *         google_my_business?: array{
+     *             topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *             language_code?: string,
+     *             title?: string,
+     *             start_date?: string,
+     *             start_time?: string,
+     *             end_date?: string,
+     *             end_time?: string,
+     *             coupon_code?: string,
+     *             redeem_online_url?: string,
+     *             terms_conditions?: string,
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_url?: string
+     *         }|null
+     *     }
+     * } CreatePostResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -174,7 +990,147 @@ final class Posts extends ApiResource
      * GET /posts/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ShowPostResponse.
+     * @return array{
+     *     post: array{
+     *         uuid: string,
+     *         customer_uuid?: string|null,
+     *         external_reference: string,
+     *         integration_slug: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         format: 'feed'|'reels'|'story'|'shorts'|'photo',
+     *         caption: string|null,
+     *         status: 'created'|'publishing'|'published'|'failed',
+     *         permalink: string|null,
+     *         publishing: array{
+     *             status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *             external_id: string|null,
+     *             error: array{
+     *                 code: string,
+     *                 message: string|null
+     *             }|null,
+     *             published_at?: string|null
+     *         }|null,
+     *         media: list<array{
+     *             position: int,
+     *             type: 'image'|'video'|'document',
+     *             url: string,
+     *             alt_text: string|null,
+     *             user_tags: list<array{
+     *                 username: string,
+     *                 x?: int|float,
+     *                 y?: int|float
+     *             }>|null,
+     *             publishing: array{
+     *                 status: 'pending'|'processing'|'ready'|'publishing'|'published'|'partially_published'|'failed',
+     *                 external_id: string|null,
+     *                 error: array{
+     *                     code: string,
+     *                     message: string|null
+     *                 }|null,
+     *                 published_at?: string|null
+     *             }|null
+     *         }>,
+     *         instagram?: array{
+     *             collaborators?: list<string>,
+     *             location_id?: string,
+     *             share_to_feed?: bool,
+     *             cover_url?: string,
+     *             audio_id?: string,
+     *             audio_volume?: int,
+     *             video_volume?: int,
+     *             trial_graduation_strategy?: 'MANUAL'|'SS_PERFORMANCE',
+     *             first_comment?: string,
+     *             comments_disabled?: bool,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         facebook?: array{
+     *             link?: string,
+     *             title?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
+     *         }|null,
+     *         threads?: array{
+     *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
+     *             link_attachment?: string,
+     *             topic_tag?: string,
+     *             first_comment?: string,
+     *             is_ghost_post?: bool,
+     *             is_made_with_ai?: bool,
+     *             enable_reply_approvals?: bool,
+     *             is_spoiler_media?: bool,
+     *             allowlisted_country_codes?: list<string>,
+     *             text_entities?: list<array{
+     *                 entity_type?: 'SPOILER',
+     *                 offset: int,
+     *                 length: int
+     *             }>,
+     *             poll_attachment?: array{
+     *                 option_a: string,
+     *                 option_b: string,
+     *                 option_c?: string,
+     *                 option_d?: string
+     *             },
+     *             text_attachment?: array{
+     *                 plaintext: string,
+     *                 link_attachment_url?: string
+     *             }
+     *         }|null,
+     *         linkedin?: array{
+     *             title?: string
+     *         }|null,
+     *         pinterest?: array{
+     *             board_id?: string,
+     *             board_section_id?: string,
+     *             title?: string,
+     *             link?: string
+     *         }|null,
+     *         youtube?: array{
+     *             title?: string,
+     *             privacy_status?: 'public'|'unlisted'|'private',
+     *             category_id?: string,
+     *             tags?: list<string>,
+     *             made_for_kids?: bool,
+     *             notify_subscribers?: bool,
+     *             cover_url?: string,
+     *             contains_synthetic_media?: bool
+     *         }|null,
+     *         created_at: string,
+     *         tiktok?: array{
+     *             privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
+     *             disable_comment?: bool,
+     *             disable_duet?: bool,
+     *             disable_stitch?: bool,
+     *             brand_content?: bool,
+     *             brand_organic?: bool,
+     *             ai_generated?: bool,
+     *             title?: string,
+     *             cover_timestamp_ms?: int,
+     *             cover_url?: string,
+     *             auto_add_music?: bool,
+     *             photo_cover_index?: int,
+     *             music_sound_id?: string,
+     *             music_sound_volume?: int,
+     *             original_sound_volume?: int,
+     *             music_sound_start?: int,
+     *             music_sound_end?: int
+     *         }|null,
+     *         google_my_business?: array{
+     *             topic_type?: 'STANDARD'|'EVENT'|'OFFER',
+     *             language_code?: string,
+     *             title?: string,
+     *             start_date?: string,
+     *             start_time?: string,
+     *             end_date?: string,
+     *             end_time?: string,
+     *             coupon_code?: string,
+     *             redeem_online_url?: string,
+     *             terms_conditions?: string,
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_url?: string
+     *         }|null
+     *     }
+     * } ShowPostResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -197,7 +1153,14 @@ final class Posts extends ApiResource
      *
      * @param array{customer_integration?: string, source_name?: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListPinterestBoardsResponse.
+     * @return array{
+     *     boards: list<array{
+     *         id: string,
+     *         name: string,
+     *         description: string|null,
+     *         privacy: string|null
+     *     }>
+     * } ListPinterestBoardsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -226,7 +1189,14 @@ final class Posts extends ApiResource
      *     privacy?: 'PUBLIC'|'PROTECTED'|'SECRET'|null
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreatePinterestBoardResponse.
+     * @return array{
+     *     board: array{
+     *         id: string,
+     *         name: string,
+     *         description: string|null,
+     *         privacy: string|null
+     *     }
+     * } CreatePinterestBoardResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -249,7 +1219,12 @@ final class Posts extends ApiResource
      *
      * @param array{customer_integration?: string, source_name?: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListPinterestBoardSectionsResponse.
+     * @return array{
+     *     sections: list<array{
+     *         id: string,
+     *         name: string
+     *     }>
+     * } ListPinterestBoardSectionsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -280,7 +1255,17 @@ final class Posts extends ApiResource
      *     after?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListInstagramAudiosResponse.
+     * @return array{
+     *     audios: list<array{
+     *         id: string,
+     *         title: string|null,
+     *         artist: string|null,
+     *         duration_ms: int|null,
+     *         cover_url: string|null,
+     *         preview_url: string|null
+     *     }>,
+     *     next_cursor: string|null
+     * } ListInstagramAudiosResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -304,7 +1289,14 @@ final class Posts extends ApiResource
      *     after?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> ListInstagramAudiosResponseAudiosItem items.
+     * @return \Generator<int, array{
+     *     id: string,
+     *     title: string|null,
+     *     artist: string|null,
+     *     duration_ms: int|null,
+     *     cover_url: string|null,
+     *     preview_url: string|null
+     * }> ListInstagramAudiosResponseAudiosItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -331,7 +1323,12 @@ final class Posts extends ApiResource
      *     hl?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListYouTubeCategoriesResponse.
+     * @return array{
+     *     categories: list<array{
+     *         id: string,
+     *         title: string
+     *     }>
+     * } ListYouTubeCategoriesResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -357,7 +1354,15 @@ final class Posts extends ApiResource
      *
      * @param array{customer_integration?: string, source_name?: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetTikTokCreatorInfoResponse.
+     * @return array{
+     *     creator_info: array{
+     *         privacy_level_options: list<string>,
+     *         comment_disabled: bool,
+     *         duet_disabled: bool,
+     *         stitch_disabled: bool,
+     *         max_video_post_duration_sec: int|null
+     *     }
+     * } GetTikTokCreatorInfoResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -388,7 +1393,14 @@ final class Posts extends ApiResource
      *     date_range?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListTikTokBusinessMusicResponse.
+     * @return array{
+     *     music: list<array{
+     *         commercial_music_id?: string,
+     *         full_duration_song_clip?: array{
+     *             song_clip_id?: string
+     *         }
+     *     }>
+     * } ListTikTokBusinessMusicResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

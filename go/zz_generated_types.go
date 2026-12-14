@@ -12,21 +12,21 @@ type AdsAd struct {
 	// The connection through which Connect last reached the account. `null` when the object isn't in the Connect database, or when that connection was deleted.
 	CustomerIntegrationUUID *string `json:"customer_integration_uuid,omitempty"`
 	// `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
-	Origin *string `json:"origin,omitempty"`
+	Origin *AdsAdOrigin `json:"origin,omitempty"`
 	// The last time Connect checked this object at the integration. Database reads show the last known state; `refresh=true` updates it.
 	SyncedAt *string `json:"synced_at,omitempty"`
 	// Deleted by Connect, or found to be deleted. Only shows up with `include_deleted=true`.
-	DeletedAt  *string `json:"deleted_at,omitempty"`
-	CampaignID *string `json:"campaign_id,omitempty"`
-	AdsetID    *string `json:"adset_id,omitempty"`
-	Name       *string `json:"name,omitempty"`
-	Status     *string `json:"status,omitempty"`
+	DeletedAt  *string      `json:"deleted_at,omitempty"`
+	CampaignID *string      `json:"campaign_id,omitempty"`
+	AdsetID    *string      `json:"adset_id,omitempty"`
+	Name       *string      `json:"name,omitempty"`
+	Status     *AdsAdStatus `json:"status,omitempty"`
 	// The status the platform actually applies, combining the object's own, that of the levels above, and review: `pending_review` under review, `disapproved` rejected, `with_issues` with problems (the reason comes in `issues`).
-	EffectiveStatus *string `json:"effective_status,omitempty"`
+	EffectiveStatus *AdsAdEffectiveStatus `json:"effective_status,omitempty"`
 	// Why the platform is holding the object: delivery problems at any level and, on an ad, the review rejection reason. Empty list when there's nothing to report. `null` when the object's state wasn't read.
 	Issues []AdsIssue `json:"issues,omitempty"`
 	// `post` is a boost.
-	Format       *string           `json:"format,omitempty"`
+	Format       *AdsAdFormat      `json:"format,omitempty"`
 	Headline     *string           `json:"headline,omitempty"`
 	Body         *string           `json:"body,omitempty"`
 	Description  *string           `json:"description,omitempty"`
@@ -42,6 +42,48 @@ type AdsAd struct {
 	TiktokAds *AdsAdTiktokAds `json:"tiktok_ads,omitempty"`
 }
 
+// AdsAdOrigin: `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
+type AdsAdOrigin string
+
+const (
+	AdsAdOriginCreated  AdsAdOrigin = "created"
+	AdsAdOriginImported AdsAdOrigin = "imported"
+)
+
+type AdsAdStatus string
+
+const (
+	AdsAdStatusActive AdsAdStatus = "active"
+	AdsAdStatusPaused AdsAdStatus = "paused"
+)
+
+// AdsAdEffectiveStatus: The status the platform actually applies, combining the object's own, that of the levels above, and review: `pending_review` under review, `disapproved` rejected, `with_issues` with problems (the reason comes in `issues`).
+type AdsAdEffectiveStatus string
+
+const (
+	AdsAdEffectiveStatusActive             AdsAdEffectiveStatus = "active"
+	AdsAdEffectiveStatusPaused             AdsAdEffectiveStatus = "paused"
+	AdsAdEffectiveStatusDeleted            AdsAdEffectiveStatus = "deleted"
+	AdsAdEffectiveStatusArchived           AdsAdEffectiveStatus = "archived"
+	AdsAdEffectiveStatusInProcess          AdsAdEffectiveStatus = "in_process"
+	AdsAdEffectiveStatusWithIssues         AdsAdEffectiveStatus = "with_issues"
+	AdsAdEffectiveStatusCampaignPaused     AdsAdEffectiveStatus = "campaign_paused"
+	AdsAdEffectiveStatusAdsetPaused        AdsAdEffectiveStatus = "adset_paused"
+	AdsAdEffectiveStatusDisapproved        AdsAdEffectiveStatus = "disapproved"
+	AdsAdEffectiveStatusPendingReview      AdsAdEffectiveStatus = "pending_review"
+	AdsAdEffectiveStatusPreapproved        AdsAdEffectiveStatus = "preapproved"
+	AdsAdEffectiveStatusPendingBillingInfo AdsAdEffectiveStatus = "pending_billing_info"
+)
+
+// AdsAdFormat: `post` is a boost.
+type AdsAdFormat string
+
+const (
+	AdsAdFormatImage AdsAdFormat = "image"
+	AdsAdFormatVideo AdsAdFormat = "video"
+	AdsAdFormatPost  AdsAdFormat = "post"
+)
+
 type AdsAdFacebookAds struct {
 	CreativeID         *string `json:"creative_id,omitempty"`
 	PageID             *string `json:"page_id,omitempty"`
@@ -56,10 +98,10 @@ type AdsAdGoogleAdwords struct {
 }
 
 type AdsAdInput struct {
-	Format      string  `json:"format"`
-	Headline    *string `json:"headline,omitempty"`
-	Body        *string `json:"body,omitempty"`
-	Description *string `json:"description,omitempty"`
+	Format      AdsAdInputFormat `json:"format"`
+	Headline    *string          `json:"headline,omitempty"`
+	Body        *string          `json:"body,omitempty"`
+	Description *string          `json:"description,omitempty"`
 	// Primary text variations Meta rotates per person (up to 5). With more than one variation of any text, send a single media item named by `hash` or `id` from `POST /ads/facebook_ads/media`: a feed and story pair takes one text of each kind. `body` comes first when both are sent.
 	Bodies []string `json:"bodies,omitempty"`
 	// Headline variations (up to 5). `headline` comes first when both are sent.
@@ -74,6 +116,13 @@ type AdsAdInput struct {
 	FacebookAds AdsAdInputFacebookAds `json:"facebook_ads"`
 }
 
+type AdsAdInputFormat string
+
+const (
+	AdsAdInputFormatImage AdsAdInputFormat = "image"
+	AdsAdInputFormatVideo AdsAdInputFormat = "video"
+)
+
 type AdsAdInputFacebookAds struct {
 	// Must be a page of the connection's account.
 	PageID             string  `json:"page_id"`
@@ -84,16 +133,31 @@ type AdsAdInputFacebookAds struct {
 
 // AdsAdInputMediaItem: An image by `url` or `hash`; a video by `url` or `id`, with `thumbnail_url`.
 type AdsAdInputMediaItem struct {
-	Type string  `json:"type"`
-	URL  *string `json:"url,omitempty"`
+	Type AdsAdInputMediaItemType `json:"type"`
+	URL  *string                 `json:"url,omitempty"`
 	// Image already uploaded to the account.
 	Hash *string `json:"hash,omitempty"`
 	// Video already uploaded to the account.
 	ID           *string `json:"id,omitempty"`
 	ThumbnailURL *string `json:"thumbnail_url,omitempty"`
 	// Only with two files: `feed` (Facebook and Instagram Feed) or `story` (Stories and Reels).
-	Placements []string `json:"placements,omitempty"`
+	Placements []AdsAdInputMediaItemPlacements `json:"placements,omitempty"`
 }
+
+type AdsAdInputMediaItemType string
+
+const (
+	AdsAdInputMediaItemTypeImage AdsAdInputMediaItemType = "image"
+	AdsAdInputMediaItemTypeVideo AdsAdInputMediaItemType = "video"
+)
+
+// AdsAdInputMediaItemPlacements: Only with two files: `feed` (Facebook and Instagram Feed) or `story` (Stories and Reels).
+type AdsAdInputMediaItemPlacements string
+
+const (
+	AdsAdInputMediaItemPlacementsFeed  AdsAdInputMediaItemPlacements = "feed"
+	AdsAdInputMediaItemPlacementsStory AdsAdInputMediaItemPlacements = "story"
+)
 
 type AdsAdset struct {
 	// The object's id on the ad platform (on Meta, the same as in Ads Manager).
@@ -105,16 +169,16 @@ type AdsAdset struct {
 	// The connection through which Connect last reached the account. `null` when the object isn't in the Connect database, or when that connection was deleted.
 	CustomerIntegrationUUID *string `json:"customer_integration_uuid,omitempty"`
 	// `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
-	Origin *string `json:"origin,omitempty"`
+	Origin *AdsAdsetOrigin `json:"origin,omitempty"`
 	// The last time Connect checked this object at the integration. Database reads show the last known state; `refresh=true` updates it.
 	SyncedAt *string `json:"synced_at,omitempty"`
 	// Deleted by Connect, or found to be deleted. Only shows up with `include_deleted=true`.
-	DeletedAt  *string `json:"deleted_at,omitempty"`
-	CampaignID *string `json:"campaign_id,omitempty"`
-	Name       *string `json:"name,omitempty"`
-	Status     *string `json:"status,omitempty"`
+	DeletedAt  *string         `json:"deleted_at,omitempty"`
+	CampaignID *string         `json:"campaign_id,omitempty"`
+	Name       *string         `json:"name,omitempty"`
+	Status     *AdsAdsetStatus `json:"status,omitempty"`
 	// The status the platform actually applies, combining the object's own, that of the levels above, and review: `pending_review` under review, `disapproved` rejected, `with_issues` with problems (the reason comes in `issues`).
-	EffectiveStatus *string `json:"effective_status,omitempty"`
+	EffectiveStatus *AdsAdsetEffectiveStatus `json:"effective_status,omitempty"`
 	// Why the platform is holding the object: delivery problems at any level and, on an ad, the review rejection reason. Empty list when there's nothing to report. `null` when the object's state wasn't read.
 	Issues      []AdsIssue           `json:"issues,omitempty"`
 	Budget      *AdsBudget           `json:"budget,omitempty"`
@@ -129,15 +193,56 @@ type AdsAdset struct {
 	TiktokAds *AdsAdsetTiktokAds `json:"tiktok_ads,omitempty"`
 }
 
+// AdsAdsetOrigin: `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
+type AdsAdsetOrigin string
+
+const (
+	AdsAdsetOriginCreated  AdsAdsetOrigin = "created"
+	AdsAdsetOriginImported AdsAdsetOrigin = "imported"
+)
+
+type AdsAdsetStatus string
+
+const (
+	AdsAdsetStatusActive AdsAdsetStatus = "active"
+	AdsAdsetStatusPaused AdsAdsetStatus = "paused"
+)
+
+// AdsAdsetEffectiveStatus: The status the platform actually applies, combining the object's own, that of the levels above, and review: `pending_review` under review, `disapproved` rejected, `with_issues` with problems (the reason comes in `issues`).
+type AdsAdsetEffectiveStatus string
+
+const (
+	AdsAdsetEffectiveStatusActive             AdsAdsetEffectiveStatus = "active"
+	AdsAdsetEffectiveStatusPaused             AdsAdsetEffectiveStatus = "paused"
+	AdsAdsetEffectiveStatusDeleted            AdsAdsetEffectiveStatus = "deleted"
+	AdsAdsetEffectiveStatusArchived           AdsAdsetEffectiveStatus = "archived"
+	AdsAdsetEffectiveStatusInProcess          AdsAdsetEffectiveStatus = "in_process"
+	AdsAdsetEffectiveStatusWithIssues         AdsAdsetEffectiveStatus = "with_issues"
+	AdsAdsetEffectiveStatusCampaignPaused     AdsAdsetEffectiveStatus = "campaign_paused"
+	AdsAdsetEffectiveStatusAdsetPaused        AdsAdsetEffectiveStatus = "adset_paused"
+	AdsAdsetEffectiveStatusDisapproved        AdsAdsetEffectiveStatus = "disapproved"
+	AdsAdsetEffectiveStatusPendingReview      AdsAdsetEffectiveStatus = "pending_review"
+	AdsAdsetEffectiveStatusPreapproved        AdsAdsetEffectiveStatus = "preapproved"
+	AdsAdsetEffectiveStatusPendingBillingInfo AdsAdsetEffectiveStatus = "pending_billing_info"
+)
+
 type AdsAdsetDuplicateRequest struct {
 	Name string `json:"name"`
 	// Default `paused`.
-	Status *string `json:"status,omitempty"`
+	Status *AdsAdsetDuplicateRequestStatus `json:"status,omitempty"`
 	// The target campaign, by `id` or `uuid`. Without it, the copy stays in the source's campaign.
 	CampaignID *string                           `json:"campaign_id,omitempty"`
 	Budget     *AdsBudgetInput                   `json:"budget,omitempty"`
 	Schedule   *AdsAdsetDuplicateRequestSchedule `json:"schedule,omitempty"`
 }
+
+// AdsAdsetDuplicateRequestStatus: Default `paused`.
+type AdsAdsetDuplicateRequestStatus string
+
+const (
+	AdsAdsetDuplicateRequestStatusPaused AdsAdsetDuplicateRequestStatus = "paused"
+	AdsAdsetDuplicateRequestStatusActive AdsAdsetDuplicateRequestStatus = "active"
+)
 
 type AdsAdsetDuplicateRequestSchedule struct {
 	Start *string `json:"start,omitempty"`
@@ -163,15 +268,22 @@ type AdsAdsetFacebookAdsTargeting struct {
 
 // AdsAdsetGoogleAdwords: Google Ads objects only, in place of `facebook_ads`. A `demand_gen` ad set is an ad group; a `performance_max` one is an asset group, which carries the creative itself and has no ads.
 type AdsAdsetGoogleAdwords struct {
-	Type *string `json:"type,omitempty"`
+	Type *AdsAdsetGoogleAdwordsType `json:"type,omitempty"`
 }
+
+type AdsAdsetGoogleAdwordsType string
+
+const (
+	AdsAdsetGoogleAdwordsTypeDemandGen      AdsAdsetGoogleAdwordsType = "demand_gen"
+	AdsAdsetGoogleAdwordsTypePerformanceMax AdsAdsetGoogleAdwordsType = "performance_max"
+)
 
 // AdsAdsetInput: An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign…
 type AdsAdsetInput struct {
 	// The campaign, by its `id` or by the Connect `uuid`.
 	CampaignID string                 `json:"campaign_id"`
 	Name       string                 `json:"name"`
-	Status     *string                `json:"status,omitempty"`
+	Status     *AdsAdsetInputStatus   `json:"status,omitempty"`
 	Budget     *AdsBudgetInput        `json:"budget,omitempty"`
 	Schedule   *AdsAdsetInputSchedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
@@ -180,12 +292,19 @@ type AdsAdsetInput struct {
 	TiktokAds   *AdsTikTokAdsetInput      `json:"tiktok_ads,omitempty"`
 }
 
+type AdsAdsetInputStatus string
+
+const (
+	AdsAdsetInputStatusActive AdsAdsetInputStatus = "active"
+	AdsAdsetInputStatusPaused AdsAdsetInputStatus = "paused"
+)
+
 type AdsAdsetInputFacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                               `json:"billing_event"`
+	BidStrategy  *AdsAdsetInputFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                            `json:"bid_amount,omitempty"`
 	Placements *AdsAdsetInputFacebookAdsPlacements `json:"placements,omitempty"`
@@ -197,6 +316,14 @@ type AdsAdsetInputFacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type AdsAdsetInputFacebookAdsBidStrategy string
+
+const (
+	AdsAdsetInputFacebookAdsBidStrategyLowestCost AdsAdsetInputFacebookAdsBidStrategy = "lowest_cost"
+	AdsAdsetInputFacebookAdsBidStrategyBidCap     AdsAdsetInputFacebookAdsBidStrategy = "bid_cap"
+	AdsAdsetInputFacebookAdsBidStrategyCostCap    AdsAdsetInputFacebookAdsBidStrategy = "cost_cap"
+)
 
 type AdsAdsetInputFacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -220,11 +347,19 @@ type AdsAdsetInputSchedule struct {
 
 // AdsAdsetInputTargeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
 type AdsAdsetInputTargeting struct {
-	Countries []string `json:"countries,omitempty"`
-	AgeMin    *int     `json:"age_min,omitempty"`
-	AgeMax    *int     `json:"age_max,omitempty"`
-	Genders   []string `json:"genders,omitempty"`
+	Countries []string                        `json:"countries,omitempty"`
+	AgeMin    *int                            `json:"age_min,omitempty"`
+	AgeMax    *int                            `json:"age_max,omitempty"`
+	Genders   []AdsAdsetInputTargetingGenders `json:"genders,omitempty"`
 }
+
+type AdsAdsetInputTargetingGenders string
+
+const (
+	AdsAdsetInputTargetingGendersAll    AdsAdsetInputTargetingGenders = "all"
+	AdsAdsetInputTargetingGendersMale   AdsAdsetInputTargetingGenders = "male"
+	AdsAdsetInputTargetingGendersFemale AdsAdsetInputTargetingGenders = "female"
+)
 
 type AdsAdsetSchedule struct {
 	Start *string `json:"start,omitempty"`
@@ -240,17 +375,24 @@ type AdsAdsetTargeting struct {
 
 // AdsAdsetTiktokAds: TikTok Ads ad groups only, in place of `facebook_ads`. Places come back as TikTok location ids, countries included.
 type AdsAdsetTiktokAds struct {
-	OptimizationGoal    *string                     `json:"optimization_goal,omitempty"`
-	BidStrategy         *string                     `json:"bid_strategy,omitempty"`
-	BidAmount           *float64                    `json:"bid_amount,omitempty"`
-	Frequency           *AdsAdsetTiktokAdsFrequency `json:"frequency,omitempty"`
-	AudienceIds         []string                    `json:"audience_ids,omitempty"`
-	ExcludedAudienceIds []string                    `json:"excluded_audience_ids,omitempty"`
-	Placements          []string                    `json:"placements,omitempty"`
-	LocationIds         []string                    `json:"location_ids,omitempty"`
+	OptimizationGoal    *string                       `json:"optimization_goal,omitempty"`
+	BidStrategy         *AdsAdsetTiktokAdsBidStrategy `json:"bid_strategy,omitempty"`
+	BidAmount           *float64                      `json:"bid_amount,omitempty"`
+	Frequency           *AdsAdsetTiktokAdsFrequency   `json:"frequency,omitempty"`
+	AudienceIds         []string                      `json:"audience_ids,omitempty"`
+	ExcludedAudienceIds []string                      `json:"excluded_audience_ids,omitempty"`
+	Placements          []string                      `json:"placements,omitempty"`
+	LocationIds         []string                      `json:"location_ids,omitempty"`
 	// TikTok's detail of the status, lowercase, e.g. `adgroup_status_not_start`.
 	SecondaryStatus *string `json:"secondary_status,omitempty"`
 }
+
+type AdsAdsetTiktokAdsBidStrategy string
+
+const (
+	AdsAdsetTiktokAdsBidStrategyLowestCost AdsAdsetTiktokAdsBidStrategy = "lowest_cost"
+	AdsAdsetTiktokAdsBidStrategyCostCap    AdsAdsetTiktokAdsBidStrategy = "cost_cap"
+)
 
 type AdsAdsetTiktokAdsFrequency struct {
 	Impressions *int `json:"impressions,omitempty"`
@@ -260,7 +402,7 @@ type AdsAdsetTiktokAdsFrequency struct {
 // AdsAdsetUpdate: Only what is sent changes. A partial targeting is merged with the current one.
 type AdsAdsetUpdate struct {
 	Name     *string                 `json:"name,omitempty"`
-	Status   *string                 `json:"status,omitempty"`
+	Status   *AdsAdsetUpdateStatus   `json:"status,omitempty"`
 	Budget   *AdsBudgetInput         `json:"budget,omitempty"`
 	Schedule *AdsAdsetUpdateSchedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
@@ -268,17 +410,32 @@ type AdsAdsetUpdate struct {
 	FacebookAds *AdsAdsetUpdateFacebookAds `json:"facebook_ads,omitempty"`
 }
 
+type AdsAdsetUpdateStatus string
+
+const (
+	AdsAdsetUpdateStatusActive AdsAdsetUpdateStatus = "active"
+	AdsAdsetUpdateStatusPaused AdsAdsetUpdateStatus = "paused"
+)
+
 type AdsAdsetUpdateFacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal *string `json:"optimization_goal,omitempty"`
 	// Required on create.
-	BillingEvent *string `json:"billing_event,omitempty"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent *string                               `json:"billing_event,omitempty"`
+	BidStrategy  *AdsAdsetUpdateFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                             `json:"bid_amount,omitempty"`
 	Placements *AdsAdsetUpdateFacebookAdsPlacements `json:"placements,omitempty"`
 	Targeting  *AdsAdsetUpdateFacebookAdsTargeting  `json:"targeting,omitempty"`
 }
+
+type AdsAdsetUpdateFacebookAdsBidStrategy string
+
+const (
+	AdsAdsetUpdateFacebookAdsBidStrategyLowestCost AdsAdsetUpdateFacebookAdsBidStrategy = "lowest_cost"
+	AdsAdsetUpdateFacebookAdsBidStrategyBidCap     AdsAdsetUpdateFacebookAdsBidStrategy = "bid_cap"
+	AdsAdsetUpdateFacebookAdsBidStrategyCostCap    AdsAdsetUpdateFacebookAdsBidStrategy = "cost_cap"
+)
 
 type AdsAdsetUpdateFacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -302,11 +459,19 @@ type AdsAdsetUpdateSchedule struct {
 
 // AdsAdsetUpdateTargeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
 type AdsAdsetUpdateTargeting struct {
-	Countries []string `json:"countries,omitempty"`
-	AgeMin    *int     `json:"age_min,omitempty"`
-	AgeMax    *int     `json:"age_max,omitempty"`
-	Genders   []string `json:"genders,omitempty"`
+	Countries []string                         `json:"countries,omitempty"`
+	AgeMin    *int                             `json:"age_min,omitempty"`
+	AgeMax    *int                             `json:"age_max,omitempty"`
+	Genders   []AdsAdsetUpdateTargetingGenders `json:"genders,omitempty"`
 }
+
+type AdsAdsetUpdateTargetingGenders string
+
+const (
+	AdsAdsetUpdateTargetingGendersAll    AdsAdsetUpdateTargetingGenders = "all"
+	AdsAdsetUpdateTargetingGendersMale   AdsAdsetUpdateTargetingGenders = "male"
+	AdsAdsetUpdateTargetingGendersFemale AdsAdsetUpdateTargetingGenders = "female"
+)
 
 // AdsAdTiktokAds: TikTok Ads ads only, in place of `facebook_ads`.
 type AdsAdTiktokAds struct {
@@ -321,14 +486,21 @@ type AdsAdTiktokAds struct {
 
 // AdsAdUpdate: Only what is sent changes. Changing a text swaps the creative and sends the ad back to review. `headline` and `description` accept `null` to clear.
 type AdsAdUpdate struct {
-	Name         *string `json:"name,omitempty"`
-	Status       *string `json:"status,omitempty"`
-	Headline     *string `json:"headline,omitempty"`
-	Body         *string `json:"body,omitempty"`
-	Description  *string `json:"description,omitempty"`
-	LinkURL      *string `json:"link_url,omitempty"`
-	CallToAction *string `json:"call_to_action,omitempty"`
+	Name         *string            `json:"name,omitempty"`
+	Status       *AdsAdUpdateStatus `json:"status,omitempty"`
+	Headline     *string            `json:"headline,omitempty"`
+	Body         *string            `json:"body,omitempty"`
+	Description  *string            `json:"description,omitempty"`
+	LinkURL      *string            `json:"link_url,omitempty"`
+	CallToAction *string            `json:"call_to_action,omitempty"`
 }
+
+type AdsAdUpdateStatus string
+
+const (
+	AdsAdUpdateStatusActive AdsAdUpdateStatus = "active"
+	AdsAdUpdateStatusPaused AdsAdUpdateStatus = "paused"
+)
 
 // AdsBoostAdInput: The creative comes from the post. Texts and media aren't part of a boost.
 type AdsBoostAdInput struct {
@@ -351,13 +523,21 @@ type AdsBoostRequest struct {
 	// The ad's name, and that of the created levels that don't have one.
 	Name string `json:"name"`
 	// The tree's final state. Everything is created paused and activated in the last step.
-	Status *string `json:"status,omitempty"`
+	Status *AdsBoostRequestStatus `json:"status,omitempty"`
 	// `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent.
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created.
 	Adset any             `json:"adset"`
 	Ad    AdsBoostAdInput `json:"ad"`
 }
+
+// AdsBoostRequestStatus: The tree's final state. Everything is created paused and activated in the last step.
+type AdsBoostRequestStatus string
+
+const (
+	AdsBoostRequestStatusActive AdsBoostRequestStatus = "active"
+	AdsBoostRequestStatusPaused AdsBoostRequestStatus = "paused"
+)
 
 type AdsBoostRequestAdsetVariant1 struct {
 	ID string `json:"id"`
@@ -376,8 +556,8 @@ type AdsBoostRequestAdsetVariant2FacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                                              `json:"billing_event"`
+	BidStrategy  *AdsBoostRequestAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                           `json:"bid_amount,omitempty"`
 	Placements *AdsBoostRequestAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
@@ -389,6 +569,14 @@ type AdsBoostRequestAdsetVariant2FacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type AdsBoostRequestAdsetVariant2FacebookAdsBidStrategy string
+
+const (
+	AdsBoostRequestAdsetVariant2FacebookAdsBidStrategyLowestCost AdsBoostRequestAdsetVariant2FacebookAdsBidStrategy = "lowest_cost"
+	AdsBoostRequestAdsetVariant2FacebookAdsBidStrategyBidCap     AdsBoostRequestAdsetVariant2FacebookAdsBidStrategy = "bid_cap"
+	AdsBoostRequestAdsetVariant2FacebookAdsBidStrategyCostCap    AdsBoostRequestAdsetVariant2FacebookAdsBidStrategy = "cost_cap"
+)
 
 type AdsBoostRequestAdsetVariant2FacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -412,11 +600,19 @@ type AdsBoostRequestAdsetVariant2Schedule struct {
 
 // AdsBoostRequestAdsetVariant2Targeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
 type AdsBoostRequestAdsetVariant2Targeting struct {
-	Countries []string `json:"countries,omitempty"`
-	AgeMin    *int     `json:"age_min,omitempty"`
-	AgeMax    *int     `json:"age_max,omitempty"`
-	Genders   []string `json:"genders,omitempty"`
+	Countries []string                                       `json:"countries,omitempty"`
+	AgeMin    *int                                           `json:"age_min,omitempty"`
+	AgeMax    *int                                           `json:"age_max,omitempty"`
+	Genders   []AdsBoostRequestAdsetVariant2TargetingGenders `json:"genders,omitempty"`
 }
+
+type AdsBoostRequestAdsetVariant2TargetingGenders string
+
+const (
+	AdsBoostRequestAdsetVariant2TargetingGendersAll    AdsBoostRequestAdsetVariant2TargetingGenders = "all"
+	AdsBoostRequestAdsetVariant2TargetingGendersMale   AdsBoostRequestAdsetVariant2TargetingGenders = "male"
+	AdsBoostRequestAdsetVariant2TargetingGendersFemale AdsBoostRequestAdsetVariant2TargetingGenders = "female"
+)
 
 type AdsBoostRequestCampaignVariant1 struct {
 	ID string `json:"id"`
@@ -430,28 +626,63 @@ type AdsBoostRequestCampaignVariant2 struct {
 
 type AdsBoostRequestCampaignVariant2FacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective AdsBoostRequestCampaignVariant2FacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *float64 `json:"spend_cap,omitempty"`
 }
 
+// AdsBoostRequestCampaignVariant2FacebookAdsObjective: Required on create. Doesn't change afterwards.
+type AdsBoostRequestCampaignVariant2FacebookAdsObjective string
+
+const (
+	AdsBoostRequestCampaignVariant2FacebookAdsObjectiveAwareness    AdsBoostRequestCampaignVariant2FacebookAdsObjective = "awareness"
+	AdsBoostRequestCampaignVariant2FacebookAdsObjectiveTraffic      AdsBoostRequestCampaignVariant2FacebookAdsObjective = "traffic"
+	AdsBoostRequestCampaignVariant2FacebookAdsObjectiveEngagement   AdsBoostRequestCampaignVariant2FacebookAdsObjective = "engagement"
+	AdsBoostRequestCampaignVariant2FacebookAdsObjectiveLeads        AdsBoostRequestCampaignVariant2FacebookAdsObjective = "leads"
+	AdsBoostRequestCampaignVariant2FacebookAdsObjectiveAppPromotion AdsBoostRequestCampaignVariant2FacebookAdsObjective = "app_promotion"
+	AdsBoostRequestCampaignVariant2FacebookAdsObjectiveSales        AdsBoostRequestCampaignVariant2FacebookAdsObjective = "sales"
+)
+
 // AdsBudget: Budget in the **ad account's currency**, never in cents: `50` is fifty reais in a BRL account.
 type AdsBudget struct {
-	Amount *float64 `json:"amount,omitempty"`
-	Type   *string  `json:"type,omitempty"`
+	Amount *float64       `json:"amount,omitempty"`
+	Type   *AdsBudgetType `json:"type,omitempty"`
 	// Where the budget lives. Read-only.
-	Level    *string `json:"level,omitempty"`
-	Currency *string `json:"currency,omitempty"`
+	Level    *AdsBudgetLevel `json:"level,omitempty"`
+	Currency *string         `json:"currency,omitempty"`
 }
+
+type AdsBudgetType string
+
+const (
+	AdsBudgetTypeDaily    AdsBudgetType = "daily"
+	AdsBudgetTypeLifetime AdsBudgetType = "lifetime"
+)
+
+// AdsBudgetLevel: Where the budget lives. Read-only.
+type AdsBudgetLevel string
+
+const (
+	AdsBudgetLevelCampaign AdsBudgetLevel = "campaign"
+	AdsBudgetLevelAdset    AdsBudgetLevel = "adset"
+)
 
 // AdsBudgetInput: Budget in the **ad account's currency**, never in cents. The level is where it sits: on the campaign it's CBO, on the ad set it's ABO. In `facebook_ads` it can sit on either one, never on both.
 type AdsBudgetInput struct {
 	Amount float64 `json:"amount"`
 	// `lifetime` requires `schedule.end` on the ad set.
-	Type *string `json:"type,omitempty"`
+	Type *AdsBudgetInputType `json:"type,omitempty"`
 }
+
+// AdsBudgetInputType: `lifetime` requires `schedule.end` on the ad set.
+type AdsBudgetInputType string
+
+const (
+	AdsBudgetInputTypeDaily    AdsBudgetInputType = "daily"
+	AdsBudgetInputTypeLifetime AdsBudgetInputType = "lifetime"
+)
 
 type AdsCampaign struct {
 	// The object's id on the ad platform (on Meta, the same as in Ads Manager).
@@ -463,15 +694,15 @@ type AdsCampaign struct {
 	// The connection through which Connect last reached the account. `null` when the object isn't in the Connect database, or when that connection was deleted.
 	CustomerIntegrationUUID *string `json:"customer_integration_uuid,omitempty"`
 	// `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
-	Origin *string `json:"origin,omitempty"`
+	Origin *AdsCampaignOrigin `json:"origin,omitempty"`
 	// The last time Connect checked this object at the integration. Database reads show the last known state; `refresh=true` updates it.
 	SyncedAt *string `json:"synced_at,omitempty"`
 	// Deleted by Connect, or found to be deleted. Only shows up with `include_deleted=true`.
-	DeletedAt *string `json:"deleted_at,omitempty"`
-	Name      *string `json:"name,omitempty"`
-	Status    *string `json:"status,omitempty"`
+	DeletedAt *string            `json:"deleted_at,omitempty"`
+	Name      *string            `json:"name,omitempty"`
+	Status    *AdsCampaignStatus `json:"status,omitempty"`
 	// The status the platform actually applies, combining the object's own, that of the levels above, and review: `pending_review` under review, `disapproved` rejected, `with_issues` with problems (the reason comes in `issues`).
-	EffectiveStatus *string `json:"effective_status,omitempty"`
+	EffectiveStatus *AdsCampaignEffectiveStatus `json:"effective_status,omitempty"`
 	// Why the platform is holding the object: delivery problems at any level and, on an ad, the review rejection reason. Empty list when there's nothing to report. `null` when the object's state wasn't read.
 	Issues      []AdsIssue              `json:"issues,omitempty"`
 	Budget      *AdsBudget              `json:"budget,omitempty"`
@@ -485,12 +716,53 @@ type AdsCampaign struct {
 	TiktokAds *AdsCampaignTiktokAds `json:"tiktok_ads,omitempty"`
 }
 
+// AdsCampaignOrigin: `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
+type AdsCampaignOrigin string
+
+const (
+	AdsCampaignOriginCreated  AdsCampaignOrigin = "created"
+	AdsCampaignOriginImported AdsCampaignOrigin = "imported"
+)
+
+type AdsCampaignStatus string
+
+const (
+	AdsCampaignStatusActive AdsCampaignStatus = "active"
+	AdsCampaignStatusPaused AdsCampaignStatus = "paused"
+)
+
+// AdsCampaignEffectiveStatus: The status the platform actually applies, combining the object's own, that of the levels above, and review: `pending_review` under review, `disapproved` rejected, `with_issues` with problems (the reason comes in `issues`).
+type AdsCampaignEffectiveStatus string
+
+const (
+	AdsCampaignEffectiveStatusActive             AdsCampaignEffectiveStatus = "active"
+	AdsCampaignEffectiveStatusPaused             AdsCampaignEffectiveStatus = "paused"
+	AdsCampaignEffectiveStatusDeleted            AdsCampaignEffectiveStatus = "deleted"
+	AdsCampaignEffectiveStatusArchived           AdsCampaignEffectiveStatus = "archived"
+	AdsCampaignEffectiveStatusInProcess          AdsCampaignEffectiveStatus = "in_process"
+	AdsCampaignEffectiveStatusWithIssues         AdsCampaignEffectiveStatus = "with_issues"
+	AdsCampaignEffectiveStatusCampaignPaused     AdsCampaignEffectiveStatus = "campaign_paused"
+	AdsCampaignEffectiveStatusAdsetPaused        AdsCampaignEffectiveStatus = "adset_paused"
+	AdsCampaignEffectiveStatusDisapproved        AdsCampaignEffectiveStatus = "disapproved"
+	AdsCampaignEffectiveStatusPendingReview      AdsCampaignEffectiveStatus = "pending_review"
+	AdsCampaignEffectiveStatusPreapproved        AdsCampaignEffectiveStatus = "preapproved"
+	AdsCampaignEffectiveStatusPendingBillingInfo AdsCampaignEffectiveStatus = "pending_billing_info"
+)
+
 type AdsCampaignDuplicateRequest struct {
 	Name string `json:"name"`
 	// Default `paused`.
-	Status *string         `json:"status,omitempty"`
-	Budget *AdsBudgetInput `json:"budget,omitempty"`
+	Status *AdsCampaignDuplicateRequestStatus `json:"status,omitempty"`
+	Budget *AdsBudgetInput                    `json:"budget,omitempty"`
 }
+
+// AdsCampaignDuplicateRequestStatus: Default `paused`.
+type AdsCampaignDuplicateRequestStatus string
+
+const (
+	AdsCampaignDuplicateRequestStatusPaused AdsCampaignDuplicateRequestStatus = "paused"
+	AdsCampaignDuplicateRequestStatusActive AdsCampaignDuplicateRequestStatus = "active"
+)
 
 type AdsCampaignFacebookAds struct {
 	Objective   *string  `json:"objective,omitempty"`
@@ -500,27 +772,53 @@ type AdsCampaignFacebookAds struct {
 
 // AdsCampaignGoogleAdwords: Google Ads objects only, in place of `facebook_ads`.
 type AdsCampaignGoogleAdwords struct {
-	Type *string `json:"type,omitempty"`
+	Type *AdsCampaignGoogleAdwordsType `json:"type,omitempty"`
 }
+
+type AdsCampaignGoogleAdwordsType string
+
+const (
+	AdsCampaignGoogleAdwordsTypeDemandGen      AdsCampaignGoogleAdwordsType = "demand_gen"
+	AdsCampaignGoogleAdwordsTypePerformanceMax AdsCampaignGoogleAdwordsType = "performance_max"
+)
 
 // AdsCampaignInput: A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO.
 type AdsCampaignInput struct {
 	Name          string                       `json:"name"`
-	Status        *string                      `json:"status,omitempty"`
+	Status        *AdsCampaignInputStatus      `json:"status,omitempty"`
 	Budget        *AdsBudgetInput              `json:"budget,omitempty"`
 	FacebookAds   *AdsCampaignInputFacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords *AdsGoogleCampaignInput      `json:"google_adwords,omitempty"`
 	TiktokAds     *AdsTikTokCampaignInput      `json:"tiktok_ads,omitempty"`
 }
 
+type AdsCampaignInputStatus string
+
+const (
+	AdsCampaignInputStatusActive AdsCampaignInputStatus = "active"
+	AdsCampaignInputStatusPaused AdsCampaignInputStatus = "paused"
+)
+
 type AdsCampaignInputFacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective AdsCampaignInputFacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *float64 `json:"spend_cap,omitempty"`
 }
+
+// AdsCampaignInputFacebookAdsObjective: Required on create. Doesn't change afterwards.
+type AdsCampaignInputFacebookAdsObjective string
+
+const (
+	AdsCampaignInputFacebookAdsObjectiveAwareness    AdsCampaignInputFacebookAdsObjective = "awareness"
+	AdsCampaignInputFacebookAdsObjectiveTraffic      AdsCampaignInputFacebookAdsObjective = "traffic"
+	AdsCampaignInputFacebookAdsObjectiveEngagement   AdsCampaignInputFacebookAdsObjective = "engagement"
+	AdsCampaignInputFacebookAdsObjectiveLeads        AdsCampaignInputFacebookAdsObjective = "leads"
+	AdsCampaignInputFacebookAdsObjectiveAppPromotion AdsCampaignInputFacebookAdsObjective = "app_promotion"
+	AdsCampaignInputFacebookAdsObjectiveSales        AdsCampaignInputFacebookAdsObjective = "sales"
+)
 
 // AdsCampaignTiktokAds: TikTok Ads objects only, in place of `facebook_ads`.
 type AdsCampaignTiktokAds struct {
@@ -535,10 +833,17 @@ type AdsCampaignTiktokAds struct {
 // AdsCampaignUpdate: Only what is sent changes. At least one field.
 type AdsCampaignUpdate struct {
 	Name        *string                       `json:"name,omitempty"`
-	Status      *string                       `json:"status,omitempty"`
+	Status      *AdsCampaignUpdateStatus      `json:"status,omitempty"`
 	Budget      *AdsBudgetInput               `json:"budget,omitempty"`
 	FacebookAds *AdsCampaignUpdateFacebookAds `json:"facebook_ads,omitempty"`
 }
+
+type AdsCampaignUpdateStatus string
+
+const (
+	AdsCampaignUpdateStatusActive AdsCampaignUpdateStatus = "active"
+	AdsCampaignUpdateStatusPaused AdsCampaignUpdateStatus = "paused"
+)
 
 type AdsCampaignUpdateFacebookAds struct {
 	// The campaign's spending limit, in the account's currency. `null` removes it.
@@ -577,15 +882,31 @@ type AdsError struct {
 	// In `ads_video_not_ready`: the already uploaded video. Repeat the call with the same `Idempotency-Key`: the video is reused.
 	VideoID *string `json:"video_id,omitempty"`
 	// In `budget_level_mismatch`: where this campaign's budget lives.
-	BudgetLevel *string `json:"budget_level,omitempty"`
+	BudgetLevel *AdsErrorBudgetLevel `json:"budget_level,omitempty"`
 	// In `operation_in_progress`: seconds until you can retry.
 	RetryAfter *int `json:"retry_after,omitempty"`
 }
 
+// AdsErrorBudgetLevel: In `budget_level_mismatch`: where this campaign's budget lives.
+type AdsErrorBudgetLevel string
+
+const (
+	AdsErrorBudgetLevelCampaign AdsErrorBudgetLevel = "campaign"
+	AdsErrorBudgetLevelAdset    AdsErrorBudgetLevel = "adset"
+)
+
 type AdsErrorCreatedItem struct {
-	Level *string `json:"level,omitempty"`
-	ID    *string `json:"id,omitempty"`
+	Level *AdsErrorCreatedItemLevel `json:"level,omitempty"`
+	ID    *string                   `json:"id,omitempty"`
 }
+
+type AdsErrorCreatedItemLevel string
+
+const (
+	AdsErrorCreatedItemLevelCampaign AdsErrorCreatedItemLevel = "campaign"
+	AdsErrorCreatedItemLevelAdset    AdsErrorCreatedItemLevel = "adset"
+	AdsErrorCreatedItemLevelAd       AdsErrorCreatedItemLevel = "ad"
+)
 
 // AdsErrorIntegrationError: The integration's raw error, when the refusal came from it.
 type AdsErrorIntegrationError struct {
@@ -597,7 +918,7 @@ type AdsErrorIntegrationError struct {
 
 // AdsGoogleAdInput: The ad on a Google Ads connection. Under Performance Max the assets go into a new asset group or into the existing one the ad set names; under Demand Gen they make a new ad in the ad group named or created. Google's per-type limits apply (PMax: 3–15 titles of 30 characters, 1–5 long headlines, 2–5…
 type AdsGoogleAdInput struct {
-	Format string `json:"format"`
+	Format AdsGoogleAdInputFormat `json:"format"`
 	// Headlines.
 	Titles       []string `json:"titles"`
 	Descriptions []string `json:"descriptions"`
@@ -605,6 +926,13 @@ type AdsGoogleAdInput struct {
 	LinkURL       string                         `json:"link_url"`
 	GoogleAdwords *AdsGoogleAdInputGoogleAdwords `json:"google_adwords,omitempty"`
 }
+
+type AdsGoogleAdInputFormat string
+
+const (
+	AdsGoogleAdInputFormatImage AdsGoogleAdInputFormat = "image"
+	AdsGoogleAdInputFormatVideo AdsGoogleAdInputFormat = "video"
+)
 
 type AdsGoogleAdInputGoogleAdwords struct {
 	LongHeadlines []string                                  `json:"long_headlines,omitempty"`
@@ -616,26 +944,50 @@ type AdsGoogleAdInputGoogleAdwords struct {
 }
 
 type AdsGoogleAdInputGoogleAdwordsImagesItem struct {
-	Field string `json:"field"`
+	Field AdsGoogleAdInputGoogleAdwordsImagesItemField `json:"field"`
 	// From `POST /ads/google_adwords/media`.
 	AssetID string `json:"asset_id"`
 }
 
+type AdsGoogleAdInputGoogleAdwordsImagesItemField string
+
+const (
+	AdsGoogleAdInputGoogleAdwordsImagesItemFieldMarketing     AdsGoogleAdInputGoogleAdwordsImagesItemField = "marketing"
+	AdsGoogleAdInputGoogleAdwordsImagesItemFieldSquare        AdsGoogleAdInputGoogleAdwordsImagesItemField = "square"
+	AdsGoogleAdInputGoogleAdwordsImagesItemFieldPortrait      AdsGoogleAdInputGoogleAdwordsImagesItemField = "portrait"
+	AdsGoogleAdInputGoogleAdwordsImagesItemFieldLogo          AdsGoogleAdInputGoogleAdwordsImagesItemField = "logo"
+	AdsGoogleAdInputGoogleAdwordsImagesItemFieldLandscapeLogo AdsGoogleAdInputGoogleAdwordsImagesItemField = "landscape_logo"
+)
+
 // AdsGoogleCampaignInput: A new Google Ads campaign. Its budget is the campaign's `budget`, daily only, and required.
 type AdsGoogleCampaignInput struct {
-	Type string `json:"type"`
+	Type AdsGoogleCampaignInputType `json:"type"`
 	// How the campaign bids. Without it, `maximize_conversions`.
 	Bidding *AdsGoogleCampaignInputBidding `json:"bidding,omitempty"`
 }
 
+type AdsGoogleCampaignInputType string
+
+const (
+	AdsGoogleCampaignInputTypeDemandGen      AdsGoogleCampaignInputType = "demand_gen"
+	AdsGoogleCampaignInputTypePerformanceMax AdsGoogleCampaignInputType = "performance_max"
+)
+
 // AdsGoogleCampaignInputBidding: How the campaign bids. Without it, `maximize_conversions`.
 type AdsGoogleCampaignInputBidding struct {
-	Strategy *string `json:"strategy,omitempty"`
+	Strategy *AdsGoogleCampaignInputBiddingStrategy `json:"strategy,omitempty"`
 	// With `maximize_conversions`: the cost per conversion to aim at, in the account's currency.
 	TargetCpa *float64 `json:"target_cpa,omitempty"`
 	// With `maximize_conversion_value`: the return on ad spend to aim at (4 = 400%).
 	TargetRoas *float64 `json:"target_roas,omitempty"`
 }
+
+type AdsGoogleCampaignInputBiddingStrategy string
+
+const (
+	AdsGoogleCampaignInputBiddingStrategyMaximizeConversions     AdsGoogleCampaignInputBiddingStrategy = "maximize_conversions"
+	AdsGoogleCampaignInputBiddingStrategyMaximizeConversionValue AdsGoogleCampaignInputBiddingStrategy = "maximize_conversion_value"
+)
 
 // AdsIdentity: A TikTok account an ad can run as.
 type AdsIdentity struct {
@@ -657,7 +1009,7 @@ type AdsOptions struct {
 }
 
 type AdsOptionsData struct {
-	IntegrationSlug *string `json:"integration_slug,omitempty"`
+	IntegrationSlug *AdsOptionsDataIntegrationSlug `json:"integration_slug,omitempty"`
 	// Which levels the budget can sit on, and of which types.
 	Budget map[string]any `json:"budget,omitempty"`
 	// The values of the fields every ads integration has.
@@ -670,18 +1022,44 @@ type AdsOptionsData struct {
 	TiktokAds *AdsOptionsDataTiktokAds `json:"tiktok_ads,omitempty"`
 }
 
+type AdsOptionsDataIntegrationSlug string
+
+const (
+	AdsOptionsDataIntegrationSlugFacebookAds   AdsOptionsDataIntegrationSlug = "facebook_ads"
+	AdsOptionsDataIntegrationSlugGoogleAdwords AdsOptionsDataIntegrationSlug = "google_adwords"
+	AdsOptionsDataIntegrationSlugTiktokAds     AdsOptionsDataIntegrationSlug = "tiktok_ads"
+)
+
 // AdsOptionsDataGoogleAdwords: Google Ads' block: the campaign types an ad goes into and the fields of its `ad.google_adwords`.
 type AdsOptionsDataGoogleAdwords struct {
-	CampaignTypes []string                       `json:"campaign_types,omitempty"`
-	Ad            *AdsOptionsDataGoogleAdwordsAd `json:"ad,omitempty"`
+	CampaignTypes []AdsOptionsDataGoogleAdwordsCampaignTypes `json:"campaign_types,omitempty"`
+	Ad            *AdsOptionsDataGoogleAdwordsAd             `json:"ad,omitempty"`
 }
+
+type AdsOptionsDataGoogleAdwordsCampaignTypes string
+
+const (
+	AdsOptionsDataGoogleAdwordsCampaignTypesDemandGen      AdsOptionsDataGoogleAdwordsCampaignTypes = "demand_gen"
+	AdsOptionsDataGoogleAdwordsCampaignTypesPerformanceMax AdsOptionsDataGoogleAdwordsCampaignTypes = "performance_max"
+)
 
 type AdsOptionsDataGoogleAdwordsAd struct {
 	// The keys `ad.google_adwords` takes.
 	Fields []string `json:"fields,omitempty"`
 	// Where an image goes, in `ad.google_adwords.images[].field`.
-	ImageFields []string `json:"image_fields,omitempty"`
+	ImageFields []AdsOptionsDataGoogleAdwordsAdImageFields `json:"image_fields,omitempty"`
 }
+
+// AdsOptionsDataGoogleAdwordsAdImageFields: Where an image goes, in `ad.google_adwords.images[].field`.
+type AdsOptionsDataGoogleAdwordsAdImageFields string
+
+const (
+	AdsOptionsDataGoogleAdwordsAdImageFieldsMarketing     AdsOptionsDataGoogleAdwordsAdImageFields = "marketing"
+	AdsOptionsDataGoogleAdwordsAdImageFieldsSquare        AdsOptionsDataGoogleAdwordsAdImageFields = "square"
+	AdsOptionsDataGoogleAdwordsAdImageFieldsPortrait      AdsOptionsDataGoogleAdwordsAdImageFields = "portrait"
+	AdsOptionsDataGoogleAdwordsAdImageFieldsLogo          AdsOptionsDataGoogleAdwordsAdImageFields = "logo"
+	AdsOptionsDataGoogleAdwordsAdImageFieldsLandscapeLogo AdsOptionsDataGoogleAdwordsAdImageFields = "landscape_logo"
+)
 
 // AdsOptionsDataTiktokAds: TikTok Ads' block: the objectives a campaign takes, the optimization goals of each, the bid strategies, the age edges and genders of `targeting`, the identity types and the fields of `ad.tiktok_ads`.
 type AdsOptionsDataTiktokAds struct {
@@ -728,25 +1106,58 @@ type AdsPageMetaLinksItem struct {
 
 // AdsTikTokAdInput: The ad on a TikTok Ads connection: one video with its cover image, running as one of the account's identities. TikTok has no image ads on its own placement.
 type AdsTikTokAdInput struct {
-	Format string `json:"format"`
+	Format AdsTikTokAdInputFormat `json:"format"`
 	// The ad text.
 	Body string `json:"body"`
 	// Landing page.
-	LinkURL      string                    `json:"link_url"`
-	CallToAction string                    `json:"call_to_action"`
-	TiktokAds    AdsTikTokAdInputTiktokAds `json:"tiktok_ads"`
+	LinkURL      string                       `json:"link_url"`
+	CallToAction AdsTikTokAdInputCallToAction `json:"call_to_action"`
+	TiktokAds    AdsTikTokAdInputTiktokAds    `json:"tiktok_ads"`
 }
+
+type AdsTikTokAdInputFormat string
+
+const (
+	AdsTikTokAdInputFormatVideo AdsTikTokAdInputFormat = "video"
+)
+
+type AdsTikTokAdInputCallToAction string
+
+const (
+	AdsTikTokAdInputCallToActionLearnMore   AdsTikTokAdInputCallToAction = "learn_more"
+	AdsTikTokAdInputCallToActionShopNow     AdsTikTokAdInputCallToAction = "shop_now"
+	AdsTikTokAdInputCallToActionSignUp      AdsTikTokAdInputCallToAction = "sign_up"
+	AdsTikTokAdInputCallToActionSubscribe   AdsTikTokAdInputCallToAction = "subscribe"
+	AdsTikTokAdInputCallToActionDownload    AdsTikTokAdInputCallToAction = "download"
+	AdsTikTokAdInputCallToActionBookNow     AdsTikTokAdInputCallToAction = "book_now"
+	AdsTikTokAdInputCallToActionContactUs   AdsTikTokAdInputCallToAction = "contact_us"
+	AdsTikTokAdInputCallToActionGetQuote    AdsTikTokAdInputCallToAction = "get_quote"
+	AdsTikTokAdInputCallToActionApplyNow    AdsTikTokAdInputCallToAction = "apply_now"
+	AdsTikTokAdInputCallToActionOrderNow    AdsTikTokAdInputCallToAction = "order_now"
+	AdsTikTokAdInputCallToActionCallNow     AdsTikTokAdInputCallToAction = "call_now"
+	AdsTikTokAdInputCallToActionWatchMore   AdsTikTokAdInputCallToAction = "watch_more"
+	AdsTikTokAdInputCallToActionSendMessage AdsTikTokAdInputCallToAction = "send_message"
+)
 
 type AdsTikTokAdInputTiktokAds struct {
 	// From `GET /ads/tiktok_ads/identities`.
 	IdentityID string `json:"identity_id"`
 	// The `type` the identity is listed with.
-	IdentityType string `json:"identity_type"`
+	IdentityType AdsTikTokAdInputTiktokAdsIdentityType `json:"identity_type"`
 	// From `POST /ads/tiktok_ads/media`, once `GET /ads/tiktok_ads/videos/{id}` says `ready`.
 	VideoID string `json:"video_id"`
 	// `image_id` of an image from `POST /ads/tiktok_ads/media`, in the aspect ratio of the video.
 	CoverImageID string `json:"cover_image_id"`
 }
+
+// AdsTikTokAdInputTiktokAdsIdentityType: The `type` the identity is listed with.
+type AdsTikTokAdInputTiktokAdsIdentityType string
+
+const (
+	AdsTikTokAdInputTiktokAdsIdentityTypeTtUser         AdsTikTokAdInputTiktokAdsIdentityType = "tt_user"
+	AdsTikTokAdInputTiktokAdsIdentityTypeBcAuthTt       AdsTikTokAdInputTiktokAdsIdentityType = "bc_auth_tt"
+	AdsTikTokAdInputTiktokAdsIdentityTypeCustomizedUser AdsTikTokAdInputTiktokAdsIdentityType = "customized_user"
+)
 
 // AdsTikTokAdsetInput: TikTok Ads ad groups only: places, audiences, optimization and bid. Values in `GET /ads/options`.
 type AdsTikTokAdsetInput struct {
@@ -757,14 +1168,33 @@ type AdsTikTokAdsetInput struct {
 	// Custom audiences to leave out, from `GET /ads/audiences`.
 	ExcludedAudienceIds []string `json:"excluded_audience_ids,omitempty"`
 	// Per objective: `click` (default) or `landing_page_view` on Traffic; `reach` on Reach; `engaged_view` (6-second focused view, default) or `engaged_view_15s` on Video views.
-	OptimizationGoal *string `json:"optimization_goal,omitempty"`
+	OptimizationGoal *AdsTikTokAdsetInputOptimizationGoal `json:"optimization_goal,omitempty"`
 	// `lowest_cost` spends the budget for the most results; `cost_cap` keeps the cost per result around `bid_amount`. Every ad group of a campaign with a budget (CBO) bids the way its first one does.
-	BidStrategy *string `json:"bid_strategy,omitempty"`
+	BidStrategy *AdsTikTokAdsetInputBidStrategy `json:"bid_strategy,omitempty"`
 	// Required with `cost_cap`, in the account's currency: per click, per thousand impressions, per view or per landing page view, following the goal.
 	BidAmount *float64 `json:"bid_amount,omitempty"`
 	// Reach only: how many times one person sees the ad in `days`. Without it, 3 times every 7 days.
 	Frequency *AdsTikTokAdsetInputFrequency `json:"frequency,omitempty"`
 }
+
+// AdsTikTokAdsetInputOptimizationGoal: Per objective: `click` (default) or `landing_page_view` on Traffic; `reach` on Reach; `engaged_view` (6-second focused view, default) or `engaged_view_15s` on Video views.
+type AdsTikTokAdsetInputOptimizationGoal string
+
+const (
+	AdsTikTokAdsetInputOptimizationGoalClick           AdsTikTokAdsetInputOptimizationGoal = "click"
+	AdsTikTokAdsetInputOptimizationGoalLandingPageView AdsTikTokAdsetInputOptimizationGoal = "landing_page_view"
+	AdsTikTokAdsetInputOptimizationGoalReach           AdsTikTokAdsetInputOptimizationGoal = "reach"
+	AdsTikTokAdsetInputOptimizationGoalEngagedView     AdsTikTokAdsetInputOptimizationGoal = "engaged_view"
+	AdsTikTokAdsetInputOptimizationGoalEngagedView15s  AdsTikTokAdsetInputOptimizationGoal = "engaged_view_15s"
+)
+
+// AdsTikTokAdsetInputBidStrategy: `lowest_cost` spends the budget for the most results; `cost_cap` keeps the cost per result around `bid_amount`. Every ad group of a campaign with a budget (CBO) bids the way its first one does.
+type AdsTikTokAdsetInputBidStrategy string
+
+const (
+	AdsTikTokAdsetInputBidStrategyLowestCost AdsTikTokAdsetInputBidStrategy = "lowest_cost"
+	AdsTikTokAdsetInputBidStrategyCostCap    AdsTikTokAdsetInputBidStrategy = "cost_cap"
+)
 
 // AdsTikTokAdsetInputFrequency: Reach only: how many times one person sees the ad in `days`. Without it, 3 times every 7 days.
 type AdsTikTokAdsetInputFrequency struct {
@@ -776,14 +1206,23 @@ type AdsTikTokAdsetInputFrequency struct {
 // AdsTikTokCampaignInput: A new TikTok Ads campaign. With `budget` (daily or lifetime), TikTok shares it among the ad groups (CBO) and they take none; without it, each ad group carries its own.
 type AdsTikTokCampaignInput struct {
 	// `traffic` (clicks to a site), `reach` (people reached) or `video_views` (focused views). It does not change afterwards.
-	Objective string `json:"objective"`
+	Objective AdsTikTokCampaignInputObjective `json:"objective"`
 }
+
+// AdsTikTokCampaignInputObjective: `traffic` (clicks to a site), `reach` (people reached) or `video_views` (focused views). It does not change afterwards.
+type AdsTikTokCampaignInputObjective string
+
+const (
+	AdsTikTokCampaignInputObjectiveTraffic    AdsTikTokCampaignInputObjective = "traffic"
+	AdsTikTokCampaignInputObjectiveReach      AdsTikTokCampaignInputObjective = "reach"
+	AdsTikTokCampaignInputObjectiveVideoViews AdsTikTokCampaignInputObjective = "video_views"
+)
 
 type AdsTreeRequest struct {
 	// The ad's name, and that of the created levels that don't have one.
 	Name string `json:"name"`
 	// The tree's final state. Everything is created paused and activated in the last step.
-	Status *string `json:"status,omitempty"`
+	Status *AdsTreeRequestStatus `json:"status,omitempty"`
 	// `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget…
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the…
@@ -791,6 +1230,14 @@ type AdsTreeRequest struct {
 	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads.
 	Ad any `json:"ad"`
 }
+
+// AdsTreeRequestStatus: The tree's final state. Everything is created paused and activated in the last step.
+type AdsTreeRequestStatus string
+
+const (
+	AdsTreeRequestStatusActive AdsTreeRequestStatus = "active"
+	AdsTreeRequestStatusPaused AdsTreeRequestStatus = "paused"
+)
 
 type AdsTreeRequestAdsetVariant1 struct {
 	ID string `json:"id"`
@@ -810,8 +1257,8 @@ type AdsTreeRequestAdsetVariant2FacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                                             `json:"billing_event"`
+	BidStrategy  *AdsTreeRequestAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                          `json:"bid_amount,omitempty"`
 	Placements *AdsTreeRequestAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
@@ -823,6 +1270,14 @@ type AdsTreeRequestAdsetVariant2FacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type AdsTreeRequestAdsetVariant2FacebookAdsBidStrategy string
+
+const (
+	AdsTreeRequestAdsetVariant2FacebookAdsBidStrategyLowestCost AdsTreeRequestAdsetVariant2FacebookAdsBidStrategy = "lowest_cost"
+	AdsTreeRequestAdsetVariant2FacebookAdsBidStrategyBidCap     AdsTreeRequestAdsetVariant2FacebookAdsBidStrategy = "bid_cap"
+	AdsTreeRequestAdsetVariant2FacebookAdsBidStrategyCostCap    AdsTreeRequestAdsetVariant2FacebookAdsBidStrategy = "cost_cap"
+)
 
 type AdsTreeRequestAdsetVariant2FacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -846,11 +1301,19 @@ type AdsTreeRequestAdsetVariant2Schedule struct {
 
 // AdsTreeRequestAdsetVariant2Targeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
 type AdsTreeRequestAdsetVariant2Targeting struct {
-	Countries []string `json:"countries,omitempty"`
-	AgeMin    *int     `json:"age_min,omitempty"`
-	AgeMax    *int     `json:"age_max,omitempty"`
-	Genders   []string `json:"genders,omitempty"`
+	Countries []string                                      `json:"countries,omitempty"`
+	AgeMin    *int                                          `json:"age_min,omitempty"`
+	AgeMax    *int                                          `json:"age_max,omitempty"`
+	Genders   []AdsTreeRequestAdsetVariant2TargetingGenders `json:"genders,omitempty"`
 }
+
+type AdsTreeRequestAdsetVariant2TargetingGenders string
+
+const (
+	AdsTreeRequestAdsetVariant2TargetingGendersAll    AdsTreeRequestAdsetVariant2TargetingGenders = "all"
+	AdsTreeRequestAdsetVariant2TargetingGendersMale   AdsTreeRequestAdsetVariant2TargetingGenders = "male"
+	AdsTreeRequestAdsetVariant2TargetingGendersFemale AdsTreeRequestAdsetVariant2TargetingGenders = "female"
+)
 
 type AdsTreeRequestCampaignVariant1 struct {
 	ID string `json:"id"`
@@ -866,12 +1329,24 @@ type AdsTreeRequestCampaignVariant2 struct {
 
 type AdsTreeRequestCampaignVariant2FacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective AdsTreeRequestCampaignVariant2FacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *float64 `json:"spend_cap,omitempty"`
 }
+
+// AdsTreeRequestCampaignVariant2FacebookAdsObjective: Required on create. Doesn't change afterwards.
+type AdsTreeRequestCampaignVariant2FacebookAdsObjective string
+
+const (
+	AdsTreeRequestCampaignVariant2FacebookAdsObjectiveAwareness    AdsTreeRequestCampaignVariant2FacebookAdsObjective = "awareness"
+	AdsTreeRequestCampaignVariant2FacebookAdsObjectiveTraffic      AdsTreeRequestCampaignVariant2FacebookAdsObjective = "traffic"
+	AdsTreeRequestCampaignVariant2FacebookAdsObjectiveEngagement   AdsTreeRequestCampaignVariant2FacebookAdsObjective = "engagement"
+	AdsTreeRequestCampaignVariant2FacebookAdsObjectiveLeads        AdsTreeRequestCampaignVariant2FacebookAdsObjective = "leads"
+	AdsTreeRequestCampaignVariant2FacebookAdsObjectiveAppPromotion AdsTreeRequestCampaignVariant2FacebookAdsObjective = "app_promotion"
+	AdsTreeRequestCampaignVariant2FacebookAdsObjectiveSales        AdsTreeRequestCampaignVariant2FacebookAdsObjective = "sales"
+)
 
 type AdsValidation struct {
 	Data AdsValidationData `json:"data"`
@@ -884,20 +1359,47 @@ type AdsValidationData struct {
 }
 
 type AdsValidationDataResultsItem struct {
-	Level *string `json:"level,omitempty"`
+	Level *AdsValidationDataResultsItemLevel `json:"level,omitempty"`
 	// `skipped`: the level depends on a parent that doesn't exist at the integration yet, and is only validated on the real creation.
-	Status *string `json:"status,omitempty"`
+	Status *AdsValidationDataResultsItemStatus `json:"status,omitempty"`
 }
+
+type AdsValidationDataResultsItemLevel string
+
+const (
+	AdsValidationDataResultsItemLevelCampaign AdsValidationDataResultsItemLevel = "campaign"
+	AdsValidationDataResultsItemLevelAdset    AdsValidationDataResultsItemLevel = "adset"
+	AdsValidationDataResultsItemLevelAd       AdsValidationDataResultsItemLevel = "ad"
+)
+
+// AdsValidationDataResultsItemStatus: `skipped`: the level depends on a parent that doesn't exist at the integration yet, and is only validated on the real creation.
+type AdsValidationDataResultsItemStatus string
+
+const (
+	AdsValidationDataResultsItemStatusValidated AdsValidationDataResultsItemStatus = "validated"
+	AdsValidationDataResultsItemStatusSkipped   AdsValidationDataResultsItemStatus = "skipped"
+)
 
 // AllowedTools: What a toolkit connection lets a tool execution do. A tool is allowed when its `access` is in `access`, or its slug is in `tools`, or `recommended` is `true` and the tool is one of the toolkit's `recommended`. The three keys are optional, but at least one has to allow something: `{ "recommended": f…
 type AllowedTools struct {
 	// Allows every tool whose `access` is in the list. The five values together allow every tool of the toolkit.
-	Access []string `json:"access,omitempty"`
+	Access []AllowedToolsAccess `json:"access,omitempty"`
 	// Slugs of tools of the connection's toolkit, each allowed whatever its `access`. A `deprecated` tool is accepted; a tool of another toolkit is refused with 422.
 	Tools []string `json:"tools,omitempty"`
 	// `true` allows the tools the toolkit marks as `recommended`: the reading of its main resources and the action that is the reason to use the app, which can be a sending one (`gmail_send_message` is recommended). The set follows the toolkit's spec and can change when the spec is updated; to fix it, li…
 	Recommended *bool `json:"recommended,omitempty"`
 }
+
+// AllowedToolsAccess: Allows every tool whose `access` is in the list. The five values together allow every tool of the toolkit.
+type AllowedToolsAccess string
+
+const (
+	AllowedToolsAccessRead   AllowedToolsAccess = "read"
+	AllowedToolsAccessCreate AllowedToolsAccess = "create"
+	AllowedToolsAccessUpdate AllowedToolsAccess = "update"
+	AllowedToolsAccessSend   AllowedToolsAccess = "send"
+	AllowedToolsAccessDelete AllowedToolsAccess = "delete"
+)
 
 // Audience: A custom audience of the account. The `id` goes in `targeting.custom_audiences`.
 type Audience struct {
@@ -918,13 +1420,21 @@ type BoostAdsPostParams struct {
 	// The ad's name, and that of the created levels that don't have one.
 	Name string `json:"name"`
 	// The tree's final state. Everything is created paused and activated in the last step.
-	Status *string `json:"status,omitempty"`
+	Status *BoostAdsPostParamsStatus `json:"status,omitempty"`
 	// `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent.
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created.
 	Adset any             `json:"adset"`
 	Ad    AdsBoostAdInput `json:"ad"`
 }
+
+// BoostAdsPostParamsStatus: The tree's final state. Everything is created paused and activated in the last step.
+type BoostAdsPostParamsStatus string
+
+const (
+	BoostAdsPostParamsStatusActive BoostAdsPostParamsStatus = "active"
+	BoostAdsPostParamsStatusPaused BoostAdsPostParamsStatus = "paused"
+)
 
 type BoostAdsPostParamsAdsetVariant1 struct {
 	ID string `json:"id"`
@@ -943,8 +1453,8 @@ type BoostAdsPostParamsAdsetVariant2FacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                                                 `json:"billing_event"`
+	BidStrategy  *BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                              `json:"bid_amount,omitempty"`
 	Placements *BoostAdsPostParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
@@ -956,6 +1466,14 @@ type BoostAdsPostParamsAdsetVariant2FacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategy string
+
+const (
+	BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategyLowestCost BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategy = "lowest_cost"
+	BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategyBidCap     BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategy = "bid_cap"
+	BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategyCostCap    BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategy = "cost_cap"
+)
 
 type BoostAdsPostParamsAdsetVariant2FacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -979,11 +1497,19 @@ type BoostAdsPostParamsAdsetVariant2Schedule struct {
 
 // BoostAdsPostParamsAdsetVariant2Targeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
 type BoostAdsPostParamsAdsetVariant2Targeting struct {
-	Countries []string       `json:"countries,omitempty"`
-	AgeMin    *Nullable[int] `json:"age_min,omitempty"`
-	AgeMax    *Nullable[int] `json:"age_max,omitempty"`
-	Genders   []string       `json:"genders,omitempty"`
+	Countries []string                                          `json:"countries,omitempty"`
+	AgeMin    *Nullable[int]                                    `json:"age_min,omitempty"`
+	AgeMax    *Nullable[int]                                    `json:"age_max,omitempty"`
+	Genders   []BoostAdsPostParamsAdsetVariant2TargetingGenders `json:"genders,omitempty"`
 }
+
+type BoostAdsPostParamsAdsetVariant2TargetingGenders string
+
+const (
+	BoostAdsPostParamsAdsetVariant2TargetingGendersAll    BoostAdsPostParamsAdsetVariant2TargetingGenders = "all"
+	BoostAdsPostParamsAdsetVariant2TargetingGendersMale   BoostAdsPostParamsAdsetVariant2TargetingGenders = "male"
+	BoostAdsPostParamsAdsetVariant2TargetingGendersFemale BoostAdsPostParamsAdsetVariant2TargetingGenders = "female"
+)
 
 type BoostAdsPostParamsCampaignVariant1 struct {
 	ID string `json:"id"`
@@ -997,12 +1523,24 @@ type BoostAdsPostParamsCampaignVariant2 struct {
 
 type BoostAdsPostParamsCampaignVariant2FacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective BoostAdsPostParamsCampaignVariant2FacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *Nullable[float64] `json:"spend_cap,omitempty"`
 }
+
+// BoostAdsPostParamsCampaignVariant2FacebookAdsObjective: Required on create. Doesn't change afterwards.
+type BoostAdsPostParamsCampaignVariant2FacebookAdsObjective string
+
+const (
+	BoostAdsPostParamsCampaignVariant2FacebookAdsObjectiveAwareness    BoostAdsPostParamsCampaignVariant2FacebookAdsObjective = "awareness"
+	BoostAdsPostParamsCampaignVariant2FacebookAdsObjectiveTraffic      BoostAdsPostParamsCampaignVariant2FacebookAdsObjective = "traffic"
+	BoostAdsPostParamsCampaignVariant2FacebookAdsObjectiveEngagement   BoostAdsPostParamsCampaignVariant2FacebookAdsObjective = "engagement"
+	BoostAdsPostParamsCampaignVariant2FacebookAdsObjectiveLeads        BoostAdsPostParamsCampaignVariant2FacebookAdsObjective = "leads"
+	BoostAdsPostParamsCampaignVariant2FacebookAdsObjectiveAppPromotion BoostAdsPostParamsCampaignVariant2FacebookAdsObjective = "app_promotion"
+	BoostAdsPostParamsCampaignVariant2FacebookAdsObjectiveSales        BoostAdsPostParamsCampaignVariant2FacebookAdsObjective = "sales"
+)
 
 type BoostAdsPostResponse struct {
 	Data AdsAd `json:"data"`
@@ -1038,7 +1576,7 @@ type CreateAdsAdsetParams struct {
 	// The campaign, by its `id` or by the Connect `uuid`.
 	CampaignID string                        `json:"campaign_id"`
 	Name       string                        `json:"name"`
-	Status     *string                       `json:"status,omitempty"`
+	Status     *CreateAdsAdsetParamsStatus   `json:"status,omitempty"`
 	Budget     *Nullable[AdsBudgetInput]     `json:"budget,omitempty"`
 	Schedule   *CreateAdsAdsetParamsSchedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
@@ -1047,12 +1585,19 @@ type CreateAdsAdsetParams struct {
 	TiktokAds   *AdsTikTokAdsetInput             `json:"tiktok_ads,omitempty"`
 }
 
+type CreateAdsAdsetParamsStatus string
+
+const (
+	CreateAdsAdsetParamsStatusActive CreateAdsAdsetParamsStatus = "active"
+	CreateAdsAdsetParamsStatusPaused CreateAdsAdsetParamsStatus = "paused"
+)
+
 type CreateAdsAdsetParamsFacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                                      `json:"billing_event"`
+	BidStrategy  *CreateAdsAdsetParamsFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                   `json:"bid_amount,omitempty"`
 	Placements *CreateAdsAdsetParamsFacebookAdsPlacements `json:"placements,omitempty"`
@@ -1064,6 +1609,14 @@ type CreateAdsAdsetParamsFacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type CreateAdsAdsetParamsFacebookAdsBidStrategy string
+
+const (
+	CreateAdsAdsetParamsFacebookAdsBidStrategyLowestCost CreateAdsAdsetParamsFacebookAdsBidStrategy = "lowest_cost"
+	CreateAdsAdsetParamsFacebookAdsBidStrategyBidCap     CreateAdsAdsetParamsFacebookAdsBidStrategy = "bid_cap"
+	CreateAdsAdsetParamsFacebookAdsBidStrategyCostCap    CreateAdsAdsetParamsFacebookAdsBidStrategy = "cost_cap"
+)
 
 type CreateAdsAdsetParamsFacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -1087,11 +1640,19 @@ type CreateAdsAdsetParamsSchedule struct {
 
 // CreateAdsAdsetParamsTargeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
 type CreateAdsAdsetParamsTargeting struct {
-	Countries []string       `json:"countries,omitempty"`
-	AgeMin    *Nullable[int] `json:"age_min,omitempty"`
-	AgeMax    *Nullable[int] `json:"age_max,omitempty"`
-	Genders   []string       `json:"genders,omitempty"`
+	Countries []string                               `json:"countries,omitempty"`
+	AgeMin    *Nullable[int]                         `json:"age_min,omitempty"`
+	AgeMax    *Nullable[int]                         `json:"age_max,omitempty"`
+	Genders   []CreateAdsAdsetParamsTargetingGenders `json:"genders,omitempty"`
 }
+
+type CreateAdsAdsetParamsTargetingGenders string
+
+const (
+	CreateAdsAdsetParamsTargetingGendersAll    CreateAdsAdsetParamsTargetingGenders = "all"
+	CreateAdsAdsetParamsTargetingGendersMale   CreateAdsAdsetParamsTargetingGenders = "male"
+	CreateAdsAdsetParamsTargetingGendersFemale CreateAdsAdsetParamsTargetingGenders = "female"
+)
 
 type CreateAdsAdsetResponse struct {
 	Data AdsAdset `json:"data"`
@@ -1101,21 +1662,40 @@ type CreateAdsCampaignParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string                              `query:"customer_integration" json:"-"`
 	Name                string                              `json:"name"`
-	Status              *string                             `json:"status,omitempty"`
+	Status              *CreateAdsCampaignParamsStatus      `json:"status,omitempty"`
 	Budget              *Nullable[AdsBudgetInput]           `json:"budget,omitempty"`
 	FacebookAds         *CreateAdsCampaignParamsFacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords       *AdsGoogleCampaignInput             `json:"google_adwords,omitempty"`
 	TiktokAds           *AdsTikTokCampaignInput             `json:"tiktok_ads,omitempty"`
 }
 
+type CreateAdsCampaignParamsStatus string
+
+const (
+	CreateAdsCampaignParamsStatusActive CreateAdsCampaignParamsStatus = "active"
+	CreateAdsCampaignParamsStatusPaused CreateAdsCampaignParamsStatus = "paused"
+)
+
 type CreateAdsCampaignParamsFacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective CreateAdsCampaignParamsFacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *Nullable[float64] `json:"spend_cap,omitempty"`
 }
+
+// CreateAdsCampaignParamsFacebookAdsObjective: Required on create. Doesn't change afterwards.
+type CreateAdsCampaignParamsFacebookAdsObjective string
+
+const (
+	CreateAdsCampaignParamsFacebookAdsObjectiveAwareness    CreateAdsCampaignParamsFacebookAdsObjective = "awareness"
+	CreateAdsCampaignParamsFacebookAdsObjectiveTraffic      CreateAdsCampaignParamsFacebookAdsObjective = "traffic"
+	CreateAdsCampaignParamsFacebookAdsObjectiveEngagement   CreateAdsCampaignParamsFacebookAdsObjective = "engagement"
+	CreateAdsCampaignParamsFacebookAdsObjectiveLeads        CreateAdsCampaignParamsFacebookAdsObjective = "leads"
+	CreateAdsCampaignParamsFacebookAdsObjectiveAppPromotion CreateAdsCampaignParamsFacebookAdsObjective = "app_promotion"
+	CreateAdsCampaignParamsFacebookAdsObjectiveSales        CreateAdsCampaignParamsFacebookAdsObjective = "sales"
+)
 
 type CreateAdsCampaignResponse struct {
 	Data AdsCampaign `json:"data"`
@@ -1130,8 +1710,32 @@ type CreateAdsCustomConversionParams struct {
 	// Exactly one of the two keys.
 	Rule any `json:"rule"`
 	// The conversion category, from `custom_event_types` in `GET /ads/options`. The integration accepts a closed set, so a value outside it is refused with `422` and the list, instead of refused by the integration with no explanation. Omitted, the integration receives `OTHER`.
-	EventType *string `json:"event_type,omitempty"`
+	EventType *CreateAdsCustomConversionParamsEventType `json:"event_type,omitempty"`
 }
+
+// CreateAdsCustomConversionParamsEventType: The conversion category, from `custom_event_types` in `GET /ads/options`. The integration accepts a closed set, so a value outside it is refused with `422` and the list, instead of refused by the integration with no explanation. Omitted, the integration receives `OTHER`.
+type CreateAdsCustomConversionParamsEventType string
+
+const (
+	CreateAdsCustomConversionParamsEventTypeAddPaymentInfo       CreateAdsCustomConversionParamsEventType = "add_payment_info"
+	CreateAdsCustomConversionParamsEventTypeAddToCart            CreateAdsCustomConversionParamsEventType = "add_to_cart"
+	CreateAdsCustomConversionParamsEventTypeAddToWishlist        CreateAdsCustomConversionParamsEventType = "add_to_wishlist"
+	CreateAdsCustomConversionParamsEventTypeCompleteRegistration CreateAdsCustomConversionParamsEventType = "complete_registration"
+	CreateAdsCustomConversionParamsEventTypeContact              CreateAdsCustomConversionParamsEventType = "contact"
+	CreateAdsCustomConversionParamsEventTypeContentView          CreateAdsCustomConversionParamsEventType = "content_view"
+	CreateAdsCustomConversionParamsEventTypeCustomizeProduct     CreateAdsCustomConversionParamsEventType = "customize_product"
+	CreateAdsCustomConversionParamsEventTypeDonate               CreateAdsCustomConversionParamsEventType = "donate"
+	CreateAdsCustomConversionParamsEventTypeFindLocation         CreateAdsCustomConversionParamsEventType = "find_location"
+	CreateAdsCustomConversionParamsEventTypeInitiatedCheckout    CreateAdsCustomConversionParamsEventType = "initiated_checkout"
+	CreateAdsCustomConversionParamsEventTypeLead                 CreateAdsCustomConversionParamsEventType = "lead"
+	CreateAdsCustomConversionParamsEventTypeOther                CreateAdsCustomConversionParamsEventType = "other"
+	CreateAdsCustomConversionParamsEventTypePurchase             CreateAdsCustomConversionParamsEventType = "purchase"
+	CreateAdsCustomConversionParamsEventTypeSchedule             CreateAdsCustomConversionParamsEventType = "schedule"
+	CreateAdsCustomConversionParamsEventTypeSearch               CreateAdsCustomConversionParamsEventType = "search"
+	CreateAdsCustomConversionParamsEventTypeStartTrial           CreateAdsCustomConversionParamsEventType = "start_trial"
+	CreateAdsCustomConversionParamsEventTypeSubmitApplication    CreateAdsCustomConversionParamsEventType = "submit_application"
+	CreateAdsCustomConversionParamsEventTypeSubscribe            CreateAdsCustomConversionParamsEventType = "subscribe"
+)
 
 type CreateAdsCustomConversionResponse struct {
 	Data CustomConversion `json:"data"`
@@ -1143,7 +1747,7 @@ type CreateAdsParams struct {
 	// The ad's name, and that of the created levels that don't have one.
 	Name string `json:"name"`
 	// The tree's final state. Everything is created paused and activated in the last step.
-	Status *string `json:"status,omitempty"`
+	Status *CreateAdsParamsStatus `json:"status,omitempty"`
 	// `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget…
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the…
@@ -1151,6 +1755,14 @@ type CreateAdsParams struct {
 	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads.
 	Ad any `json:"ad"`
 }
+
+// CreateAdsParamsStatus: The tree's final state. Everything is created paused and activated in the last step.
+type CreateAdsParamsStatus string
+
+const (
+	CreateAdsParamsStatusActive CreateAdsParamsStatus = "active"
+	CreateAdsParamsStatusPaused CreateAdsParamsStatus = "paused"
+)
 
 type CreateAdsParamsAdsetVariant1 struct {
 	ID string `json:"id"`
@@ -1170,8 +1782,8 @@ type CreateAdsParamsAdsetVariant2FacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                                              `json:"billing_event"`
+	BidStrategy  *CreateAdsParamsAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                           `json:"bid_amount,omitempty"`
 	Placements *CreateAdsParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
@@ -1183,6 +1795,14 @@ type CreateAdsParamsAdsetVariant2FacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type CreateAdsParamsAdsetVariant2FacebookAdsBidStrategy string
+
+const (
+	CreateAdsParamsAdsetVariant2FacebookAdsBidStrategyLowestCost CreateAdsParamsAdsetVariant2FacebookAdsBidStrategy = "lowest_cost"
+	CreateAdsParamsAdsetVariant2FacebookAdsBidStrategyBidCap     CreateAdsParamsAdsetVariant2FacebookAdsBidStrategy = "bid_cap"
+	CreateAdsParamsAdsetVariant2FacebookAdsBidStrategyCostCap    CreateAdsParamsAdsetVariant2FacebookAdsBidStrategy = "cost_cap"
+)
 
 type CreateAdsParamsAdsetVariant2FacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -1206,11 +1826,19 @@ type CreateAdsParamsAdsetVariant2Schedule struct {
 
 // CreateAdsParamsAdsetVariant2Targeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
 type CreateAdsParamsAdsetVariant2Targeting struct {
-	Countries []string       `json:"countries,omitempty"`
-	AgeMin    *Nullable[int] `json:"age_min,omitempty"`
-	AgeMax    *Nullable[int] `json:"age_max,omitempty"`
-	Genders   []string       `json:"genders,omitempty"`
+	Countries []string                                       `json:"countries,omitempty"`
+	AgeMin    *Nullable[int]                                 `json:"age_min,omitempty"`
+	AgeMax    *Nullable[int]                                 `json:"age_max,omitempty"`
+	Genders   []CreateAdsParamsAdsetVariant2TargetingGenders `json:"genders,omitempty"`
 }
+
+type CreateAdsParamsAdsetVariant2TargetingGenders string
+
+const (
+	CreateAdsParamsAdsetVariant2TargetingGendersAll    CreateAdsParamsAdsetVariant2TargetingGenders = "all"
+	CreateAdsParamsAdsetVariant2TargetingGendersMale   CreateAdsParamsAdsetVariant2TargetingGenders = "male"
+	CreateAdsParamsAdsetVariant2TargetingGendersFemale CreateAdsParamsAdsetVariant2TargetingGenders = "female"
+)
 
 type CreateAdsParamsCampaignVariant1 struct {
 	ID string `json:"id"`
@@ -1226,12 +1854,24 @@ type CreateAdsParamsCampaignVariant2 struct {
 
 type CreateAdsParamsCampaignVariant2FacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective CreateAdsParamsCampaignVariant2FacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *Nullable[float64] `json:"spend_cap,omitempty"`
 }
+
+// CreateAdsParamsCampaignVariant2FacebookAdsObjective: Required on create. Doesn't change afterwards.
+type CreateAdsParamsCampaignVariant2FacebookAdsObjective string
+
+const (
+	CreateAdsParamsCampaignVariant2FacebookAdsObjectiveAwareness    CreateAdsParamsCampaignVariant2FacebookAdsObjective = "awareness"
+	CreateAdsParamsCampaignVariant2FacebookAdsObjectiveTraffic      CreateAdsParamsCampaignVariant2FacebookAdsObjective = "traffic"
+	CreateAdsParamsCampaignVariant2FacebookAdsObjectiveEngagement   CreateAdsParamsCampaignVariant2FacebookAdsObjective = "engagement"
+	CreateAdsParamsCampaignVariant2FacebookAdsObjectiveLeads        CreateAdsParamsCampaignVariant2FacebookAdsObjective = "leads"
+	CreateAdsParamsCampaignVariant2FacebookAdsObjectiveAppPromotion CreateAdsParamsCampaignVariant2FacebookAdsObjective = "app_promotion"
+	CreateAdsParamsCampaignVariant2FacebookAdsObjectiveSales        CreateAdsParamsCampaignVariant2FacebookAdsObjective = "sales"
+)
 
 type CreateAdsResponse struct {
 	Data any `json:"data"`
@@ -1270,7 +1910,7 @@ type CreateIntegrationSessionParams struct {
 	// Where to send the customer at the end of authorization. Only `http` and `https`.
 	RedirectURL *string `json:"redirect_url,omitempty"`
 	// Language of the authorization screen.
-	Locale *string `json:"locale,omitempty"`
+	Locale *CreateIntegrationSessionParamsLocale `json:"locale,omitempty"`
 	// Minutes the session link stays valid, up to 1440 (24 hours). A session also stops opening once the account loses API access.
 	ExpiresInMinutes *int `json:"expires_in_minutes,omitempty"`
 	// Closes the tab when finished, instead of redirecting.
@@ -1290,6 +1930,16 @@ type CreateIntegrationSessionParams struct {
 	// Already known accounts, to reuse authorization across customers of the same merchant.
 	SourceIds []CreateIntegrationSessionParamsSourceIdsItem `json:"source_ids,omitempty"`
 }
+
+// CreateIntegrationSessionParamsLocale: Language of the authorization screen.
+type CreateIntegrationSessionParamsLocale string
+
+const (
+	CreateIntegrationSessionParamsLocalePtBR CreateIntegrationSessionParamsLocale = "pt_BR"
+	CreateIntegrationSessionParamsLocaleEn   CreateIntegrationSessionParamsLocale = "en"
+	CreateIntegrationSessionParamsLocaleEs   CreateIntegrationSessionParamsLocale = "es"
+	CreateIntegrationSessionParamsLocaleFr   CreateIntegrationSessionParamsLocale = "fr"
+)
 
 type CreateIntegrationSessionParamsSourceIdsItem struct {
 	CustomerUUID string `json:"customer_uuid"`
@@ -1330,11 +1980,19 @@ type CreatePinterestBoardParams struct {
 	// The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`.
 	CustomerIntegration *string `query:"customer_integration" json:"-"`
 	// Required without `customer_integration`.
-	SourceName  *string           `json:"source_name,omitempty"`
-	Name        string            `json:"name"`
-	Description *Nullable[string] `json:"description,omitempty"`
-	Privacy     *Nullable[string] `json:"privacy,omitempty"`
+	SourceName  *string                                      `json:"source_name,omitempty"`
+	Name        string                                       `json:"name"`
+	Description *Nullable[string]                            `json:"description,omitempty"`
+	Privacy     *Nullable[CreatePinterestBoardParamsPrivacy] `json:"privacy,omitempty"`
 }
+
+type CreatePinterestBoardParamsPrivacy string
+
+const (
+	CreatePinterestBoardParamsPrivacyPUBLIC    CreatePinterestBoardParamsPrivacy = "PUBLIC"
+	CreatePinterestBoardParamsPrivacyPROTECTED CreatePinterestBoardParamsPrivacy = "PROTECTED"
+	CreatePinterestBoardParamsPrivacySECRET    CreatePinterestBoardParamsPrivacy = "SECRET"
+)
 
 type CreatePinterestBoardResponse struct {
 	Board PostsPinterestBoard `json:"board"`
@@ -1342,14 +2000,14 @@ type CreatePinterestBoardResponse struct {
 
 type CreatePostParams struct {
 	// The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`.
-	CustomerIntegration *string `query:"customer_integration" json:"-"`
-	IntegrationSlug     *string `json:"integration_slug,omitempty"`
-	SourceName          *string `json:"source_name,omitempty"`
+	CustomerIntegration *string                          `query:"customer_integration" json:"-"`
+	IntegrationSlug     *CreatePostParamsIntegrationSlug `json:"integration_slug,omitempty"`
+	SourceName          *string                          `json:"source_name,omitempty"`
 	// Disambiguates the account when it's connected and active under more than one login of the network (e.g. `instagram` and `instagram_business`). Without it, that case is refused with `integration_ambiguous`.
 	SourceID *Nullable[string] `json:"source_id,omitempty"`
 	// The post's id in your system.
-	ExternalReference string `json:"external_reference"`
-	Format            string `json:"format"`
+	ExternalReference string                 `json:"external_reference"`
+	Format            CreatePostParamsFormat `json:"format"`
 	// Per-network limit above. Stories carry no caption.
 	Caption *Nullable[string] `json:"caption,omitempty"`
 	// Required, except for text feed posts on Facebook, Threads, LinkedIn and Google Business Profile.
@@ -1372,6 +2030,32 @@ type CreatePostParams struct {
 	GoogleMyBusiness *CreatePostParamsGoogleMyBusiness `json:"google_my_business,omitempty"`
 }
 
+type CreatePostParamsIntegrationSlug string
+
+const (
+	CreatePostParamsIntegrationSlugInstagram         CreatePostParamsIntegrationSlug = "instagram"
+	CreatePostParamsIntegrationSlugInstagramBusiness CreatePostParamsIntegrationSlug = "instagram_business"
+	CreatePostParamsIntegrationSlugFacebook          CreatePostParamsIntegrationSlug = "facebook"
+	CreatePostParamsIntegrationSlugThreads           CreatePostParamsIntegrationSlug = "threads"
+	CreatePostParamsIntegrationSlugLinkedin          CreatePostParamsIntegrationSlug = "linkedin"
+	CreatePostParamsIntegrationSlugLinkedinPersonal  CreatePostParamsIntegrationSlug = "linkedin_personal"
+	CreatePostParamsIntegrationSlugPinterest         CreatePostParamsIntegrationSlug = "pinterest"
+	CreatePostParamsIntegrationSlugYoutube           CreatePostParamsIntegrationSlug = "youtube"
+	CreatePostParamsIntegrationSlugTiktok            CreatePostParamsIntegrationSlug = "tiktok"
+	CreatePostParamsIntegrationSlugTiktokBusiness    CreatePostParamsIntegrationSlug = "tiktok_business"
+	CreatePostParamsIntegrationSlugGoogleMyBusiness  CreatePostParamsIntegrationSlug = "google_my_business"
+)
+
+type CreatePostParamsFormat string
+
+const (
+	CreatePostParamsFormatFeed   CreatePostParamsFormat = "feed"
+	CreatePostParamsFormatReels  CreatePostParamsFormat = "reels"
+	CreatePostParamsFormatStory  CreatePostParamsFormat = "story"
+	CreatePostParamsFormatShorts CreatePostParamsFormat = "shorts"
+	CreatePostParamsFormatPhoto  CreatePostParamsFormat = "photo"
+)
+
 // CreatePostParamsFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
 type CreatePostParamsFacebook struct {
 	Link     *string `json:"link,omitempty"`
@@ -1384,7 +2068,7 @@ type CreatePostParamsFacebook struct {
 // CreatePostParamsGoogleMyBusiness: Google Business Profile options. The fields depend on `topic_type`.
 type CreatePostParamsGoogleMyBusiness struct {
 	// `STANDARD` (an update) when absent. The other fields depend on it, and a field outside them is refused.
-	TopicType *string `json:"topic_type,omitempty"`
+	TopicType *CreatePostParamsGoogleMyBusinessTopicType `json:"topic_type,omitempty"`
 	// BCP 47 tag of the text, such as `pt-BR`.
 	LanguageCode *string `json:"language_code,omitempty"`
 	// `EVENT` and `OFFER` only, and required there.
@@ -1404,10 +2088,30 @@ type CreatePostParamsGoogleMyBusiness struct {
 	// `OFFER` only.
 	TermsConditions *string `json:"terms_conditions,omitempty"`
 	// `STANDARD` and `EVENT` only. The button, with `cta_url`.
-	CtaType *string `json:"cta_type,omitempty"`
+	CtaType *CreatePostParamsGoogleMyBusinessCtaType `json:"cta_type,omitempty"`
 	// `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`.
 	CtaURL *string `json:"cta_url,omitempty"`
 }
+
+// CreatePostParamsGoogleMyBusinessTopicType: `STANDARD` (an update) when absent. The other fields depend on it, and a field outside them is refused.
+type CreatePostParamsGoogleMyBusinessTopicType string
+
+const (
+	CreatePostParamsGoogleMyBusinessTopicTypeSTANDARD CreatePostParamsGoogleMyBusinessTopicType = "STANDARD"
+	CreatePostParamsGoogleMyBusinessTopicTypeEVENT    CreatePostParamsGoogleMyBusinessTopicType = "EVENT"
+	CreatePostParamsGoogleMyBusinessTopicTypeOFFER    CreatePostParamsGoogleMyBusinessTopicType = "OFFER"
+)
+
+// CreatePostParamsGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`.
+type CreatePostParamsGoogleMyBusinessCtaType string
+
+const (
+	CreatePostParamsGoogleMyBusinessCtaTypeBOOK      CreatePostParamsGoogleMyBusinessCtaType = "BOOK"
+	CreatePostParamsGoogleMyBusinessCtaTypeORDER     CreatePostParamsGoogleMyBusinessCtaType = "ORDER"
+	CreatePostParamsGoogleMyBusinessCtaTypeSHOP      CreatePostParamsGoogleMyBusinessCtaType = "SHOP"
+	CreatePostParamsGoogleMyBusinessCtaTypeLEARNMORE CreatePostParamsGoogleMyBusinessCtaType = "LEARN_MORE"
+	CreatePostParamsGoogleMyBusinessCtaTypeSIGNUP    CreatePostParamsGoogleMyBusinessCtaType = "SIGN_UP"
+)
 
 // CreatePostParamsInstagram: Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
 type CreatePostParamsInstagram struct {
@@ -1416,15 +2120,22 @@ type CreatePostParamsInstagram struct {
 	ShareToFeed   *bool    `json:"share_to_feed,omitempty"`
 	CoverURL      *string  `json:"cover_url,omitempty"`
 	// Licensed music from `GET /posts/instagram/audios`. Instagram applies only licensed music, and only on `instagram_business`: any other audio is dropped and the Reel is published with its own sound.
-	AudioID                 *string `json:"audio_id,omitempty"`
-	AudioVolume             *int    `json:"audio_volume,omitempty"`
-	VideoVolume             *int    `json:"video_volume,omitempty"`
-	TrialGraduationStrategy *string `json:"trial_graduation_strategy,omitempty"`
-	FirstComment            *string `json:"first_comment,omitempty"`
-	CommentsDisabled        *bool   `json:"comments_disabled,omitempty"`
+	AudioID                 *string                                           `json:"audio_id,omitempty"`
+	AudioVolume             *int                                              `json:"audio_volume,omitempty"`
+	VideoVolume             *int                                              `json:"video_volume,omitempty"`
+	TrialGraduationStrategy *CreatePostParamsInstagramTrialGraduationStrategy `json:"trial_graduation_strategy,omitempty"`
+	FirstComment            *string                                           `json:"first_comment,omitempty"`
+	CommentsDisabled        *bool                                             `json:"comments_disabled,omitempty"`
 	// Shows the AI info label on the post. Feed and reels only; on a carousel it goes on the post, not on each item.
 	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
 }
+
+type CreatePostParamsInstagramTrialGraduationStrategy string
+
+const (
+	CreatePostParamsInstagramTrialGraduationStrategyMANUAL        CreatePostParamsInstagramTrialGraduationStrategy = "MANUAL"
+	CreatePostParamsInstagramTrialGraduationStrategySSPERFORMANCE CreatePostParamsInstagramTrialGraduationStrategy = "SS_PERFORMANCE"
+)
 
 // CreatePostParamsLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
 type CreatePostParamsLinkedin struct {
@@ -1432,13 +2143,21 @@ type CreatePostParamsLinkedin struct {
 }
 
 type CreatePostParamsMediaItem struct {
-	Type string `json:"type"`
+	Type CreatePostParamsMediaItemType `json:"type"`
 	// `https://`, public, downloadable by the network.
 	URL     string            `json:"url"`
 	AltText *Nullable[string] `json:"alt_text,omitempty"`
 	// Instagram only. Up to 20 per media. On an image, `x` and `y` (from 0 to 1) go together or not at all (without them, the tag sits in the center). On a video, without `x` and `y`. A carousel from an account connected through Instagram Login doesn't accept tags.
 	UserTags *Nullable[[]CreatePostParamsMediaItemUserTagsItem] `json:"user_tags,omitempty"`
 }
+
+type CreatePostParamsMediaItemType string
+
+const (
+	CreatePostParamsMediaItemTypeImage    CreatePostParamsMediaItemType = "image"
+	CreatePostParamsMediaItemTypeVideo    CreatePostParamsMediaItemType = "video"
+	CreatePostParamsMediaItemTypeDocument CreatePostParamsMediaItemType = "document"
+)
 
 type CreatePostParamsMediaItemUserTagsItem struct {
 	// Without `@`. Letters, numbers, periods, and underscores.
@@ -1457,8 +2176,8 @@ type CreatePostParamsPinterest struct {
 
 // CreatePostParamsThreads: Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 type CreatePostParamsThreads struct {
-	ReplyControl   *string `json:"reply_control,omitempty"`
-	LinkAttachment *string `json:"link_attachment,omitempty"`
+	ReplyControl   *CreatePostParamsThreadsReplyControl `json:"reply_control,omitempty"`
+	LinkAttachment *string                              `json:"link_attachment,omitempty"`
 	// No periods and no `&`.
 	TopicTag     *string `json:"topic_tag,omitempty"`
 	FirstComment *string `json:"first_comment,omitempty"`
@@ -1480,6 +2199,16 @@ type CreatePostParamsThreads struct {
 	TextAttachment *CreatePostParamsThreadsTextAttachment `json:"text_attachment,omitempty"`
 }
 
+type CreatePostParamsThreadsReplyControl string
+
+const (
+	CreatePostParamsThreadsReplyControlEveryone             CreatePostParamsThreadsReplyControl = "everyone"
+	CreatePostParamsThreadsReplyControlAccountsYouFollow    CreatePostParamsThreadsReplyControl = "accounts_you_follow"
+	CreatePostParamsThreadsReplyControlMentionedOnly        CreatePostParamsThreadsReplyControl = "mentioned_only"
+	CreatePostParamsThreadsReplyControlParentPostAuthorOnly CreatePostParamsThreadsReplyControl = "parent_post_author_only"
+	CreatePostParamsThreadsReplyControlFollowersOnly        CreatePostParamsThreadsReplyControl = "followers_only"
+)
+
 // CreatePostParamsThreadsPollAttachment: A poll of two to four options, on a text post only. `option_d` needs `option_c`. Not with `text_attachment` nor on a ghost post.
 type CreatePostParamsThreadsPollAttachment struct {
 	OptionA string  `json:"option_a"`
@@ -1495,16 +2224,22 @@ type CreatePostParamsThreadsTextAttachment struct {
 }
 
 type CreatePostParamsThreadsTextEntitiesItem struct {
-	EntityType *string `json:"entity_type,omitempty"`
-	Offset     int     `json:"offset"`
-	Length     int     `json:"length"`
+	EntityType *CreatePostParamsThreadsTextEntitiesItemEntityType `json:"entity_type,omitempty"`
+	Offset     int                                                `json:"offset"`
+	Length     int                                                `json:"length"`
 }
+
+type CreatePostParamsThreadsTextEntitiesItemEntityType string
+
+const (
+	CreatePostParamsThreadsTextEntitiesItemEntityTypeSPOILER CreatePostParamsThreadsTextEntitiesItemEntityType = "SPOILER"
+)
 
 // CreatePostParamsTiktok: TikTok options. `privacy_level` is required. The fields depend on the format and the account, and a field outside them is refused. What the account turned off (comments, duet, stitch in `creator-info`) goes off when publishing, whatever was sent.
 type CreatePostParamsTiktok struct {
 	// Required. One the account allows: `privacy_level_options` of `GET /posts/{integration_slug}/creator-info`.
-	PrivacyLevel   *string `json:"privacy_level,omitempty"`
-	DisableComment *bool   `json:"disable_comment,omitempty"`
+	PrivacyLevel   *CreatePostParamsTiktokPrivacyLevel `json:"privacy_level,omitempty"`
+	DisableComment *bool                               `json:"disable_comment,omitempty"`
 	// Video only.
 	DisableDuet *bool `json:"disable_duet,omitempty"`
 	// Video only.
@@ -1537,19 +2272,37 @@ type CreatePostParamsTiktok struct {
 	MusicSoundEnd *int `json:"music_sound_end,omitempty"`
 }
 
+// CreatePostParamsTiktokPrivacyLevel: Required. One the account allows: `privacy_level_options` of `GET /posts/{integration_slug}/creator-info`.
+type CreatePostParamsTiktokPrivacyLevel string
+
+const (
+	CreatePostParamsTiktokPrivacyLevelPUBLICTOEVERYONE    CreatePostParamsTiktokPrivacyLevel = "PUBLIC_TO_EVERYONE"
+	CreatePostParamsTiktokPrivacyLevelMUTUALFOLLOWFRIENDS CreatePostParamsTiktokPrivacyLevel = "MUTUAL_FOLLOW_FRIENDS"
+	CreatePostParamsTiktokPrivacyLevelFOLLOWEROFCREATOR   CreatePostParamsTiktokPrivacyLevel = "FOLLOWER_OF_CREATOR"
+	CreatePostParamsTiktokPrivacyLevelSELFONLY            CreatePostParamsTiktokPrivacyLevel = "SELF_ONLY"
+)
+
 // CreatePostParamsYoutube: YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refus…
 type CreatePostParamsYoutube struct {
 	// No `<` and `>`.
-	Title             *string  `json:"title,omitempty"`
-	PrivacyStatus     *string  `json:"privacy_status,omitempty"`
-	CategoryID        *string  `json:"category_id,omitempty"`
-	Tags              []string `json:"tags,omitempty"`
-	MadeForKids       *bool    `json:"made_for_kids,omitempty"`
-	NotifySubscribers *bool    `json:"notify_subscribers,omitempty"`
-	CoverURL          *string  `json:"cover_url,omitempty"`
+	Title             *string                               `json:"title,omitempty"`
+	PrivacyStatus     *CreatePostParamsYoutubePrivacyStatus `json:"privacy_status,omitempty"`
+	CategoryID        *string                               `json:"category_id,omitempty"`
+	Tags              []string                              `json:"tags,omitempty"`
+	MadeForKids       *bool                                 `json:"made_for_kids,omitempty"`
+	NotifySubscribers *bool                                 `json:"notify_subscribers,omitempty"`
+	CoverURL          *string                               `json:"cover_url,omitempty"`
 	// Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video.
 	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
 }
+
+type CreatePostParamsYoutubePrivacyStatus string
+
+const (
+	CreatePostParamsYoutubePrivacyStatusPublic   CreatePostParamsYoutubePrivacyStatus = "public"
+	CreatePostParamsYoutubePrivacyStatusUnlisted CreatePostParamsYoutubePrivacyStatus = "unlisted"
+	CreatePostParamsYoutubePrivacyStatusPrivate  CreatePostParamsYoutubePrivacyStatus = "private"
+)
 
 type CreatePostResponse struct {
 	Post PostsPost `json:"post"`
@@ -1591,17 +2344,28 @@ type CreateWebhookSubscriptionParams struct {
 	// `https` address that will receive the events. We refuse internal or private-network addresses, and the same address cannot be registered twice in the same account.
 	URL string `json:"url"`
 	// Which events this address receives.
-	Events []string `json:"events"`
+	Events []CreateWebhookSubscriptionParamsEvents `json:"events"`
 	// An inactive registration still exists and stops receiving.
 	IsActive *bool `json:"is_active,omitempty"`
 }
+
+// CreateWebhookSubscriptionParamsEvents: Which events this address receives.
+type CreateWebhookSubscriptionParamsEvents string
+
+const (
+	CreateWebhookSubscriptionParamsEventsCustomerIntegrationStatusUpdated CreateWebhookSubscriptionParamsEvents = "customer_integration.status_updated"
+	CreateWebhookSubscriptionParamsEventsCustomerIntegrationDeleted       CreateWebhookSubscriptionParamsEvents = "customer_integration.deleted"
+	CreateWebhookSubscriptionParamsEventsOauthStarted                     CreateWebhookSubscriptionParamsEvents = "oauth_started"
+	CreateWebhookSubscriptionParamsEventsOauthSaved                       CreateWebhookSubscriptionParamsEvents = "oauth_saved"
+	CreateWebhookSubscriptionParamsEventsSessionCompleted                 CreateWebhookSubscriptionParamsEvents = "session_completed"
+)
 
 type CreateWebhookSubscriptionResponse struct {
 	WebhookSubscription *WebhookSubscription `json:"webhook_subscription,omitempty"`
 }
 
 type CreativeLibraryItem struct {
-	Type string `json:"type"`
+	Type CreativeLibraryItemType `json:"type"`
 	// Image hash, for `media[].hash`.
 	Hash *string `json:"hash,omitempty"`
 	// Video id, for `media[].id`.
@@ -1621,6 +2385,13 @@ type CreativeLibraryItem struct {
 	VideoID *string `json:"video_id,omitempty"`
 }
 
+type CreativeLibraryItemType string
+
+const (
+	CreativeLibraryItemTypeImage CreativeLibraryItemType = "image"
+	CreativeLibraryItemTypeVideo CreativeLibraryItemType = "video"
+)
+
 // CustomConversion: A custom conversion. The `id` goes in `adset.facebook_ads.promoted_object.custom_conversion_id`.
 type CustomConversion struct {
 	ID   *string `json:"id,omitempty"`
@@ -1639,8 +2410,32 @@ type CustomConversionCreateRequest struct {
 	// Exactly one of the two keys.
 	Rule any `json:"rule"`
 	// The conversion category, from `custom_event_types` in `GET /ads/options`. The integration accepts a closed set, so a value outside it is refused with `422` and the list, instead of refused by the integration with no explanation. Omitted, the integration receives `OTHER`.
-	EventType *string `json:"event_type,omitempty"`
+	EventType *CustomConversionCreateRequestEventType `json:"event_type,omitempty"`
 }
+
+// CustomConversionCreateRequestEventType: The conversion category, from `custom_event_types` in `GET /ads/options`. The integration accepts a closed set, so a value outside it is refused with `422` and the list, instead of refused by the integration with no explanation. Omitted, the integration receives `OTHER`.
+type CustomConversionCreateRequestEventType string
+
+const (
+	CustomConversionCreateRequestEventTypeAddPaymentInfo       CustomConversionCreateRequestEventType = "add_payment_info"
+	CustomConversionCreateRequestEventTypeAddToCart            CustomConversionCreateRequestEventType = "add_to_cart"
+	CustomConversionCreateRequestEventTypeAddToWishlist        CustomConversionCreateRequestEventType = "add_to_wishlist"
+	CustomConversionCreateRequestEventTypeCompleteRegistration CustomConversionCreateRequestEventType = "complete_registration"
+	CustomConversionCreateRequestEventTypeContact              CustomConversionCreateRequestEventType = "contact"
+	CustomConversionCreateRequestEventTypeContentView          CustomConversionCreateRequestEventType = "content_view"
+	CustomConversionCreateRequestEventTypeCustomizeProduct     CustomConversionCreateRequestEventType = "customize_product"
+	CustomConversionCreateRequestEventTypeDonate               CustomConversionCreateRequestEventType = "donate"
+	CustomConversionCreateRequestEventTypeFindLocation         CustomConversionCreateRequestEventType = "find_location"
+	CustomConversionCreateRequestEventTypeInitiatedCheckout    CustomConversionCreateRequestEventType = "initiated_checkout"
+	CustomConversionCreateRequestEventTypeLead                 CustomConversionCreateRequestEventType = "lead"
+	CustomConversionCreateRequestEventTypeOther                CustomConversionCreateRequestEventType = "other"
+	CustomConversionCreateRequestEventTypePurchase             CustomConversionCreateRequestEventType = "purchase"
+	CustomConversionCreateRequestEventTypeSchedule             CustomConversionCreateRequestEventType = "schedule"
+	CustomConversionCreateRequestEventTypeSearch               CustomConversionCreateRequestEventType = "search"
+	CustomConversionCreateRequestEventTypeStartTrial           CustomConversionCreateRequestEventType = "start_trial"
+	CustomConversionCreateRequestEventTypeSubmitApplication    CustomConversionCreateRequestEventType = "submit_application"
+	CustomConversionCreateRequestEventTypeSubscribe            CustomConversionCreateRequestEventType = "subscribe"
+)
 
 type Customer struct {
 	UUID      string `json:"uuid"`
@@ -1701,7 +2496,7 @@ type CustomerToolkit struct {
 	// The account name, as the app identified it. When the app does not identify the account, the `source_name` typed in the session or sent to `POST /customer-toolkits`, or else the toolkit's name followed by `····` and the last 4 characters of the key or password when it has 16 characters or more.
 	SourceName string `json:"source_name"`
 	// `expired`: the merchant credential that authorized it was changed or removed, the app refused to renew the token, or the app refused the credential in Connect's daily check, in the check queued after a 401, or, for an OAuth connection Connect cannot check, in the execute itself. Reconnecting brings…
-	Status string `json:"status"`
+	Status CustomerToolkitStatus `json:"status"`
 	// The host variables filled in on the connection. Empty when the host is fixed.
 	BaseURLParams map[string]string `json:"base_url_params"`
 	AllowedTools  AllowedTools      `json:"allowed_tools"`
@@ -1710,6 +2505,14 @@ type CustomerToolkit struct {
 	CreatedAt string  `json:"created_at"`
 	UpdatedAt string  `json:"updated_at"`
 }
+
+// CustomerToolkitStatus: `expired`: the merchant credential that authorized it was changed or removed, the app refused to renew the token, or the app refused the credential in Connect's daily check, in the check queued after a 401, or, for an OAuth connection Connect cannot check, in the execute itself. Reconnecting brings…
+type CustomerToolkitStatus string
+
+const (
+	CustomerToolkitStatusActive  CustomerToolkitStatus = "active"
+	CustomerToolkitStatusExpired CustomerToolkitStatus = "expired"
+)
 
 // CustomerToolkitRequest: The fields depend on the toolkit's auth mode, in `auth[].fields` of `GET /toolkits/{toolkit_slug}`: `key` for `api_key`; `username` and `password` for `basic`. `base_url_params` takes one entry per `base_url_params` variable of the toolkit. `allowed_tools` is optional: without it, a new connection…
 type CustomerToolkitRequest struct {
@@ -1788,9 +2591,17 @@ type CustomerWithIntegrationsAndToolkitsToolkitsItem struct {
 	// The connection's `source_name`, as in `GET /customer-toolkits/{uuid}`.
 	SourceName string `json:"source_name"`
 	// The connection's `status`, as in `GET /customer-toolkits/{uuid}`.
-	Status       string       `json:"status"`
-	AllowedTools AllowedTools `json:"allowed_tools"`
+	Status       CustomerWithIntegrationsAndToolkitsToolkitsItemStatus `json:"status"`
+	AllowedTools AllowedTools                                          `json:"allowed_tools"`
 }
+
+// CustomerWithIntegrationsAndToolkitsToolkitsItemStatus: The connection's `status`, as in `GET /customer-toolkits/{uuid}`.
+type CustomerWithIntegrationsAndToolkitsToolkitsItemStatus string
+
+const (
+	CustomerWithIntegrationsAndToolkitsToolkitsItemStatusActive  CustomerWithIntegrationsAndToolkitsToolkitsItemStatus = "active"
+	CustomerWithIntegrationsAndToolkitsToolkitsItemStatusExpired CustomerWithIntegrationsAndToolkitsToolkitsItemStatus = "expired"
+)
 
 type CustomerWithIntegrationsIntegrationsItem struct {
 	// This is the uuid the metrics endpoints ask for.
@@ -1841,44 +2652,72 @@ type DeleteWebhookEndpointResponse struct {
 
 type DeliverAdsMediaParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string `query:"customer_integration" json:"-"`
-	Type                string `json:"type"`
+	CustomerIntegration string                    `query:"customer_integration" json:"-"`
+	Type                DeliverAdsMediaParamsType `json:"type"`
 	// Public https address. Image: JPEG or PNG.
 	URL string `json:"url"`
 	// Name in the account's library. Without it, the file name in the URL.
 	Name *string `json:"name,omitempty"`
 }
+
+type DeliverAdsMediaParamsType string
+
+const (
+	DeliverAdsMediaParamsTypeImage DeliverAdsMediaParamsType = "image"
+	DeliverAdsMediaParamsTypeVideo DeliverAdsMediaParamsType = "video"
+)
 
 type DeliverAdsMediaResponse struct {
 	Data DeliverAdsMediaResponseData `json:"data"`
 }
 
 type DeliverAdsMediaResponseData struct {
-	Type   string `json:"type"`
-	Status string `json:"status"`
+	Type   DeliverAdsMediaResponseDataType   `json:"type"`
+	Status DeliverAdsMediaResponseDataStatus `json:"status"`
 	// Image only.
 	Hash *string `json:"hash,omitempty"`
 	// Video only.
 	ID *string `json:"id,omitempty"`
 }
 
+type DeliverAdsMediaResponseDataType string
+
+const (
+	DeliverAdsMediaResponseDataTypeImage DeliverAdsMediaResponseDataType = "image"
+	DeliverAdsMediaResponseDataTypeVideo DeliverAdsMediaResponseDataType = "video"
+)
+
+type DeliverAdsMediaResponseDataStatus string
+
+const (
+	DeliverAdsMediaResponseDataStatusReady      DeliverAdsMediaResponseDataStatus = "ready"
+	DeliverAdsMediaResponseDataStatusProcessing DeliverAdsMediaResponseDataStatus = "processing"
+)
+
 type DeliverGoogleAdsMediaParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string `query:"customer_integration" json:"-"`
-	Type                string `json:"type"`
+	CustomerIntegration string                          `query:"customer_integration" json:"-"`
+	Type                DeliverGoogleAdsMediaParamsType `json:"type"`
 	// Public https address. Image: JPEG or PNG.
 	URL string `json:"url"`
 	// Name in the account's library. Without it, the file name in the URL.
 	Name *string `json:"name,omitempty"`
 }
 
+type DeliverGoogleAdsMediaParamsType string
+
+const (
+	DeliverGoogleAdsMediaParamsTypeImage DeliverGoogleAdsMediaParamsType = "image"
+	DeliverGoogleAdsMediaParamsTypeVideo DeliverGoogleAdsMediaParamsType = "video"
+)
+
 type DeliverGoogleAdsMediaResponse struct {
 	Data DeliverGoogleAdsMediaResponseData `json:"data"`
 }
 
 type DeliverGoogleAdsMediaResponseData struct {
-	Type   string `json:"type"`
-	Status string `json:"status"`
+	Type   DeliverGoogleAdsMediaResponseDataType   `json:"type"`
+	Status DeliverGoogleAdsMediaResponseDataStatus `json:"status"`
 	// Video only: the upload to poll, or the asset of an imported YouTube video.
 	ID *string `json:"id,omitempty"`
 	// What ads name the file by. Absent for a video still processing.
@@ -1887,28 +2726,63 @@ type DeliverGoogleAdsMediaResponseData struct {
 	VideoID *string `json:"video_id,omitempty"`
 }
 
+type DeliverGoogleAdsMediaResponseDataType string
+
+const (
+	DeliverGoogleAdsMediaResponseDataTypeImage DeliverGoogleAdsMediaResponseDataType = "image"
+	DeliverGoogleAdsMediaResponseDataTypeVideo DeliverGoogleAdsMediaResponseDataType = "video"
+)
+
+type DeliverGoogleAdsMediaResponseDataStatus string
+
+const (
+	DeliverGoogleAdsMediaResponseDataStatusReady      DeliverGoogleAdsMediaResponseDataStatus = "ready"
+	DeliverGoogleAdsMediaResponseDataStatusProcessing DeliverGoogleAdsMediaResponseDataStatus = "processing"
+)
+
 type DeliverTikTokAdsMediaParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string `query:"customer_integration" json:"-"`
-	Type                string `json:"type"`
+	CustomerIntegration string                          `query:"customer_integration" json:"-"`
+	Type                DeliverTikTokAdsMediaParamsType `json:"type"`
 	// Public https address. Image: JPEG or PNG.
 	URL string `json:"url"`
 	// Name in the account's library. Without it, the file name in the URL.
 	Name *string `json:"name,omitempty"`
 }
 
+type DeliverTikTokAdsMediaParamsType string
+
+const (
+	DeliverTikTokAdsMediaParamsTypeImage DeliverTikTokAdsMediaParamsType = "image"
+	DeliverTikTokAdsMediaParamsTypeVideo DeliverTikTokAdsMediaParamsType = "video"
+)
+
 type DeliverTikTokAdsMediaResponse struct {
 	Data DeliverTikTokAdsMediaResponseData `json:"data"`
 }
 
 type DeliverTikTokAdsMediaResponseData struct {
-	Type   string `json:"type"`
-	Status string `json:"status"`
+	Type   DeliverTikTokAdsMediaResponseDataType   `json:"type"`
+	Status DeliverTikTokAdsMediaResponseDataStatus `json:"status"`
 	// Video only: the TikTok video id, to poll and then to name in ads.
 	ID *string `json:"id,omitempty"`
 	// Image only: what `ad.tiktok_ads.cover_image_id` names it by.
 	ImageID *string `json:"image_id,omitempty"`
 }
+
+type DeliverTikTokAdsMediaResponseDataType string
+
+const (
+	DeliverTikTokAdsMediaResponseDataTypeImage DeliverTikTokAdsMediaResponseDataType = "image"
+	DeliverTikTokAdsMediaResponseDataTypeVideo DeliverTikTokAdsMediaResponseDataType = "video"
+)
+
+type DeliverTikTokAdsMediaResponseDataStatus string
+
+const (
+	DeliverTikTokAdsMediaResponseDataStatusReady      DeliverTikTokAdsMediaResponseDataStatus = "ready"
+	DeliverTikTokAdsMediaResponseDataStatusProcessing DeliverTikTokAdsMediaResponseDataStatus = "processing"
+)
 
 type DiscoveryListMeta struct {
 	// Whether this response came from Connect's cache. Discovery is the module's longest cache (600 s), and `refresh=true` bypasses it.
@@ -1933,12 +2807,20 @@ type DuplicateAdsetParams struct {
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	Name                string `json:"name"`
 	// Default `paused`.
-	Status *string `json:"status,omitempty"`
+	Status *DuplicateAdsetParamsStatus `json:"status,omitempty"`
 	// The target campaign, by `id` or `uuid`. Without it, the copy stays in the source's campaign.
 	CampaignID *string                       `json:"campaign_id,omitempty"`
 	Budget     *Nullable[AdsBudgetInput]     `json:"budget,omitempty"`
 	Schedule   *DuplicateAdsetParamsSchedule `json:"schedule,omitempty"`
 }
+
+// DuplicateAdsetParamsStatus: Default `paused`.
+type DuplicateAdsetParamsStatus string
+
+const (
+	DuplicateAdsetParamsStatusPaused DuplicateAdsetParamsStatus = "paused"
+	DuplicateAdsetParamsStatusActive DuplicateAdsetParamsStatus = "active"
+)
 
 type DuplicateAdsetParamsSchedule struct {
 	Start *Nullable[string] `json:"start,omitempty"`
@@ -1954,9 +2836,17 @@ type DuplicateCampaignParams struct {
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	Name                string `json:"name"`
 	// Default `paused`.
-	Status *string                   `json:"status,omitempty"`
-	Budget *Nullable[AdsBudgetInput] `json:"budget,omitempty"`
+	Status *DuplicateCampaignParamsStatus `json:"status,omitempty"`
+	Budget *Nullable[AdsBudgetInput]      `json:"budget,omitempty"`
 }
+
+// DuplicateCampaignParamsStatus: Default `paused`.
+type DuplicateCampaignParamsStatus string
+
+const (
+	DuplicateCampaignParamsStatusPaused DuplicateCampaignParamsStatus = "paused"
+	DuplicateCampaignParamsStatusActive DuplicateCampaignParamsStatus = "active"
+)
 
 type DuplicateCampaignResponse struct {
 	Data AdsCampaign `json:"data"`
@@ -1968,8 +2858,15 @@ type ExecuteToolParams struct {
 	// The tool's arguments, per its `input`. An object up to 64 KB; it goes to the app as it came.
 	Arguments map[string]any `json:"arguments,omitempty"`
 	// `summary` answers a successful JSON or text response as `{ summary, body }`, with the tool's `essentials` read on the app's body. A body larger than 2 MB (2,097,152 bytes) is not summarized: it is relayed as it came. Without `view`, the response is the app's body as it came.
-	View *string `json:"view,omitempty"`
+	View *ExecuteToolParamsView `json:"view,omitempty"`
 }
+
+// ExecuteToolParamsView: `summary` answers a successful JSON or text response as `{ summary, body }`, with the tool's `essentials` read on the app's body. A body larger than 2 MB (2,097,152 bytes) is not summarized: it is relayed as it came. Without `view`, the response is the app's body as it came.
+type ExecuteToolParamsView string
+
+const (
+	ExecuteToolParamsViewSummary ExecuteToolParamsView = "summary"
+)
 
 type ExecuteToolResponse = any
 
@@ -2000,10 +2897,18 @@ type GetAdParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
-	Source *string `query:"source" json:"-"`
+	Source *GetAdParamsSource `query:"source" json:"-"`
 	// With `source=connect`, re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). With `source=external`, bypasses the 120 s cache.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// GetAdParamsSource: `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
+type GetAdParamsSource string
+
+const (
+	GetAdParamsSourceConnect  GetAdParamsSource = "connect"
+	GetAdParamsSourceExternal GetAdParamsSource = "external"
+)
 
 type GetAdResponse struct {
 	Data AdsAd `json:"data"`
@@ -2013,10 +2918,18 @@ type GetAdsAdsetParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
-	Source *string `query:"source" json:"-"`
+	Source *GetAdsAdsetParamsSource `query:"source" json:"-"`
 	// With `source=connect`, re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). With `source=external`, bypasses the 120 s cache.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// GetAdsAdsetParamsSource: `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
+type GetAdsAdsetParamsSource string
+
+const (
+	GetAdsAdsetParamsSourceConnect  GetAdsAdsetParamsSource = "connect"
+	GetAdsAdsetParamsSourceExternal GetAdsAdsetParamsSource = "external"
+)
 
 type GetAdsAdsetResponse struct {
 	Data AdsAdset `json:"data"`
@@ -2026,18 +2939,34 @@ type GetAdsCampaignParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
-	Source *string `query:"source" json:"-"`
+	Source *GetAdsCampaignParamsSource `query:"source" json:"-"`
 	// With `source=connect`, re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). With `source=external`, bypasses the 120 s cache.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// GetAdsCampaignParamsSource: `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
+type GetAdsCampaignParamsSource string
+
+const (
+	GetAdsCampaignParamsSourceConnect  GetAdsCampaignParamsSource = "connect"
+	GetAdsCampaignParamsSourceExternal GetAdsCampaignParamsSource = "external"
+)
 
 type GetAdsCampaignResponse struct {
 	Data AdsCampaign `json:"data"`
 }
 
 type GetAdsOptionsParams struct {
-	IntegrationSlug string `query:"integration_slug" json:"-"`
+	IntegrationSlug GetAdsOptionsParamsIntegrationSlug `query:"integration_slug" json:"-"`
 }
+
+type GetAdsOptionsParamsIntegrationSlug string
+
+const (
+	GetAdsOptionsParamsIntegrationSlugFacebookAds   GetAdsOptionsParamsIntegrationSlug = "facebook_ads"
+	GetAdsOptionsParamsIntegrationSlugGoogleAdwords GetAdsOptionsParamsIntegrationSlug = "google_adwords"
+	GetAdsOptionsParamsIntegrationSlugTiktokAds     GetAdsOptionsParamsIntegrationSlug = "tiktok_ads"
+)
 
 type GetCustomerIntegrationResponse struct {
 	CustomerIntegration CustomerIntegration `json:"customer_integration"`
@@ -2235,7 +3164,7 @@ type IntegrationSessionRequest struct {
 	// Where to send the customer at the end of authorization. Only `http` and `https`.
 	RedirectURL *string `json:"redirect_url,omitempty"`
 	// Language of the authorization screen.
-	Locale *string `json:"locale,omitempty"`
+	Locale *IntegrationSessionRequestLocale `json:"locale,omitempty"`
 	// Minutes the session link stays valid, up to 1440 (24 hours). A session also stops opening once the account loses API access.
 	ExpiresInMinutes *int `json:"expires_in_minutes,omitempty"`
 	// Closes the tab when finished, instead of redirecting.
@@ -2255,6 +3184,16 @@ type IntegrationSessionRequest struct {
 	// Already known accounts, to reuse authorization across customers of the same merchant.
 	SourceIds []IntegrationSessionRequestSourceIdsItem `json:"source_ids,omitempty"`
 }
+
+// IntegrationSessionRequestLocale: Language of the authorization screen.
+type IntegrationSessionRequestLocale string
+
+const (
+	IntegrationSessionRequestLocalePtBR IntegrationSessionRequestLocale = "pt_BR"
+	IntegrationSessionRequestLocaleEn   IntegrationSessionRequestLocale = "en"
+	IntegrationSessionRequestLocaleEs   IntegrationSessionRequestLocale = "es"
+	IntegrationSessionRequestLocaleFr   IntegrationSessionRequestLocale = "fr"
+)
 
 type IntegrationSessionRequestSourceIdsItem struct {
 	CustomerUUID string `json:"customer_uuid"`
@@ -2276,11 +3215,11 @@ type ListAdsAdsetsParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
-	Source *string `query:"source" json:"-"`
+	Source *ListAdsAdsetsParamsSource `query:"source" json:"-"`
 	// Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
-	EffectiveStatus *string `query:"effective_status" json:"-"`
+	EffectiveStatus *ListAdsAdsetsParamsEffectiveStatus `query:"effective_status" json:"-"`
 	// With `source=connect`, filters by the last known status. With `source=external`, by the current status, and the page may return slightly more than `per_page`.
-	Status *string `query:"status" json:"-"`
+	Status *ListAdsAdsetsParamsStatus `query:"status" json:"-"`
 	// The campaign `id` or the Connect `uuid`.
 	CampaignID *string `query:"campaign_id" json:"-"`
 	// Includes deleted ones, with `deleted_at`.
@@ -2290,6 +3229,40 @@ type ListAdsAdsetsParams struct {
 	// With `source=connect`, re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). With `source=external`, bypasses the 120 s cache.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// ListAdsAdsetsParamsSource: `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
+type ListAdsAdsetsParamsSource string
+
+const (
+	ListAdsAdsetsParamsSourceConnect  ListAdsAdsetsParamsSource = "connect"
+	ListAdsAdsetsParamsSourceExternal ListAdsAdsetsParamsSource = "external"
+)
+
+// ListAdsAdsetsParamsEffectiveStatus: Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
+type ListAdsAdsetsParamsEffectiveStatus string
+
+const (
+	ListAdsAdsetsParamsEffectiveStatusActive             ListAdsAdsetsParamsEffectiveStatus = "active"
+	ListAdsAdsetsParamsEffectiveStatusPaused             ListAdsAdsetsParamsEffectiveStatus = "paused"
+	ListAdsAdsetsParamsEffectiveStatusDeleted            ListAdsAdsetsParamsEffectiveStatus = "deleted"
+	ListAdsAdsetsParamsEffectiveStatusArchived           ListAdsAdsetsParamsEffectiveStatus = "archived"
+	ListAdsAdsetsParamsEffectiveStatusInProcess          ListAdsAdsetsParamsEffectiveStatus = "in_process"
+	ListAdsAdsetsParamsEffectiveStatusWithIssues         ListAdsAdsetsParamsEffectiveStatus = "with_issues"
+	ListAdsAdsetsParamsEffectiveStatusCampaignPaused     ListAdsAdsetsParamsEffectiveStatus = "campaign_paused"
+	ListAdsAdsetsParamsEffectiveStatusAdsetPaused        ListAdsAdsetsParamsEffectiveStatus = "adset_paused"
+	ListAdsAdsetsParamsEffectiveStatusDisapproved        ListAdsAdsetsParamsEffectiveStatus = "disapproved"
+	ListAdsAdsetsParamsEffectiveStatusPendingReview      ListAdsAdsetsParamsEffectiveStatus = "pending_review"
+	ListAdsAdsetsParamsEffectiveStatusPreapproved        ListAdsAdsetsParamsEffectiveStatus = "preapproved"
+	ListAdsAdsetsParamsEffectiveStatusPendingBillingInfo ListAdsAdsetsParamsEffectiveStatus = "pending_billing_info"
+)
+
+// ListAdsAdsetsParamsStatus: With `source=connect`, filters by the last known status. With `source=external`, by the current status, and the page may return slightly more than `per_page`.
+type ListAdsAdsetsParamsStatus string
+
+const (
+	ListAdsAdsetsParamsStatusActive ListAdsAdsetsParamsStatus = "active"
+	ListAdsAdsetsParamsStatusPaused ListAdsAdsetsParamsStatus = "paused"
+)
 
 type ListAdsAdsetsResponse struct {
 	Data  []AdsAdset   `json:"data"`
@@ -2313,11 +3286,11 @@ type ListAdsCampaignsParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
-	Source *string `query:"source" json:"-"`
+	Source *ListAdsCampaignsParamsSource `query:"source" json:"-"`
 	// Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
-	EffectiveStatus *string `query:"effective_status" json:"-"`
+	EffectiveStatus *ListAdsCampaignsParamsEffectiveStatus `query:"effective_status" json:"-"`
 	// With `source=connect`, filters by the last known status. With `source=external`, by the current status, and the page may return slightly more than `per_page`.
-	Status *string `query:"status" json:"-"`
+	Status *ListAdsCampaignsParamsStatus `query:"status" json:"-"`
 	// Includes deleted ones, with `deleted_at`.
 	IncludeDeleted *bool `query:"include_deleted" json:"-"`
 	Page           *int  `query:"page" json:"-"`
@@ -2325,6 +3298,40 @@ type ListAdsCampaignsParams struct {
 	// With `source=connect`, re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). With `source=external`, bypasses the 120 s cache.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// ListAdsCampaignsParamsSource: `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
+type ListAdsCampaignsParamsSource string
+
+const (
+	ListAdsCampaignsParamsSourceConnect  ListAdsCampaignsParamsSource = "connect"
+	ListAdsCampaignsParamsSourceExternal ListAdsCampaignsParamsSource = "external"
+)
+
+// ListAdsCampaignsParamsEffectiveStatus: Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
+type ListAdsCampaignsParamsEffectiveStatus string
+
+const (
+	ListAdsCampaignsParamsEffectiveStatusActive             ListAdsCampaignsParamsEffectiveStatus = "active"
+	ListAdsCampaignsParamsEffectiveStatusPaused             ListAdsCampaignsParamsEffectiveStatus = "paused"
+	ListAdsCampaignsParamsEffectiveStatusDeleted            ListAdsCampaignsParamsEffectiveStatus = "deleted"
+	ListAdsCampaignsParamsEffectiveStatusArchived           ListAdsCampaignsParamsEffectiveStatus = "archived"
+	ListAdsCampaignsParamsEffectiveStatusInProcess          ListAdsCampaignsParamsEffectiveStatus = "in_process"
+	ListAdsCampaignsParamsEffectiveStatusWithIssues         ListAdsCampaignsParamsEffectiveStatus = "with_issues"
+	ListAdsCampaignsParamsEffectiveStatusCampaignPaused     ListAdsCampaignsParamsEffectiveStatus = "campaign_paused"
+	ListAdsCampaignsParamsEffectiveStatusAdsetPaused        ListAdsCampaignsParamsEffectiveStatus = "adset_paused"
+	ListAdsCampaignsParamsEffectiveStatusDisapproved        ListAdsCampaignsParamsEffectiveStatus = "disapproved"
+	ListAdsCampaignsParamsEffectiveStatusPendingReview      ListAdsCampaignsParamsEffectiveStatus = "pending_review"
+	ListAdsCampaignsParamsEffectiveStatusPreapproved        ListAdsCampaignsParamsEffectiveStatus = "preapproved"
+	ListAdsCampaignsParamsEffectiveStatusPendingBillingInfo ListAdsCampaignsParamsEffectiveStatus = "pending_billing_info"
+)
+
+// ListAdsCampaignsParamsStatus: With `source=connect`, filters by the last known status. With `source=external`, by the current status, and the page may return slightly more than `per_page`.
+type ListAdsCampaignsParamsStatus string
+
+const (
+	ListAdsCampaignsParamsStatusActive ListAdsCampaignsParamsStatus = "active"
+	ListAdsCampaignsParamsStatusPaused ListAdsCampaignsParamsStatus = "paused"
+)
 
 type ListAdsCampaignsResponse struct {
 	Data  []AdsCampaign `json:"data"`
@@ -2334,14 +3341,21 @@ type ListAdsCampaignsResponse struct {
 
 type ListAdsCreativeLibraryParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string `query:"customer_integration" json:"-"`
-	Type                string `query:"type" json:"-"`
+	CustomerIntegration string                           `query:"customer_integration" json:"-"`
+	Type                ListAdsCreativeLibraryParamsType `query:"type" json:"-"`
 	// Cursor from the previous page.
 	After *string `query:"after" json:"-"`
 	Limit *int    `query:"limit" json:"-"`
 	// Bypasses the cache and fetches from the integration.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+type ListAdsCreativeLibraryParamsType string
+
+const (
+	ListAdsCreativeLibraryParamsTypeImage ListAdsCreativeLibraryParamsType = "image"
+	ListAdsCreativeLibraryParamsTypeVideo ListAdsCreativeLibraryParamsType = "video"
+)
 
 type ListAdsCreativeLibraryResponse struct {
 	Data   []CreativeLibraryItem                `json:"data"`
@@ -2393,11 +3407,11 @@ type ListAdsParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
-	Source *string `query:"source" json:"-"`
+	Source *ListAdsParamsSource `query:"source" json:"-"`
 	// Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
-	EffectiveStatus *string `query:"effective_status" json:"-"`
+	EffectiveStatus *ListAdsParamsEffectiveStatus `query:"effective_status" json:"-"`
 	// With `source=connect`, filters by the last known status. With `source=external`, by the current status, and the page may return slightly more than `per_page`.
-	Status *string `query:"status" json:"-"`
+	Status *ListAdsParamsStatus `query:"status" json:"-"`
 	// The campaign `id` or the Connect `uuid`.
 	CampaignID *string `query:"campaign_id" json:"-"`
 	// The ad set `id` or the Connect `uuid`.
@@ -2409,6 +3423,40 @@ type ListAdsParams struct {
 	// With `source=connect`, re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). With `source=external`, bypasses the 120 s cache.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// ListAdsParamsSource: `connect` (default) reads from Connect's database: what Connect created or has already written in this account, like `GET /posts`. `external` reads the account live from the integration, including what was created outside Connect.
+type ListAdsParamsSource string
+
+const (
+	ListAdsParamsSourceConnect  ListAdsParamsSource = "connect"
+	ListAdsParamsSourceExternal ListAdsParamsSource = "external"
+)
+
+// ListAdsParamsEffectiveStatus: Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
+type ListAdsParamsEffectiveStatus string
+
+const (
+	ListAdsParamsEffectiveStatusActive             ListAdsParamsEffectiveStatus = "active"
+	ListAdsParamsEffectiveStatusPaused             ListAdsParamsEffectiveStatus = "paused"
+	ListAdsParamsEffectiveStatusDeleted            ListAdsParamsEffectiveStatus = "deleted"
+	ListAdsParamsEffectiveStatusArchived           ListAdsParamsEffectiveStatus = "archived"
+	ListAdsParamsEffectiveStatusInProcess          ListAdsParamsEffectiveStatus = "in_process"
+	ListAdsParamsEffectiveStatusWithIssues         ListAdsParamsEffectiveStatus = "with_issues"
+	ListAdsParamsEffectiveStatusCampaignPaused     ListAdsParamsEffectiveStatus = "campaign_paused"
+	ListAdsParamsEffectiveStatusAdsetPaused        ListAdsParamsEffectiveStatus = "adset_paused"
+	ListAdsParamsEffectiveStatusDisapproved        ListAdsParamsEffectiveStatus = "disapproved"
+	ListAdsParamsEffectiveStatusPendingReview      ListAdsParamsEffectiveStatus = "pending_review"
+	ListAdsParamsEffectiveStatusPreapproved        ListAdsParamsEffectiveStatus = "preapproved"
+	ListAdsParamsEffectiveStatusPendingBillingInfo ListAdsParamsEffectiveStatus = "pending_billing_info"
+)
+
+// ListAdsParamsStatus: With `source=connect`, filters by the last known status. With `source=external`, by the current status, and the page may return slightly more than `per_page`.
+type ListAdsParamsStatus string
+
+const (
+	ListAdsParamsStatusActive ListAdsParamsStatus = "active"
+	ListAdsParamsStatusPaused ListAdsParamsStatus = "paused"
+)
 
 type ListAdsPixelEventsParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
@@ -2438,7 +3486,7 @@ type ListAdsPostsParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// Default `instagram`.
-	Source *string `query:"source" json:"-"`
+	Source *ListAdsPostsParamsSource `query:"source" json:"-"`
 	// Required with `source=instagram`.
 	InstagramAccountID *string `query:"instagram_account_id" json:"-"`
 	// Required with `source=facebook`.
@@ -2447,6 +3495,14 @@ type ListAdsPostsParams struct {
 	// Bypasses the cache and fetches from the integration.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// ListAdsPostsParamsSource: Default `instagram`.
+type ListAdsPostsParamsSource string
+
+const (
+	ListAdsPostsParamsSourceInstagram ListAdsPostsParamsSource = "instagram"
+	ListAdsPostsParamsSourceFacebook  ListAdsPostsParamsSource = "facebook"
+)
 
 type ListAdsPostsResponse struct {
 	Data []Post            `json:"data"`
@@ -2497,8 +3553,16 @@ type ListCustomersWithIntegrationsParams struct {
 	// Filters by customer name.
 	Name *string `query:"name" json:"-"`
 	// `expired`: only customers with at least one `expired` integration. `none`: only customers with no integration. Both look at integrations only, never at `toolkits`. The response's `meta.total` is the filtered count.
-	Integrations *string `query:"integrations" json:"-"`
+	Integrations *ListCustomersWithIntegrationsParamsIntegrations `query:"integrations" json:"-"`
 }
+
+// ListCustomersWithIntegrationsParamsIntegrations: `expired`: only customers with at least one `expired` integration. `none`: only customers with no integration. Both look at integrations only, never at `toolkits`. The response's `meta.total` is the filtered count.
+type ListCustomersWithIntegrationsParamsIntegrations string
+
+const (
+	ListCustomersWithIntegrationsParamsIntegrationsExpired ListCustomersWithIntegrationsParamsIntegrations = "expired"
+	ListCustomersWithIntegrationsParamsIntegrationsNone    ListCustomersWithIntegrationsParamsIntegrations = "none"
+)
 
 type ListCustomersWithIntegrationsResponse struct {
 	Data []CustomerWithIntegrationsAndToolkits `json:"data,omitempty"`
@@ -2523,14 +3587,21 @@ type ListGoogleAdsConversionActionsResponse struct {
 
 type ListGoogleAdsCreativeLibraryParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string `query:"customer_integration" json:"-"`
-	Type                string `query:"type" json:"-"`
+	CustomerIntegration string                                 `query:"customer_integration" json:"-"`
+	Type                ListGoogleAdsCreativeLibraryParamsType `query:"type" json:"-"`
 	// Cursor from the previous page.
 	After *string `query:"after" json:"-"`
 	Limit *int    `query:"limit" json:"-"`
 	// Bypasses the cache and fetches from the integration.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+type ListGoogleAdsCreativeLibraryParamsType string
+
+const (
+	ListGoogleAdsCreativeLibraryParamsTypeImage ListGoogleAdsCreativeLibraryParamsType = "image"
+	ListGoogleAdsCreativeLibraryParamsTypeVideo ListGoogleAdsCreativeLibraryParamsType = "video"
+)
 
 type ListGoogleAdsCreativeLibraryResponse struct {
 	Data   []CreativeLibraryItem                      `json:"data"`
@@ -2576,10 +3647,17 @@ type ListIntegrationsResponse struct {
 }
 
 type ListMediaParams struct {
-	Status  *string `query:"status" json:"-"`
-	PerPage *int    `query:"per_page" json:"-"`
-	Page    *int    `query:"page" json:"-"`
+	Status  *ListMediaParamsStatus `query:"status" json:"-"`
+	PerPage *int                   `query:"per_page" json:"-"`
+	Page    *int                   `query:"page" json:"-"`
 }
+
+type ListMediaParamsStatus string
+
+const (
+	ListMediaParamsStatusUploading ListMediaParamsStatus = "uploading"
+	ListMediaParamsStatusReady     ListMediaParamsStatus = "ready"
+)
 
 type ListMediaResponse struct {
 	Data []MediaMedia   `json:"data"`
@@ -2592,9 +3670,9 @@ type ListMerchantAdsAdsetsParams struct {
 	// The `uuid` of a connection of one of your customers, to narrow to its account only. With `customer`, the connection must belong to that customer.
 	CustomerIntegration *string `query:"customer_integration" json:"-"`
 	// Filters by the last known status.
-	Status *string `query:"status" json:"-"`
+	Status *ListMerchantAdsAdsetsParamsStatus `query:"status" json:"-"`
 	// Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
-	EffectiveStatus *string `query:"effective_status" json:"-"`
+	EffectiveStatus *ListMerchantAdsAdsetsParamsEffectiveStatus `query:"effective_status" json:"-"`
 	// The campaign `id` or the Connect `uuid`.
 	CampaignID *string `query:"campaign_id" json:"-"`
 	// Includes deleted ones, with `deleted_at`.
@@ -2604,6 +3682,32 @@ type ListMerchantAdsAdsetsParams struct {
 	// Re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). Requires `customer_integration`, the connection through which the account is read.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// ListMerchantAdsAdsetsParamsStatus: Filters by the last known status.
+type ListMerchantAdsAdsetsParamsStatus string
+
+const (
+	ListMerchantAdsAdsetsParamsStatusActive ListMerchantAdsAdsetsParamsStatus = "active"
+	ListMerchantAdsAdsetsParamsStatusPaused ListMerchantAdsAdsetsParamsStatus = "paused"
+)
+
+// ListMerchantAdsAdsetsParamsEffectiveStatus: Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
+type ListMerchantAdsAdsetsParamsEffectiveStatus string
+
+const (
+	ListMerchantAdsAdsetsParamsEffectiveStatusActive             ListMerchantAdsAdsetsParamsEffectiveStatus = "active"
+	ListMerchantAdsAdsetsParamsEffectiveStatusPaused             ListMerchantAdsAdsetsParamsEffectiveStatus = "paused"
+	ListMerchantAdsAdsetsParamsEffectiveStatusDeleted            ListMerchantAdsAdsetsParamsEffectiveStatus = "deleted"
+	ListMerchantAdsAdsetsParamsEffectiveStatusArchived           ListMerchantAdsAdsetsParamsEffectiveStatus = "archived"
+	ListMerchantAdsAdsetsParamsEffectiveStatusInProcess          ListMerchantAdsAdsetsParamsEffectiveStatus = "in_process"
+	ListMerchantAdsAdsetsParamsEffectiveStatusWithIssues         ListMerchantAdsAdsetsParamsEffectiveStatus = "with_issues"
+	ListMerchantAdsAdsetsParamsEffectiveStatusCampaignPaused     ListMerchantAdsAdsetsParamsEffectiveStatus = "campaign_paused"
+	ListMerchantAdsAdsetsParamsEffectiveStatusAdsetPaused        ListMerchantAdsAdsetsParamsEffectiveStatus = "adset_paused"
+	ListMerchantAdsAdsetsParamsEffectiveStatusDisapproved        ListMerchantAdsAdsetsParamsEffectiveStatus = "disapproved"
+	ListMerchantAdsAdsetsParamsEffectiveStatusPendingReview      ListMerchantAdsAdsetsParamsEffectiveStatus = "pending_review"
+	ListMerchantAdsAdsetsParamsEffectiveStatusPreapproved        ListMerchantAdsAdsetsParamsEffectiveStatus = "preapproved"
+	ListMerchantAdsAdsetsParamsEffectiveStatusPendingBillingInfo ListMerchantAdsAdsetsParamsEffectiveStatus = "pending_billing_info"
+)
 
 type ListMerchantAdsAdsetsResponse struct {
 	Data  []AdsAdset   `json:"data"`
@@ -2617,9 +3721,9 @@ type ListMerchantAdsCampaignsParams struct {
 	// The `uuid` of a connection of one of your customers, to narrow to its account only. With `customer`, the connection must belong to that customer.
 	CustomerIntegration *string `query:"customer_integration" json:"-"`
 	// Filters by the last known status.
-	Status *string `query:"status" json:"-"`
+	Status *ListMerchantAdsCampaignsParamsStatus `query:"status" json:"-"`
 	// Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
-	EffectiveStatus *string `query:"effective_status" json:"-"`
+	EffectiveStatus *ListMerchantAdsCampaignsParamsEffectiveStatus `query:"effective_status" json:"-"`
 	// Includes deleted ones, with `deleted_at`.
 	IncludeDeleted *bool `query:"include_deleted" json:"-"`
 	Page           *int  `query:"page" json:"-"`
@@ -2627,6 +3731,32 @@ type ListMerchantAdsCampaignsParams struct {
 	// Re-reads this response's objects from the integration and updates `status`, `effective_status`, `issues`, `name` and `synced_at` (an object that disappeared gets `deleted_at`). Requires `customer_integration`, the connection through which the account is read.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// ListMerchantAdsCampaignsParamsStatus: Filters by the last known status.
+type ListMerchantAdsCampaignsParamsStatus string
+
+const (
+	ListMerchantAdsCampaignsParamsStatusActive ListMerchantAdsCampaignsParamsStatus = "active"
+	ListMerchantAdsCampaignsParamsStatusPaused ListMerchantAdsCampaignsParamsStatus = "paused"
+)
+
+// ListMerchantAdsCampaignsParamsEffectiveStatus: Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
+type ListMerchantAdsCampaignsParamsEffectiveStatus string
+
+const (
+	ListMerchantAdsCampaignsParamsEffectiveStatusActive             ListMerchantAdsCampaignsParamsEffectiveStatus = "active"
+	ListMerchantAdsCampaignsParamsEffectiveStatusPaused             ListMerchantAdsCampaignsParamsEffectiveStatus = "paused"
+	ListMerchantAdsCampaignsParamsEffectiveStatusDeleted            ListMerchantAdsCampaignsParamsEffectiveStatus = "deleted"
+	ListMerchantAdsCampaignsParamsEffectiveStatusArchived           ListMerchantAdsCampaignsParamsEffectiveStatus = "archived"
+	ListMerchantAdsCampaignsParamsEffectiveStatusInProcess          ListMerchantAdsCampaignsParamsEffectiveStatus = "in_process"
+	ListMerchantAdsCampaignsParamsEffectiveStatusWithIssues         ListMerchantAdsCampaignsParamsEffectiveStatus = "with_issues"
+	ListMerchantAdsCampaignsParamsEffectiveStatusCampaignPaused     ListMerchantAdsCampaignsParamsEffectiveStatus = "campaign_paused"
+	ListMerchantAdsCampaignsParamsEffectiveStatusAdsetPaused        ListMerchantAdsCampaignsParamsEffectiveStatus = "adset_paused"
+	ListMerchantAdsCampaignsParamsEffectiveStatusDisapproved        ListMerchantAdsCampaignsParamsEffectiveStatus = "disapproved"
+	ListMerchantAdsCampaignsParamsEffectiveStatusPendingReview      ListMerchantAdsCampaignsParamsEffectiveStatus = "pending_review"
+	ListMerchantAdsCampaignsParamsEffectiveStatusPreapproved        ListMerchantAdsCampaignsParamsEffectiveStatus = "preapproved"
+	ListMerchantAdsCampaignsParamsEffectiveStatusPendingBillingInfo ListMerchantAdsCampaignsParamsEffectiveStatus = "pending_billing_info"
+)
 
 type ListMerchantAdsCampaignsResponse struct {
 	Data  []AdsCampaign `json:"data"`
@@ -2640,9 +3770,9 @@ type ListMerchantAdsParams struct {
 	// The `uuid` of a connection of one of your customers, to narrow to its account only. With `customer`, the connection must belong to that customer.
 	CustomerIntegration *string `query:"customer_integration" json:"-"`
 	// Filters by the last known status.
-	Status *string `query:"status" json:"-"`
+	Status *ListMerchantAdsParamsStatus `query:"status" json:"-"`
 	// Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
-	EffectiveStatus *string `query:"effective_status" json:"-"`
+	EffectiveStatus *ListMerchantAdsParamsEffectiveStatus `query:"effective_status" json:"-"`
 	// The campaign `id` or the Connect `uuid`.
 	CampaignID *string `query:"campaign_id" json:"-"`
 	// The ad set `id` or the Connect `uuid`.
@@ -2655,6 +3785,32 @@ type ListMerchantAdsParams struct {
 	Refresh *bool `query:"refresh" json:"-"`
 }
 
+// ListMerchantAdsParamsStatus: Filters by the last known status.
+type ListMerchantAdsParamsStatus string
+
+const (
+	ListMerchantAdsParamsStatusActive ListMerchantAdsParamsStatus = "active"
+	ListMerchantAdsParamsStatusPaused ListMerchantAdsParamsStatus = "paused"
+)
+
+// ListMerchantAdsParamsEffectiveStatus: Filters by the last `effective_status` Connect saw, such as `pending_review`, `disapproved` or `with_issues`. Only with `source=connect`.
+type ListMerchantAdsParamsEffectiveStatus string
+
+const (
+	ListMerchantAdsParamsEffectiveStatusActive             ListMerchantAdsParamsEffectiveStatus = "active"
+	ListMerchantAdsParamsEffectiveStatusPaused             ListMerchantAdsParamsEffectiveStatus = "paused"
+	ListMerchantAdsParamsEffectiveStatusDeleted            ListMerchantAdsParamsEffectiveStatus = "deleted"
+	ListMerchantAdsParamsEffectiveStatusArchived           ListMerchantAdsParamsEffectiveStatus = "archived"
+	ListMerchantAdsParamsEffectiveStatusInProcess          ListMerchantAdsParamsEffectiveStatus = "in_process"
+	ListMerchantAdsParamsEffectiveStatusWithIssues         ListMerchantAdsParamsEffectiveStatus = "with_issues"
+	ListMerchantAdsParamsEffectiveStatusCampaignPaused     ListMerchantAdsParamsEffectiveStatus = "campaign_paused"
+	ListMerchantAdsParamsEffectiveStatusAdsetPaused        ListMerchantAdsParamsEffectiveStatus = "adset_paused"
+	ListMerchantAdsParamsEffectiveStatusDisapproved        ListMerchantAdsParamsEffectiveStatus = "disapproved"
+	ListMerchantAdsParamsEffectiveStatusPendingReview      ListMerchantAdsParamsEffectiveStatus = "pending_review"
+	ListMerchantAdsParamsEffectiveStatusPreapproved        ListMerchantAdsParamsEffectiveStatus = "preapproved"
+	ListMerchantAdsParamsEffectiveStatusPendingBillingInfo ListMerchantAdsParamsEffectiveStatus = "pending_billing_info"
+)
+
 type ListMerchantAdsResponse struct {
 	Data  []AdsAd      `json:"data"`
 	Links AdsPageLinks `json:"links"`
@@ -2663,11 +3819,18 @@ type ListMerchantAdsResponse struct {
 
 type ListMerchantMediaParams struct {
 	// The `uuid` of one of your customers. Without it, the response includes all customers.
-	Customer *string `query:"customer" json:"-"`
-	Status   *string `query:"status" json:"-"`
-	PerPage  *int    `query:"per_page" json:"-"`
-	Page     *int    `query:"page" json:"-"`
+	Customer *string                        `query:"customer" json:"-"`
+	Status   *ListMerchantMediaParamsStatus `query:"status" json:"-"`
+	PerPage  *int                           `query:"per_page" json:"-"`
+	Page     *int                           `query:"page" json:"-"`
 }
+
+type ListMerchantMediaParamsStatus string
+
+const (
+	ListMerchantMediaParamsStatusUploading ListMerchantMediaParamsStatus = "uploading"
+	ListMerchantMediaParamsStatusReady     ListMerchantMediaParamsStatus = "ready"
+)
 
 type ListMerchantMediaResponse struct {
 	Data []MediaMedia   `json:"data"`
@@ -2678,12 +3841,21 @@ type ListMerchantPostsParams struct {
 	// The `uuid` of one of your customers. Without it, the response includes all customers.
 	Customer *string `query:"customer" json:"-"`
 	// The `uuid` of a connection of one of your customers, to narrow to its account only. With `customer`, the connection must belong to that customer.
-	CustomerIntegration *string `query:"customer_integration" json:"-"`
-	ExternalReference   *string `query:"external_reference" json:"-"`
-	Status              *string `query:"status" json:"-"`
-	PerPage             *int    `query:"per_page" json:"-"`
-	Page                *int    `query:"page" json:"-"`
+	CustomerIntegration *string                        `query:"customer_integration" json:"-"`
+	ExternalReference   *string                        `query:"external_reference" json:"-"`
+	Status              *ListMerchantPostsParamsStatus `query:"status" json:"-"`
+	PerPage             *int                           `query:"per_page" json:"-"`
+	Page                *int                           `query:"page" json:"-"`
 }
+
+type ListMerchantPostsParamsStatus string
+
+const (
+	ListMerchantPostsParamsStatusCreated    ListMerchantPostsParamsStatus = "created"
+	ListMerchantPostsParamsStatusPublishing ListMerchantPostsParamsStatus = "publishing"
+	ListMerchantPostsParamsStatusPublished  ListMerchantPostsParamsStatus = "published"
+	ListMerchantPostsParamsStatusFailed     ListMerchantPostsParamsStatus = "failed"
+)
 
 type ListMerchantPostsResponse struct {
 	Data []PostsPost    `json:"data"`
@@ -2709,8 +3881,20 @@ type ListMerchantToolExecutionsResponse struct {
 
 type ListMetricDefinitionsParams struct {
 	// Language of `references` and of the `label` values in `meta.setup`. Does not change any key.
-	Language *string `query:"language" json:"-"`
+	Language *ListMetricDefinitionsParamsLanguage `query:"language" json:"-"`
 }
+
+// ListMetricDefinitionsParamsLanguage: Language of `references` and of the `label` values in `meta.setup`. Does not change any key.
+type ListMetricDefinitionsParamsLanguage string
+
+const (
+	ListMetricDefinitionsParamsLanguageEn   ListMetricDefinitionsParamsLanguage = "en"
+	ListMetricDefinitionsParamsLanguagePtBr ListMetricDefinitionsParamsLanguage = "pt_br"
+	ListMetricDefinitionsParamsLanguageEs   ListMetricDefinitionsParamsLanguage = "es"
+	ListMetricDefinitionsParamsLanguageFr   ListMetricDefinitionsParamsLanguage = "fr"
+	ListMetricDefinitionsParamsLanguageIt   ListMetricDefinitionsParamsLanguage = "it"
+	ListMetricDefinitionsParamsLanguageDe   ListMetricDefinitionsParamsLanguage = "de"
+)
 
 type ListMetricDefinitionsResponse struct {
 	Data []MetricDefinition                `json:"data"`
@@ -2752,12 +3936,21 @@ type ListPinterestBoardsResponse struct {
 
 type ListPostsParams struct {
 	// The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`.
-	CustomerIntegration *string `query:"customer_integration" json:"-"`
-	ExternalReference   *string `query:"external_reference" json:"-"`
-	Status              *string `query:"status" json:"-"`
-	PerPage             *int    `query:"per_page" json:"-"`
-	Page                *int    `query:"page" json:"-"`
+	CustomerIntegration *string                `query:"customer_integration" json:"-"`
+	ExternalReference   *string                `query:"external_reference" json:"-"`
+	Status              *ListPostsParamsStatus `query:"status" json:"-"`
+	PerPage             *int                   `query:"per_page" json:"-"`
+	Page                *int                   `query:"page" json:"-"`
 }
+
+type ListPostsParamsStatus string
+
+const (
+	ListPostsParamsStatusCreated    ListPostsParamsStatus = "created"
+	ListPostsParamsStatusPublishing ListPostsParamsStatus = "publishing"
+	ListPostsParamsStatusPublished  ListPostsParamsStatus = "published"
+	ListPostsParamsStatusFailed     ListPostsParamsStatus = "failed"
+)
 
 type ListPostsResponse struct {
 	Data []PostsPost    `json:"data"`
@@ -2766,14 +3959,21 @@ type ListPostsResponse struct {
 
 type ListTikTokAdsCreativeLibraryParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string `query:"customer_integration" json:"-"`
-	Type                string `query:"type" json:"-"`
+	CustomerIntegration string                                 `query:"customer_integration" json:"-"`
+	Type                ListTikTokAdsCreativeLibraryParamsType `query:"type" json:"-"`
 	// Cursor from the previous page.
 	After *string `query:"after" json:"-"`
 	Limit *int    `query:"limit" json:"-"`
 	// Bypasses the cache and fetches from the integration.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+type ListTikTokAdsCreativeLibraryParamsType string
+
+const (
+	ListTikTokAdsCreativeLibraryParamsTypeImage ListTikTokAdsCreativeLibraryParamsType = "image"
+	ListTikTokAdsCreativeLibraryParamsTypeVideo ListTikTokAdsCreativeLibraryParamsType = "video"
+)
 
 type ListTikTokAdsCreativeLibraryResponse struct {
 	Data   []CreativeLibraryItem                      `json:"data"`
@@ -2826,12 +4026,38 @@ type ListTikTokBusinessMusicResponseMusicItemFullDurationSongClip struct {
 
 type ListToolkitsParams struct {
 	// Only toolkits in this category.
-	Category *string `query:"category" json:"-"`
+	Category *ListToolkitsParamsCategory `query:"category" json:"-"`
 	// Text searched in the `slug`, the name and the English description, case-insensitive.
 	Search *string `query:"search" json:"-"`
 	// `true` for only the toolkits your account can connect right now, `false` for only the ones waiting for your OAuth app. `1` and `0` are accepted too.
 	Ready *bool `query:"ready" json:"-"`
 }
+
+// ListToolkitsParamsCategory: Only toolkits in this category.
+type ListToolkitsParamsCategory string
+
+const (
+	ListToolkitsParamsCategoryAiMl              ListToolkitsParamsCategory = "ai_ml"
+	ListToolkitsParamsCategoryAnalytics         ListToolkitsParamsCategory = "analytics"
+	ListToolkitsParamsCategoryCommunication     ListToolkitsParamsCategory = "communication"
+	ListToolkitsParamsCategoryCrm               ListToolkitsParamsCategory = "crm"
+	ListToolkitsParamsCategoryDesign            ListToolkitsParamsCategory = "design"
+	ListToolkitsParamsCategoryDeveloperTools    ListToolkitsParamsCategory = "developer_tools"
+	ListToolkitsParamsCategoryEcommerce         ListToolkitsParamsCategory = "ecommerce"
+	ListToolkitsParamsCategoryEducation         ListToolkitsParamsCategory = "education"
+	ListToolkitsParamsCategoryEmailMarketing    ListToolkitsParamsCategory = "email_marketing"
+	ListToolkitsParamsCategoryFileStorage       ListToolkitsParamsCategory = "file_storage"
+	ListToolkitsParamsCategoryFinance           ListToolkitsParamsCategory = "finance"
+	ListToolkitsParamsCategoryHr                ListToolkitsParamsCategory = "hr"
+	ListToolkitsParamsCategoryMarketing         ListToolkitsParamsCategory = "marketing"
+	ListToolkitsParamsCategoryMedia             ListToolkitsParamsCategory = "media"
+	ListToolkitsParamsCategoryProductivity      ListToolkitsParamsCategory = "productivity"
+	ListToolkitsParamsCategoryProjectManagement ListToolkitsParamsCategory = "project_management"
+	ListToolkitsParamsCategoryScheduling        ListToolkitsParamsCategory = "scheduling"
+	ListToolkitsParamsCategorySecurity          ListToolkitsParamsCategory = "security"
+	ListToolkitsParamsCategorySocialMedia       ListToolkitsParamsCategory = "social_media"
+	ListToolkitsParamsCategorySupport           ListToolkitsParamsCategory = "support"
+)
 
 type ListToolkitsResponse struct {
 	Data []Toolkit `json:"data"`
@@ -2896,37 +4122,64 @@ type ListYouTubeCategoriesResponseCategoriesItem struct {
 
 // LlmChatCompletion: The non-streamed response, in OpenAI's `chat.completion` format.
 type LlmChatCompletion struct {
-	ID      string `json:"id"`
-	Object  string `json:"object"`
-	Created int    `json:"created"`
+	ID      string                  `json:"id"`
+	Object  LlmChatCompletionObject `json:"object"`
+	Created int                     `json:"created"`
 	// The model that responded: `model`, or one of `models` if there was a fallback.
 	Model   string                         `json:"model"`
 	Choices []LlmChatCompletionChoicesItem `json:"choices"`
 	Usage   *LlmUsage                      `json:"usage,omitempty"`
 }
 
+type LlmChatCompletionObject string
+
+const (
+	LlmChatCompletionObjectChatCompletion LlmChatCompletionObject = "chat.completion"
+)
+
 type LlmChatCompletionChoicesItem struct {
-	Index        *int                                 `json:"index,omitempty"`
-	Message      *LlmChatCompletionChoicesItemMessage `json:"message,omitempty"`
-	FinishReason *string                              `json:"finish_reason,omitempty"`
+	Index        *int                                      `json:"index,omitempty"`
+	Message      *LlmChatCompletionChoicesItemMessage      `json:"message,omitempty"`
+	FinishReason *LlmChatCompletionChoicesItemFinishReason `json:"finish_reason,omitempty"`
 }
 
+type LlmChatCompletionChoicesItemFinishReason string
+
+const (
+	LlmChatCompletionChoicesItemFinishReasonStop          LlmChatCompletionChoicesItemFinishReason = "stop"
+	LlmChatCompletionChoicesItemFinishReasonLength        LlmChatCompletionChoicesItemFinishReason = "length"
+	LlmChatCompletionChoicesItemFinishReasonToolCalls     LlmChatCompletionChoicesItemFinishReason = "tool_calls"
+	LlmChatCompletionChoicesItemFinishReasonContentFilter LlmChatCompletionChoicesItemFinishReason = "content_filter"
+)
+
 type LlmChatCompletionChoicesItemMessage struct {
-	Role      *string          `json:"role,omitempty"`
-	Content   *string          `json:"content,omitempty"`
-	ToolCalls []map[string]any `json:"tool_calls,omitempty"`
+	Role      *LlmChatCompletionChoicesItemMessageRole `json:"role,omitempty"`
+	Content   *string                                  `json:"content,omitempty"`
+	ToolCalls []map[string]any                         `json:"tool_calls,omitempty"`
 }
+
+type LlmChatCompletionChoicesItemMessageRole string
+
+const (
+	LlmChatCompletionChoicesItemMessageRoleAssistant LlmChatCompletionChoicesItemMessageRole = "assistant"
+)
 
 // LlmChatCompletionChunk: A stream event, in OpenAI's `chat.completion.chunk` format.
 type LlmChatCompletionChunk struct {
 	ID      string                              `json:"id"`
-	Object  string                              `json:"object"`
+	Object  LlmChatCompletionChunkObject        `json:"object"`
 	Created int                                 `json:"created"`
 	Model   string                              `json:"model"`
 	Choices []LlmChatCompletionChunkChoicesItem `json:"choices"`
 	// Only in the last chunk, and only with `stream_options.include_usage`.
 	Usage *LlmUsage `json:"usage,omitempty"`
 }
+
+type LlmChatCompletionChunkObject string
+
+const (
+	LlmChatCompletionChunkObjectChatCompletionChunk LlmChatCompletionChunkObject = "chat.completion.chunk"
+)
 
 type LlmChatCompletionChunkChoicesItem struct {
 	Index        *int                                    `json:"index,omitempty"`
@@ -2969,11 +4222,21 @@ type LlmChatCompletionRequest struct {
 }
 
 type LlmChatCompletionRequestMessagesItem struct {
-	Role       string           `json:"role"`
-	Content    any              `json:"content,omitempty"`
-	ToolCalls  []map[string]any `json:"tool_calls,omitempty"`
-	ToolCallID *string          `json:"tool_call_id,omitempty"`
+	Role       LlmChatCompletionRequestMessagesItemRole `json:"role"`
+	Content    any                                      `json:"content,omitempty"`
+	ToolCalls  []map[string]any                         `json:"tool_calls,omitempty"`
+	ToolCallID *string                                  `json:"tool_call_id,omitempty"`
 }
+
+type LlmChatCompletionRequestMessagesItemRole string
+
+const (
+	LlmChatCompletionRequestMessagesItemRoleSystem    LlmChatCompletionRequestMessagesItemRole = "system"
+	LlmChatCompletionRequestMessagesItemRoleDeveloper LlmChatCompletionRequestMessagesItemRole = "developer"
+	LlmChatCompletionRequestMessagesItemRoleUser      LlmChatCompletionRequestMessagesItemRole = "user"
+	LlmChatCompletionRequestMessagesItemRoleAssistant LlmChatCompletionRequestMessagesItemRole = "assistant"
+	LlmChatCompletionRequestMessagesItemRoleTool      LlmChatCompletionRequestMessagesItemRole = "tool"
+)
 
 type LlmChatCompletionRequestStreamOptions struct {
 	IncludeUsage *bool `json:"include_usage,omitempty"`
@@ -2985,21 +4248,40 @@ type LlmError struct {
 }
 
 type LlmErrorError struct {
-	Message string `json:"message"`
-	Type    string `json:"type"`
+	Message string            `json:"message"`
+	Type    LlmErrorErrorType `json:"type"`
 	// `llm_not_enabled`, `llm_credential_missing`, `llm_provider_credential_invalid`, `llm_model_not_allowed`, `llm_max_tokens_required`, `llm_max_tokens_exceeded`, `llm_unsupported_field`, `llm_invalid_request`, `llm_mcp_tools_mixed`, `llm_mcp_server_mismatch`, `llm_mcp_url_not_allowed`, `llm_mcp_tool_c…
 	Code string `json:"code"`
 	// Only with `too_many_requests`: the window that ran out.
-	Window *string `json:"window,omitempty"`
+	Window *LlmErrorErrorWindow `json:"window,omitempty"`
 	// Only with `too_many_requests`: how many calls that window allows.
 	Limit *int `json:"limit,omitempty"`
 	// Only with `too_many_requests`: seconds to wait before retrying. Same value as the `Retry-After` header.
 	RetryAfter *int `json:"retry_after,omitempty"`
 }
 
+type LlmErrorErrorType string
+
+const (
+	LlmErrorErrorTypeInvalidRequestError LlmErrorErrorType = "invalid_request_error"
+	LlmErrorErrorTypePermissionError     LlmErrorErrorType = "permission_error"
+	LlmErrorErrorTypeNotFoundError       LlmErrorErrorType = "not_found_error"
+	LlmErrorErrorTypeRateLimitError      LlmErrorErrorType = "rate_limit_error"
+	LlmErrorErrorTypeAPIError            LlmErrorErrorType = "api_error"
+)
+
+// LlmErrorErrorWindow: Only with `too_many_requests`: the window that ran out.
+type LlmErrorErrorWindow string
+
+const (
+	LlmErrorErrorWindowSecond LlmErrorErrorWindow = "second"
+	LlmErrorErrorWindowMinute LlmErrorErrorWindow = "minute"
+	LlmErrorErrorWindowDay    LlmErrorErrorWindow = "day"
+)
+
 // LlmMcpTool: A tool of an MCP server, as `POST /llm/mcp/tools` returns it and as `tools` of `POST /llm/chat/completions` takes it.
 type LlmMcpTool struct {
-	Type string `json:"type"`
+	Type LlmMcpToolType `json:"type"`
 	// The MCP server the tool runs on.
 	ServerURL   string  `json:"server_url"`
 	Name        string  `json:"name"`
@@ -3008,14 +4290,20 @@ type LlmMcpTool struct {
 	Parameters map[string]any `json:"parameters,omitempty"`
 }
 
+type LlmMcpToolType string
+
+const (
+	LlmMcpToolTypeMCP LlmMcpToolType = "mcp"
+)
+
 type LlmModel struct {
 	// The `model` value. Always `{provider}/{model}`.
-	ID     string `json:"id"`
-	Object string `json:"object"`
+	ID     string         `json:"id"`
+	Object LlmModelObject `json:"object"`
 	// When the model entered the Connect catalog, in Unix seconds.
 	Created int `json:"created"`
 	// The provider.
-	OwnedBy string `json:"owned_by"`
+	OwnedBy LlmModelOwnedBy `json:"owned_by"`
 	// Input and output tokens that fit in one call.
 	ContextWindow int `json:"context_window"`
 	// The largest `max_tokens` the model accepts.
@@ -3027,6 +4315,21 @@ type LlmModel struct {
 	// The price in dollars per 1 million tokens. Each call's cost is recorded with the price at that time.
 	Pricing LlmModelPricing `json:"pricing"`
 }
+
+type LlmModelObject string
+
+const (
+	LlmModelObjectModel LlmModelObject = "model"
+)
+
+// LlmModelOwnedBy: The provider.
+type LlmModelOwnedBy string
+
+const (
+	LlmModelOwnedByOpenai    LlmModelOwnedBy = "openai"
+	LlmModelOwnedByAnthropic LlmModelOwnedBy = "anthropic"
+	LlmModelOwnedByMeta      LlmModelOwnedBy = "meta"
+)
 
 // LlmModelPricing: The price in dollars per 1 million tokens. Each call's cost is recorded with the price at that time.
 type LlmModelPricing struct {
@@ -3059,10 +4362,10 @@ type MediaMedia struct {
 	UUID         string `json:"uuid"`
 	CustomerUUID string `json:"customer_uuid"`
 	// `uploading` while an upload in parts hasn't been completed; `ready` when the file is stored and has a `url`.
-	Status string `json:"status"`
+	Status MediaMediaStatus `json:"status"`
 	// Read from the file. In an upload in parts, it only exists after part 1.
-	Type     *string `json:"type"`
-	MimeType *string `json:"mime_type"`
+	Type     *MediaMediaType     `json:"type"`
+	MimeType *MediaMediaMimeType `json:"mime_type"`
 	// The name the file was uploaded with.
 	Name      string `json:"name"`
 	SizeBytes int    `json:"size_bytes"`
@@ -3074,6 +4377,33 @@ type MediaMedia struct {
 	Upload    *MediaMediaUpload `json:"upload"`
 	CreatedAt string            `json:"created_at"`
 }
+
+// MediaMediaStatus: `uploading` while an upload in parts hasn't been completed; `ready` when the file is stored and has a `url`.
+type MediaMediaStatus string
+
+const (
+	MediaMediaStatusUploading MediaMediaStatus = "uploading"
+	MediaMediaStatusReady     MediaMediaStatus = "ready"
+)
+
+// MediaMediaType: Read from the file. In an upload in parts, it only exists after part 1.
+type MediaMediaType string
+
+const (
+	MediaMediaTypeImage MediaMediaType = "image"
+	MediaMediaTypeVideo MediaMediaType = "video"
+)
+
+type MediaMediaMimeType string
+
+const (
+	MediaMediaMimeTypeImageJpeg      MediaMediaMimeType = "image/jpeg"
+	MediaMediaMimeTypeImagePng       MediaMediaMimeType = "image/png"
+	MediaMediaMimeTypeImageWebp      MediaMediaMimeType = "image/webp"
+	MediaMediaMimeTypeImageGif       MediaMediaMimeType = "image/gif"
+	MediaMediaMimeTypeVideoMp4       MediaMediaMimeType = "video/mp4"
+	MediaMediaMimeTypeVideoQuicktime MediaMediaMimeType = "video/quicktime"
+)
 
 // MediaMediaUpload: The upload in parts that is still open. `null` for a single-request upload and after completion.
 type MediaMediaUpload struct {
@@ -3105,12 +4435,21 @@ type MerchantCredential struct {
 // MerchantLlmCredential: Your API key at an LLM provider. The key never leaves here, only its last characters.
 type MerchantLlmCredential struct {
 	// The provider.
-	Integration string `json:"integration"`
+	Integration MerchantLlmCredentialIntegration `json:"integration"`
 	// The key's last 4 characters, so you know which one is registered.
 	APIKeyHint string `json:"api_key_hint"`
 	CreatedAt  string `json:"created_at"`
 	UpdatedAt  string `json:"updated_at"`
 }
+
+// MerchantLlmCredentialIntegration: The provider.
+type MerchantLlmCredentialIntegration string
+
+const (
+	MerchantLlmCredentialIntegrationOpenai    MerchantLlmCredentialIntegration = "openai"
+	MerchantLlmCredentialIntegrationAnthropic MerchantLlmCredentialIntegration = "anthropic"
+	MerchantLlmCredentialIntegrationMeta      MerchantLlmCredentialIntegration = "meta"
+)
 
 type MerchantLlmCredentialInput struct {
 	// Your API key at the provider (`openai`, `anthropic` or `meta`). Stored encrypted and never returned.
@@ -3129,7 +4468,7 @@ type MerchantSettings struct {
 	// When the account was blocked for pending payment. Null when it is not blocked.
 	AccessBlockedAt *string `json:"access_blocked_at"`
 	// The plan the account is on now. It follows the trial date and the payment, so it can change without any call of yours.
-	Plan string `json:"plan"`
+	Plan MerchantSettingsPlan `json:"plan"`
 	// The limits of the plan, with any exception agreed for the account. Null means no limit.
 	Limits MerchantSettingsLimits `json:"limits"`
 	// What the account has connected right now, whatever the status. A free account above `limits` is refused with `free_plan_over_limit` until it removes connections.
@@ -3143,6 +4482,17 @@ type MerchantSettings struct {
 	// What the merchant's plan enables.
 	AvailableIntegrations []MerchantSettingsAvailableIntegrationsItem `json:"available_integrations"`
 }
+
+// MerchantSettingsPlan: The plan the account is on now. It follows the trial date and the payment, so it can change without any call of yours.
+type MerchantSettingsPlan string
+
+const (
+	MerchantSettingsPlanTrial    MerchantSettingsPlan = "trial"
+	MerchantSettingsPlanFree     MerchantSettingsPlan = "free"
+	MerchantSettingsPlanPaid     MerchantSettingsPlan = "paid"
+	MerchantSettingsPlanInternal MerchantSettingsPlan = "internal"
+	MerchantSettingsPlanBlocked  MerchantSettingsPlan = "blocked"
+)
 
 type MerchantSettingsAvailableIntegrationsItem struct {
 	Name string `json:"name"`
@@ -3260,9 +4610,18 @@ type MetricDefinitionsSetupMetricsValue struct {
 
 // MetricFailure: Replaces the result of a metric that failed on its own. The request stays 200: the other metrics in the batch come normally.
 type MetricFailure struct {
-	Message string `json:"message"`
-	Type    string `json:"type"`
+	Message string            `json:"message"`
+	Type    MetricFailureType `json:"type"`
 }
+
+type MetricFailureType string
+
+const (
+	MetricFailureTypeInvalidMetricsCombination MetricFailureType = "invalid_metrics_combination"
+	MetricFailureTypeNoDataInPeriod            MetricFailureType = "no_data_in_period"
+	MetricFailureTypeInternalError             MetricFailureType = "internal_error"
+	MetricFailureTypeExpiredToken              MetricFailureType = "expired_token"
+)
 
 type MetricRequestItem struct {
 	// **Must be a uuid.** It's the key under which the result comes back, so generate one per requested metric.
@@ -3303,7 +4662,7 @@ type MetricsValidationError struct {
 	// Context of the refusal. For an expired connection, carries `integration_status`.
 	Extra map[string]any `json:"extra,omitempty"`
 	// Only on `trial_history_limit` and `trial_metrics_limit`: the plan whose limit refused the request.
-	Plan *string `json:"plan,omitempty"`
+	Plan *MetricsValidationErrorPlan `json:"plan,omitempty"`
 	// Only on `trial_history_limit`: how many days back the plan reads.
 	MaxHistoryDays *int `json:"max_history_days,omitempty"`
 	// Only on `trial_history_limit`: the oldest `start` accepted.
@@ -3311,6 +4670,14 @@ type MetricsValidationError struct {
 	// Only on `trial_metrics_limit`: how many `metrics` items are accepted per request.
 	MaxMetrics *int `json:"max_metrics,omitempty"`
 }
+
+// MetricsValidationErrorPlan: Only on `trial_history_limit` and `trial_metrics_limit`: the plan whose limit refused the request.
+type MetricsValidationErrorPlan string
+
+const (
+	MetricsValidationErrorPlanTrial MetricsValidationErrorPlan = "trial"
+	MetricsValidationErrorPlanFree  MetricsValidationErrorPlan = "free"
+)
 
 type OpenMediaUploadParams struct {
 	FileName string `json:"file_name"`
@@ -3358,10 +4725,21 @@ type PatchWebhookSubscriptionParams struct {
 	// `https` address that will receive the events. We refuse internal or private-network addresses, and the same address cannot be registered twice in the same account.
 	URL *string `json:"url,omitempty"`
 	// Which events this address receives.
-	Events []string `json:"events,omitempty"`
+	Events []PatchWebhookSubscriptionParamsEvents `json:"events,omitempty"`
 	// An inactive registration still exists and stops receiving.
 	IsActive *bool `json:"is_active,omitempty"`
 }
+
+// PatchWebhookSubscriptionParamsEvents: Which events this address receives.
+type PatchWebhookSubscriptionParamsEvents string
+
+const (
+	PatchWebhookSubscriptionParamsEventsCustomerIntegrationStatusUpdated PatchWebhookSubscriptionParamsEvents = "customer_integration.status_updated"
+	PatchWebhookSubscriptionParamsEventsCustomerIntegrationDeleted       PatchWebhookSubscriptionParamsEvents = "customer_integration.deleted"
+	PatchWebhookSubscriptionParamsEventsOauthStarted                     PatchWebhookSubscriptionParamsEvents = "oauth_started"
+	PatchWebhookSubscriptionParamsEventsOauthSaved                       PatchWebhookSubscriptionParamsEvents = "oauth_saved"
+	PatchWebhookSubscriptionParamsEventsSessionCompleted                 PatchWebhookSubscriptionParamsEvents = "session_completed"
+)
 
 type PatchWebhookSubscriptionResponse struct {
 	WebhookSubscription *WebhookSubscription `json:"webhook_subscription,omitempty"`
@@ -3394,8 +4772,8 @@ type PlanLimitError struct {
 
 // Post: Organic content an ad can boost. Both sources arrive in the same shape, but **only a `source: instagram` post can go in `creative.source_post_id`**.
 type Post struct {
-	ID     *string `json:"id,omitempty"`
-	Source *string `json:"source,omitempty"`
+	ID     *string     `json:"id,omitempty"`
+	Source *PostSource `json:"source,omitempty"`
 	// `image`, `video`, `carousel_album`, … as the integration classifies it.
 	Type         *string `json:"type,omitempty"`
 	Caption      *string `json:"caption,omitempty"`
@@ -3404,15 +4782,22 @@ type Post struct {
 	PublishedAt  *string `json:"published_at,omitempty"`
 }
 
+type PostSource string
+
+const (
+	PostSourceInstagram PostSource = "instagram"
+	PostSourceFacebook  PostSource = "facebook"
+)
+
 // PostsCreateRequest: Sem `customer_integration` na query, `integration_slug` e `source_name` são obrigatórios. Com ele, não mande nenhum dos dois.
 type PostsCreateRequest struct {
-	IntegrationSlug *string `json:"integration_slug,omitempty"`
-	SourceName      *string `json:"source_name,omitempty"`
+	IntegrationSlug *PostsCreateRequestIntegrationSlug `json:"integration_slug,omitempty"`
+	SourceName      *string                            `json:"source_name,omitempty"`
 	// Disambiguates the account when it's connected and active under more than one login of the network (e.g. `instagram` and `instagram_business`). Without it, that case is refused with `integration_ambiguous`.
 	SourceID *string `json:"source_id,omitempty"`
 	// The post's id in your system.
-	ExternalReference string `json:"external_reference"`
-	Format            string `json:"format"`
+	ExternalReference string                   `json:"external_reference"`
+	Format            PostsCreateRequestFormat `json:"format"`
 	// Per-network limit above. Stories carry no caption.
 	Caption *string `json:"caption,omitempty"`
 	// Required, except for text feed posts on Facebook, Threads, LinkedIn and Google Business Profile.
@@ -3435,6 +4820,32 @@ type PostsCreateRequest struct {
 	GoogleMyBusiness *PostsCreateRequestGoogleMyBusiness `json:"google_my_business,omitempty"`
 }
 
+type PostsCreateRequestIntegrationSlug string
+
+const (
+	PostsCreateRequestIntegrationSlugInstagram         PostsCreateRequestIntegrationSlug = "instagram"
+	PostsCreateRequestIntegrationSlugInstagramBusiness PostsCreateRequestIntegrationSlug = "instagram_business"
+	PostsCreateRequestIntegrationSlugFacebook          PostsCreateRequestIntegrationSlug = "facebook"
+	PostsCreateRequestIntegrationSlugThreads           PostsCreateRequestIntegrationSlug = "threads"
+	PostsCreateRequestIntegrationSlugLinkedin          PostsCreateRequestIntegrationSlug = "linkedin"
+	PostsCreateRequestIntegrationSlugLinkedinPersonal  PostsCreateRequestIntegrationSlug = "linkedin_personal"
+	PostsCreateRequestIntegrationSlugPinterest         PostsCreateRequestIntegrationSlug = "pinterest"
+	PostsCreateRequestIntegrationSlugYoutube           PostsCreateRequestIntegrationSlug = "youtube"
+	PostsCreateRequestIntegrationSlugTiktok            PostsCreateRequestIntegrationSlug = "tiktok"
+	PostsCreateRequestIntegrationSlugTiktokBusiness    PostsCreateRequestIntegrationSlug = "tiktok_business"
+	PostsCreateRequestIntegrationSlugGoogleMyBusiness  PostsCreateRequestIntegrationSlug = "google_my_business"
+)
+
+type PostsCreateRequestFormat string
+
+const (
+	PostsCreateRequestFormatFeed   PostsCreateRequestFormat = "feed"
+	PostsCreateRequestFormatReels  PostsCreateRequestFormat = "reels"
+	PostsCreateRequestFormatStory  PostsCreateRequestFormat = "story"
+	PostsCreateRequestFormatShorts PostsCreateRequestFormat = "shorts"
+	PostsCreateRequestFormatPhoto  PostsCreateRequestFormat = "photo"
+)
+
 // PostsCreateRequestFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
 type PostsCreateRequestFacebook struct {
 	Link     *string `json:"link,omitempty"`
@@ -3447,7 +4858,7 @@ type PostsCreateRequestFacebook struct {
 // PostsCreateRequestGoogleMyBusiness: Google Business Profile options. The fields depend on `topic_type`.
 type PostsCreateRequestGoogleMyBusiness struct {
 	// `STANDARD` (an update) when absent. The other fields depend on it, and a field outside them is refused.
-	TopicType *string `json:"topic_type,omitempty"`
+	TopicType *PostsCreateRequestGoogleMyBusinessTopicType `json:"topic_type,omitempty"`
 	// BCP 47 tag of the text, such as `pt-BR`.
 	LanguageCode *string `json:"language_code,omitempty"`
 	// `EVENT` and `OFFER` only, and required there.
@@ -3467,10 +4878,30 @@ type PostsCreateRequestGoogleMyBusiness struct {
 	// `OFFER` only.
 	TermsConditions *string `json:"terms_conditions,omitempty"`
 	// `STANDARD` and `EVENT` only. The button, with `cta_url`.
-	CtaType *string `json:"cta_type,omitempty"`
+	CtaType *PostsCreateRequestGoogleMyBusinessCtaType `json:"cta_type,omitempty"`
 	// `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`.
 	CtaURL *string `json:"cta_url,omitempty"`
 }
+
+// PostsCreateRequestGoogleMyBusinessTopicType: `STANDARD` (an update) when absent. The other fields depend on it, and a field outside them is refused.
+type PostsCreateRequestGoogleMyBusinessTopicType string
+
+const (
+	PostsCreateRequestGoogleMyBusinessTopicTypeSTANDARD PostsCreateRequestGoogleMyBusinessTopicType = "STANDARD"
+	PostsCreateRequestGoogleMyBusinessTopicTypeEVENT    PostsCreateRequestGoogleMyBusinessTopicType = "EVENT"
+	PostsCreateRequestGoogleMyBusinessTopicTypeOFFER    PostsCreateRequestGoogleMyBusinessTopicType = "OFFER"
+)
+
+// PostsCreateRequestGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`.
+type PostsCreateRequestGoogleMyBusinessCtaType string
+
+const (
+	PostsCreateRequestGoogleMyBusinessCtaTypeBOOK      PostsCreateRequestGoogleMyBusinessCtaType = "BOOK"
+	PostsCreateRequestGoogleMyBusinessCtaTypeORDER     PostsCreateRequestGoogleMyBusinessCtaType = "ORDER"
+	PostsCreateRequestGoogleMyBusinessCtaTypeSHOP      PostsCreateRequestGoogleMyBusinessCtaType = "SHOP"
+	PostsCreateRequestGoogleMyBusinessCtaTypeLEARNMORE PostsCreateRequestGoogleMyBusinessCtaType = "LEARN_MORE"
+	PostsCreateRequestGoogleMyBusinessCtaTypeSIGNUP    PostsCreateRequestGoogleMyBusinessCtaType = "SIGN_UP"
+)
 
 // PostsCreateRequestInstagram: Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
 type PostsCreateRequestInstagram struct {
@@ -3479,15 +4910,22 @@ type PostsCreateRequestInstagram struct {
 	ShareToFeed   *bool    `json:"share_to_feed,omitempty"`
 	CoverURL      *string  `json:"cover_url,omitempty"`
 	// Licensed music from `GET /posts/instagram/audios`. Instagram applies only licensed music, and only on `instagram_business`: any other audio is dropped and the Reel is published with its own sound.
-	AudioID                 *string `json:"audio_id,omitempty"`
-	AudioVolume             *int    `json:"audio_volume,omitempty"`
-	VideoVolume             *int    `json:"video_volume,omitempty"`
-	TrialGraduationStrategy *string `json:"trial_graduation_strategy,omitempty"`
-	FirstComment            *string `json:"first_comment,omitempty"`
-	CommentsDisabled        *bool   `json:"comments_disabled,omitempty"`
+	AudioID                 *string                                             `json:"audio_id,omitempty"`
+	AudioVolume             *int                                                `json:"audio_volume,omitempty"`
+	VideoVolume             *int                                                `json:"video_volume,omitempty"`
+	TrialGraduationStrategy *PostsCreateRequestInstagramTrialGraduationStrategy `json:"trial_graduation_strategy,omitempty"`
+	FirstComment            *string                                             `json:"first_comment,omitempty"`
+	CommentsDisabled        *bool                                               `json:"comments_disabled,omitempty"`
 	// Shows the AI info label on the post. Feed and reels only; on a carousel it goes on the post, not on each item.
 	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
 }
+
+type PostsCreateRequestInstagramTrialGraduationStrategy string
+
+const (
+	PostsCreateRequestInstagramTrialGraduationStrategyMANUAL        PostsCreateRequestInstagramTrialGraduationStrategy = "MANUAL"
+	PostsCreateRequestInstagramTrialGraduationStrategySSPERFORMANCE PostsCreateRequestInstagramTrialGraduationStrategy = "SS_PERFORMANCE"
+)
 
 // PostsCreateRequestLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
 type PostsCreateRequestLinkedin struct {
@@ -3495,13 +4933,21 @@ type PostsCreateRequestLinkedin struct {
 }
 
 type PostsCreateRequestMediaItem struct {
-	Type string `json:"type"`
+	Type PostsCreateRequestMediaItemType `json:"type"`
 	// `https://`, public, downloadable by the network.
 	URL     string  `json:"url"`
 	AltText *string `json:"alt_text,omitempty"`
 	// Instagram only. Up to 20 per media. On an image, `x` and `y` (from 0 to 1) go together or not at all (without them, the tag sits in the center). On a video, without `x` and `y`. A carousel from an account connected through Instagram Login doesn't accept tags.
 	UserTags []PostsCreateRequestMediaItemUserTagsItem `json:"user_tags,omitempty"`
 }
+
+type PostsCreateRequestMediaItemType string
+
+const (
+	PostsCreateRequestMediaItemTypeImage    PostsCreateRequestMediaItemType = "image"
+	PostsCreateRequestMediaItemTypeVideo    PostsCreateRequestMediaItemType = "video"
+	PostsCreateRequestMediaItemTypeDocument PostsCreateRequestMediaItemType = "document"
+)
 
 type PostsCreateRequestMediaItemUserTagsItem struct {
 	// Without `@`. Letters, numbers, periods, and underscores.
@@ -3520,8 +4966,8 @@ type PostsCreateRequestPinterest struct {
 
 // PostsCreateRequestThreads: Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 type PostsCreateRequestThreads struct {
-	ReplyControl   *string `json:"reply_control,omitempty"`
-	LinkAttachment *string `json:"link_attachment,omitempty"`
+	ReplyControl   *PostsCreateRequestThreadsReplyControl `json:"reply_control,omitempty"`
+	LinkAttachment *string                                `json:"link_attachment,omitempty"`
 	// No periods and no `&`.
 	TopicTag     *string `json:"topic_tag,omitempty"`
 	FirstComment *string `json:"first_comment,omitempty"`
@@ -3543,6 +4989,16 @@ type PostsCreateRequestThreads struct {
 	TextAttachment *PostsCreateRequestThreadsTextAttachment `json:"text_attachment,omitempty"`
 }
 
+type PostsCreateRequestThreadsReplyControl string
+
+const (
+	PostsCreateRequestThreadsReplyControlEveryone             PostsCreateRequestThreadsReplyControl = "everyone"
+	PostsCreateRequestThreadsReplyControlAccountsYouFollow    PostsCreateRequestThreadsReplyControl = "accounts_you_follow"
+	PostsCreateRequestThreadsReplyControlMentionedOnly        PostsCreateRequestThreadsReplyControl = "mentioned_only"
+	PostsCreateRequestThreadsReplyControlParentPostAuthorOnly PostsCreateRequestThreadsReplyControl = "parent_post_author_only"
+	PostsCreateRequestThreadsReplyControlFollowersOnly        PostsCreateRequestThreadsReplyControl = "followers_only"
+)
+
 // PostsCreateRequestThreadsPollAttachment: A poll of two to four options, on a text post only. `option_d` needs `option_c`. Not with `text_attachment` nor on a ghost post.
 type PostsCreateRequestThreadsPollAttachment struct {
 	OptionA string  `json:"option_a"`
@@ -3558,16 +5014,22 @@ type PostsCreateRequestThreadsTextAttachment struct {
 }
 
 type PostsCreateRequestThreadsTextEntitiesItem struct {
-	EntityType *string `json:"entity_type,omitempty"`
-	Offset     int     `json:"offset"`
-	Length     int     `json:"length"`
+	EntityType *PostsCreateRequestThreadsTextEntitiesItemEntityType `json:"entity_type,omitempty"`
+	Offset     int                                                  `json:"offset"`
+	Length     int                                                  `json:"length"`
 }
+
+type PostsCreateRequestThreadsTextEntitiesItemEntityType string
+
+const (
+	PostsCreateRequestThreadsTextEntitiesItemEntityTypeSPOILER PostsCreateRequestThreadsTextEntitiesItemEntityType = "SPOILER"
+)
 
 // PostsCreateRequestTiktok: TikTok options. `privacy_level` is required. The fields depend on the format and the account, and a field outside them is refused. What the account turned off (comments, duet, stitch in `creator-info`) goes off when publishing, whatever was sent.
 type PostsCreateRequestTiktok struct {
 	// Required. One the account allows: `privacy_level_options` of `GET /posts/{integration_slug}/creator-info`.
-	PrivacyLevel   *string `json:"privacy_level,omitempty"`
-	DisableComment *bool   `json:"disable_comment,omitempty"`
+	PrivacyLevel   *PostsCreateRequestTiktokPrivacyLevel `json:"privacy_level,omitempty"`
+	DisableComment *bool                                 `json:"disable_comment,omitempty"`
 	// Video only.
 	DisableDuet *bool `json:"disable_duet,omitempty"`
 	// Video only.
@@ -3600,19 +5062,37 @@ type PostsCreateRequestTiktok struct {
 	MusicSoundEnd *int `json:"music_sound_end,omitempty"`
 }
 
+// PostsCreateRequestTiktokPrivacyLevel: Required. One the account allows: `privacy_level_options` of `GET /posts/{integration_slug}/creator-info`.
+type PostsCreateRequestTiktokPrivacyLevel string
+
+const (
+	PostsCreateRequestTiktokPrivacyLevelPUBLICTOEVERYONE    PostsCreateRequestTiktokPrivacyLevel = "PUBLIC_TO_EVERYONE"
+	PostsCreateRequestTiktokPrivacyLevelMUTUALFOLLOWFRIENDS PostsCreateRequestTiktokPrivacyLevel = "MUTUAL_FOLLOW_FRIENDS"
+	PostsCreateRequestTiktokPrivacyLevelFOLLOWEROFCREATOR   PostsCreateRequestTiktokPrivacyLevel = "FOLLOWER_OF_CREATOR"
+	PostsCreateRequestTiktokPrivacyLevelSELFONLY            PostsCreateRequestTiktokPrivacyLevel = "SELF_ONLY"
+)
+
 // PostsCreateRequestYoutube: YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refus…
 type PostsCreateRequestYoutube struct {
 	// No `<` and `>`.
-	Title             *string  `json:"title,omitempty"`
-	PrivacyStatus     *string  `json:"privacy_status,omitempty"`
-	CategoryID        *string  `json:"category_id,omitempty"`
-	Tags              []string `json:"tags,omitempty"`
-	MadeForKids       *bool    `json:"made_for_kids,omitempty"`
-	NotifySubscribers *bool    `json:"notify_subscribers,omitempty"`
-	CoverURL          *string  `json:"cover_url,omitempty"`
+	Title             *string                                 `json:"title,omitempty"`
+	PrivacyStatus     *PostsCreateRequestYoutubePrivacyStatus `json:"privacy_status,omitempty"`
+	CategoryID        *string                                 `json:"category_id,omitempty"`
+	Tags              []string                                `json:"tags,omitempty"`
+	MadeForKids       *bool                                   `json:"made_for_kids,omitempty"`
+	NotifySubscribers *bool                                   `json:"notify_subscribers,omitempty"`
+	CoverURL          *string                                 `json:"cover_url,omitempty"`
 	// Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video.
 	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
 }
+
+type PostsCreateRequestYoutubePrivacyStatus string
+
+const (
+	PostsCreateRequestYoutubePrivacyStatusPublic   PostsCreateRequestYoutubePrivacyStatus = "public"
+	PostsCreateRequestYoutubePrivacyStatusUnlisted PostsCreateRequestYoutubePrivacyStatus = "unlisted"
+	PostsCreateRequestYoutubePrivacyStatusPrivate  PostsCreateRequestYoutubePrivacyStatus = "private"
+)
 
 // PostsError: The posts module's business refusals. Branch on `error_code`.
 type PostsError struct {
@@ -3624,14 +5104,22 @@ type PostsError struct {
 }
 
 type PostsMedia struct {
-	Position int     `json:"position"`
-	Type     string  `json:"type"`
-	URL      string  `json:"url"`
-	AltText  *string `json:"alt_text"`
+	Position int            `json:"position"`
+	Type     PostsMediaType `json:"type"`
+	URL      string         `json:"url"`
+	AltText  *string        `json:"alt_text"`
 	// Instagram only. Up to 20 per media. On an image, `x` and `y` (from 0 to 1) go together or not at all (without them, the tag sits in the center). On a video, without `x` and `y`. A carousel from an account connected through Instagram Login doesn't accept tags.
 	UserTags   []PostsMediaUserTagsItem `json:"user_tags"`
 	Publishing *PostsPublishing         `json:"publishing"`
 }
+
+type PostsMediaType string
+
+const (
+	PostsMediaTypeImage    PostsMediaType = "image"
+	PostsMediaTypeVideo    PostsMediaType = "video"
+	PostsMediaTypeDocument PostsMediaType = "document"
+)
 
 type PostsMediaUserTagsItem struct {
 	// Without `@`. Letters, numbers, periods, and underscores.
@@ -3656,9 +5144,9 @@ type PostsPost struct {
 	IntegrationSlug string           `json:"integration_slug"`
 	SourceID        string           `json:"source_id"`
 	SourceName      string           `json:"source_name"`
-	Format          string           `json:"format"`
+	Format          PostsPostFormat  `json:"format"`
 	Caption         *string          `json:"caption"`
-	Status          string           `json:"status"`
+	Status          PostsPostStatus  `json:"status"`
 	Permalink       *string          `json:"permalink"`
 	Publishing      *PostsPublishing `json:"publishing"`
 	Media           []PostsMedia     `json:"media"`
@@ -3682,6 +5170,25 @@ type PostsPost struct {
 	GoogleMyBusiness *PostsPostGoogleMyBusiness `json:"google_my_business,omitempty"`
 }
 
+type PostsPostFormat string
+
+const (
+	PostsPostFormatFeed   PostsPostFormat = "feed"
+	PostsPostFormatReels  PostsPostFormat = "reels"
+	PostsPostFormatStory  PostsPostFormat = "story"
+	PostsPostFormatShorts PostsPostFormat = "shorts"
+	PostsPostFormatPhoto  PostsPostFormat = "photo"
+)
+
+type PostsPostStatus string
+
+const (
+	PostsPostStatusCreated    PostsPostStatus = "created"
+	PostsPostStatusPublishing PostsPostStatus = "publishing"
+	PostsPostStatusPublished  PostsPostStatus = "published"
+	PostsPostStatusFailed     PostsPostStatus = "failed"
+)
+
 // PostsPostFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
 type PostsPostFacebook struct {
 	Link     *string `json:"link,omitempty"`
@@ -3694,7 +5201,7 @@ type PostsPostFacebook struct {
 // PostsPostGoogleMyBusiness: Google Business Profile options sent on creation, without the empty fields.
 type PostsPostGoogleMyBusiness struct {
 	// `STANDARD` (an update) when absent. The other fields depend on it, and a field outside them is refused.
-	TopicType *string `json:"topic_type,omitempty"`
+	TopicType *PostsPostGoogleMyBusinessTopicType `json:"topic_type,omitempty"`
 	// BCP 47 tag of the text, such as `pt-BR`.
 	LanguageCode *string `json:"language_code,omitempty"`
 	// `EVENT` and `OFFER` only, and required there.
@@ -3714,10 +5221,30 @@ type PostsPostGoogleMyBusiness struct {
 	// `OFFER` only.
 	TermsConditions *string `json:"terms_conditions,omitempty"`
 	// `STANDARD` and `EVENT` only. The button, with `cta_url`.
-	CtaType *string `json:"cta_type,omitempty"`
+	CtaType *PostsPostGoogleMyBusinessCtaType `json:"cta_type,omitempty"`
 	// `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`.
 	CtaURL *string `json:"cta_url,omitempty"`
 }
+
+// PostsPostGoogleMyBusinessTopicType: `STANDARD` (an update) when absent. The other fields depend on it, and a field outside them is refused.
+type PostsPostGoogleMyBusinessTopicType string
+
+const (
+	PostsPostGoogleMyBusinessTopicTypeSTANDARD PostsPostGoogleMyBusinessTopicType = "STANDARD"
+	PostsPostGoogleMyBusinessTopicTypeEVENT    PostsPostGoogleMyBusinessTopicType = "EVENT"
+	PostsPostGoogleMyBusinessTopicTypeOFFER    PostsPostGoogleMyBusinessTopicType = "OFFER"
+)
+
+// PostsPostGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`.
+type PostsPostGoogleMyBusinessCtaType string
+
+const (
+	PostsPostGoogleMyBusinessCtaTypeBOOK      PostsPostGoogleMyBusinessCtaType = "BOOK"
+	PostsPostGoogleMyBusinessCtaTypeORDER     PostsPostGoogleMyBusinessCtaType = "ORDER"
+	PostsPostGoogleMyBusinessCtaTypeSHOP      PostsPostGoogleMyBusinessCtaType = "SHOP"
+	PostsPostGoogleMyBusinessCtaTypeLEARNMORE PostsPostGoogleMyBusinessCtaType = "LEARN_MORE"
+	PostsPostGoogleMyBusinessCtaTypeSIGNUP    PostsPostGoogleMyBusinessCtaType = "SIGN_UP"
+)
 
 // PostsPostInstagram: Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
 type PostsPostInstagram struct {
@@ -3726,15 +5253,22 @@ type PostsPostInstagram struct {
 	ShareToFeed   *bool    `json:"share_to_feed,omitempty"`
 	CoverURL      *string  `json:"cover_url,omitempty"`
 	// Licensed music from `GET /posts/instagram/audios`. Instagram applies only licensed music, and only on `instagram_business`: any other audio is dropped and the Reel is published with its own sound.
-	AudioID                 *string `json:"audio_id,omitempty"`
-	AudioVolume             *int    `json:"audio_volume,omitempty"`
-	VideoVolume             *int    `json:"video_volume,omitempty"`
-	TrialGraduationStrategy *string `json:"trial_graduation_strategy,omitempty"`
-	FirstComment            *string `json:"first_comment,omitempty"`
-	CommentsDisabled        *bool   `json:"comments_disabled,omitempty"`
+	AudioID                 *string                                    `json:"audio_id,omitempty"`
+	AudioVolume             *int                                       `json:"audio_volume,omitempty"`
+	VideoVolume             *int                                       `json:"video_volume,omitempty"`
+	TrialGraduationStrategy *PostsPostInstagramTrialGraduationStrategy `json:"trial_graduation_strategy,omitempty"`
+	FirstComment            *string                                    `json:"first_comment,omitempty"`
+	CommentsDisabled        *bool                                      `json:"comments_disabled,omitempty"`
 	// Shows the AI info label on the post. Feed and reels only; on a carousel it goes on the post, not on each item.
 	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
 }
+
+type PostsPostInstagramTrialGraduationStrategy string
+
+const (
+	PostsPostInstagramTrialGraduationStrategyMANUAL        PostsPostInstagramTrialGraduationStrategy = "MANUAL"
+	PostsPostInstagramTrialGraduationStrategySSPERFORMANCE PostsPostInstagramTrialGraduationStrategy = "SS_PERFORMANCE"
+)
 
 // PostsPostLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
 type PostsPostLinkedin struct {
@@ -3751,8 +5285,8 @@ type PostsPostPinterest struct {
 
 // PostsPostThreads: Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 type PostsPostThreads struct {
-	ReplyControl   *string `json:"reply_control,omitempty"`
-	LinkAttachment *string `json:"link_attachment,omitempty"`
+	ReplyControl   *PostsPostThreadsReplyControl `json:"reply_control,omitempty"`
+	LinkAttachment *string                       `json:"link_attachment,omitempty"`
 	// No periods and no `&`.
 	TopicTag     *string `json:"topic_tag,omitempty"`
 	FirstComment *string `json:"first_comment,omitempty"`
@@ -3774,6 +5308,16 @@ type PostsPostThreads struct {
 	TextAttachment *PostsPostThreadsTextAttachment `json:"text_attachment,omitempty"`
 }
 
+type PostsPostThreadsReplyControl string
+
+const (
+	PostsPostThreadsReplyControlEveryone             PostsPostThreadsReplyControl = "everyone"
+	PostsPostThreadsReplyControlAccountsYouFollow    PostsPostThreadsReplyControl = "accounts_you_follow"
+	PostsPostThreadsReplyControlMentionedOnly        PostsPostThreadsReplyControl = "mentioned_only"
+	PostsPostThreadsReplyControlParentPostAuthorOnly PostsPostThreadsReplyControl = "parent_post_author_only"
+	PostsPostThreadsReplyControlFollowersOnly        PostsPostThreadsReplyControl = "followers_only"
+)
+
 // PostsPostThreadsPollAttachment: A poll of two to four options, on a text post only. `option_d` needs `option_c`. Not with `text_attachment` nor on a ghost post.
 type PostsPostThreadsPollAttachment struct {
 	OptionA string  `json:"option_a"`
@@ -3789,16 +5333,22 @@ type PostsPostThreadsTextAttachment struct {
 }
 
 type PostsPostThreadsTextEntitiesItem struct {
-	EntityType *string `json:"entity_type,omitempty"`
-	Offset     int     `json:"offset"`
-	Length     int     `json:"length"`
+	EntityType *PostsPostThreadsTextEntitiesItemEntityType `json:"entity_type,omitempty"`
+	Offset     int                                         `json:"offset"`
+	Length     int                                         `json:"length"`
 }
+
+type PostsPostThreadsTextEntitiesItemEntityType string
+
+const (
+	PostsPostThreadsTextEntitiesItemEntityTypeSPOILER PostsPostThreadsTextEntitiesItemEntityType = "SPOILER"
+)
 
 // PostsPostTiktok: TikTok options sent on creation, without the empty fields.
 type PostsPostTiktok struct {
 	// Required. One the account allows: `privacy_level_options` of `GET /posts/{integration_slug}/creator-info`.
-	PrivacyLevel   *string `json:"privacy_level,omitempty"`
-	DisableComment *bool   `json:"disable_comment,omitempty"`
+	PrivacyLevel   *PostsPostTiktokPrivacyLevel `json:"privacy_level,omitempty"`
+	DisableComment *bool                        `json:"disable_comment,omitempty"`
 	// Video only.
 	DisableDuet *bool `json:"disable_duet,omitempty"`
 	// Video only.
@@ -3831,23 +5381,41 @@ type PostsPostTiktok struct {
 	MusicSoundEnd *int `json:"music_sound_end,omitempty"`
 }
 
+// PostsPostTiktokPrivacyLevel: Required. One the account allows: `privacy_level_options` of `GET /posts/{integration_slug}/creator-info`.
+type PostsPostTiktokPrivacyLevel string
+
+const (
+	PostsPostTiktokPrivacyLevelPUBLICTOEVERYONE    PostsPostTiktokPrivacyLevel = "PUBLIC_TO_EVERYONE"
+	PostsPostTiktokPrivacyLevelMUTUALFOLLOWFRIENDS PostsPostTiktokPrivacyLevel = "MUTUAL_FOLLOW_FRIENDS"
+	PostsPostTiktokPrivacyLevelFOLLOWEROFCREATOR   PostsPostTiktokPrivacyLevel = "FOLLOWER_OF_CREATOR"
+	PostsPostTiktokPrivacyLevelSELFONLY            PostsPostTiktokPrivacyLevel = "SELF_ONLY"
+)
+
 // PostsPostYoutube: YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refus…
 type PostsPostYoutube struct {
 	// No `<` and `>`.
-	Title             *string  `json:"title,omitempty"`
-	PrivacyStatus     *string  `json:"privacy_status,omitempty"`
-	CategoryID        *string  `json:"category_id,omitempty"`
-	Tags              []string `json:"tags,omitempty"`
-	MadeForKids       *bool    `json:"made_for_kids,omitempty"`
-	NotifySubscribers *bool    `json:"notify_subscribers,omitempty"`
-	CoverURL          *string  `json:"cover_url,omitempty"`
+	Title             *string                        `json:"title,omitempty"`
+	PrivacyStatus     *PostsPostYoutubePrivacyStatus `json:"privacy_status,omitempty"`
+	CategoryID        *string                        `json:"category_id,omitempty"`
+	Tags              []string                       `json:"tags,omitempty"`
+	MadeForKids       *bool                          `json:"made_for_kids,omitempty"`
+	NotifySubscribers *bool                          `json:"notify_subscribers,omitempty"`
+	CoverURL          *string                        `json:"cover_url,omitempty"`
 	// Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video.
 	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
 }
 
+type PostsPostYoutubePrivacyStatus string
+
+const (
+	PostsPostYoutubePrivacyStatusPublic   PostsPostYoutubePrivacyStatus = "public"
+	PostsPostYoutubePrivacyStatusUnlisted PostsPostYoutubePrivacyStatus = "unlisted"
+	PostsPostYoutubePrivacyStatusPrivate  PostsPostYoutubePrivacyStatus = "private"
+)
+
 // PostsPublishing: The publishing state. `error` is filled in when it failed.
 type PostsPublishing struct {
-	Status string `json:"status"`
+	Status PostsPublishingStatus `json:"status"`
 	// The id the network gave the post or the media.
 	ExternalID *string               `json:"external_id"`
 	Error      *PostsPublishingError `json:"error"`
@@ -3855,21 +5423,48 @@ type PostsPublishing struct {
 	PublishedAt *string `json:"published_at,omitempty"`
 }
 
+type PostsPublishingStatus string
+
+const (
+	PostsPublishingStatusPending            PostsPublishingStatus = "pending"
+	PostsPublishingStatusProcessing         PostsPublishingStatus = "processing"
+	PostsPublishingStatusReady              PostsPublishingStatus = "ready"
+	PostsPublishingStatusPublishing         PostsPublishingStatus = "publishing"
+	PostsPublishingStatusPublished          PostsPublishingStatus = "published"
+	PostsPublishingStatusPartiallyPublished PostsPublishingStatus = "partially_published"
+	PostsPublishingStatusFailed             PostsPublishingStatus = "failed"
+)
+
 type PostsPublishingError struct {
 	Code    string  `json:"code"`
 	Message *string `json:"message"`
 }
 
 type RateLimitError struct {
-	Message   string `json:"message"`
-	ErrorCode string `json:"error_code"`
+	Message   string                  `json:"message"`
+	ErrorCode RateLimitErrorErrorCode `json:"error_code"`
 	// The window that ran out.
-	Window string `json:"window"`
+	Window RateLimitErrorWindow `json:"window"`
 	// How many calls that window allows.
 	Limit int `json:"limit"`
 	// Seconds to wait before retrying. Same value as the `Retry-After` header.
 	RetryAfter int `json:"retry_after"`
 }
+
+type RateLimitErrorErrorCode string
+
+const (
+	RateLimitErrorErrorCodeTooManyRequests RateLimitErrorErrorCode = "too_many_requests"
+)
+
+// RateLimitErrorWindow: The window that ran out.
+type RateLimitErrorWindow string
+
+const (
+	RateLimitErrorWindowSecond RateLimitErrorWindow = "second"
+	RateLimitErrorWindowMinute RateLimitErrorWindow = "minute"
+	RateLimitErrorWindowDay    RateLimitErrorWindow = "day"
+)
 
 type RedeliverWebhookDeliveryResponse struct {
 	WebhookDelivery WebhookDelivery `json:"webhook_delivery"`
@@ -3895,10 +5490,19 @@ type ReplaceMerchantCredentialResponse struct {
 }
 
 type ResourceLimit struct {
-	Name string `json:"name"`
+	Name ResourceLimitName `json:"name"`
 	// An integer for the first three; an array of slugs for `available_integrations`.
 	Value any `json:"value"`
 }
+
+type ResourceLimitName string
+
+const (
+	ResourceLimitNameIntegrationCount               ResourceLimitName = "integration_count"
+	ResourceLimitNameSameTypeIntegration            ResourceLimitName = "same_type_integration"
+	ResourceLimitNameSameIntegrationAcrossCustomers ResourceLimitName = "same_integration_across_customers"
+	ResourceLimitNameAvailableIntegrations          ResourceLimitName = "available_integrations"
+)
 
 type RotateWebhookEndpointSecretResponse struct {
 	WebhookEndpoint WebhookEndpoint `json:"webhook_endpoint"`
@@ -3908,7 +5512,7 @@ type SearchAdsTargetingParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
 	// Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`.
-	Type string `query:"type" json:"-"`
+	Type SearchAdsTargetingParamsType `query:"type" json:"-"`
 	// Required for `interest` and `geo`.
 	Q *string `query:"q" json:"-"`
 	// Only takes effect on `geo`.
@@ -3917,6 +5521,16 @@ type SearchAdsTargetingParams struct {
 	// Bypasses the cache and fetches from the integration.
 	Refresh *bool `query:"refresh" json:"-"`
 }
+
+// SearchAdsTargetingParamsType: Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`.
+type SearchAdsTargetingParamsType string
+
+const (
+	SearchAdsTargetingParamsTypeInterest SearchAdsTargetingParamsType = "interest"
+	SearchAdsTargetingParamsTypeGeo      SearchAdsTargetingParamsType = "geo"
+	SearchAdsTargetingParamsTypeBehavior SearchAdsTargetingParamsType = "behavior"
+	SearchAdsTargetingParamsTypeLanguage SearchAdsTargetingParamsType = "language"
+)
 
 type SearchAdsTargetingResponse struct {
 	Data []TargetingResult `json:"data"`
@@ -3933,10 +5547,18 @@ type ShowAdsVideoResponse struct {
 }
 
 type ShowAdsVideoResponseData struct {
-	ID           string  `json:"id"`
-	Status       string  `json:"status"`
-	ThumbnailURL *string `json:"thumbnail_url"`
+	ID           string                         `json:"id"`
+	Status       ShowAdsVideoResponseDataStatus `json:"status"`
+	ThumbnailURL *string                        `json:"thumbnail_url"`
 }
+
+type ShowAdsVideoResponseDataStatus string
+
+const (
+	ShowAdsVideoResponseDataStatusProcessing ShowAdsVideoResponseDataStatus = "processing"
+	ShowAdsVideoResponseDataStatusReady      ShowAdsVideoResponseDataStatus = "ready"
+	ShowAdsVideoResponseDataStatusFailed     ShowAdsVideoResponseDataStatus = "failed"
+)
 
 type ShowGoogleAdsVideoParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
@@ -3948,13 +5570,21 @@ type ShowGoogleAdsVideoResponse struct {
 }
 
 type ShowGoogleAdsVideoResponseData struct {
-	ID           string  `json:"id"`
-	Status       string  `json:"status"`
-	ThumbnailURL *string `json:"thumbnail_url"`
-	AssetID      *string `json:"asset_id,omitempty"`
+	ID           string                               `json:"id"`
+	Status       ShowGoogleAdsVideoResponseDataStatus `json:"status"`
+	ThumbnailURL *string                              `json:"thumbnail_url"`
+	AssetID      *string                              `json:"asset_id,omitempty"`
 	// The YouTube video id.
 	VideoID *string `json:"video_id,omitempty"`
 }
+
+type ShowGoogleAdsVideoResponseDataStatus string
+
+const (
+	ShowGoogleAdsVideoResponseDataStatusProcessing ShowGoogleAdsVideoResponseDataStatus = "processing"
+	ShowGoogleAdsVideoResponseDataStatusReady      ShowGoogleAdsVideoResponseDataStatus = "ready"
+	ShowGoogleAdsVideoResponseDataStatusFailed     ShowGoogleAdsVideoResponseDataStatus = "failed"
+)
 
 type ShowMediaResponse struct {
 	Media MediaMedia `json:"media"`
@@ -3979,10 +5609,18 @@ type ShowTikTokAdsVideoResponse struct {
 }
 
 type ShowTikTokAdsVideoResponseData struct {
-	ID           string  `json:"id"`
-	Status       string  `json:"status"`
-	ThumbnailURL *string `json:"thumbnail_url"`
+	ID           string                               `json:"id"`
+	Status       ShowTikTokAdsVideoResponseDataStatus `json:"status"`
+	ThumbnailURL *string                              `json:"thumbnail_url"`
 }
+
+type ShowTikTokAdsVideoResponseDataStatus string
+
+const (
+	ShowTikTokAdsVideoResponseDataStatusProcessing ShowTikTokAdsVideoResponseDataStatus = "processing"
+	ShowTikTokAdsVideoResponseDataStatusReady      ShowTikTokAdsVideoResponseDataStatus = "ready"
+	ShowTikTokAdsVideoResponseDataStatusFailed     ShowTikTokAdsVideoResponseDataStatus = "failed"
+)
 
 type SuccessMessage struct {
 	Success bool   `json:"success"`
@@ -3995,7 +5633,7 @@ type TargetingResult struct {
 	ID   *string `json:"id,omitempty"`
 	Name *string `json:"name,omitempty"`
 	// The search type that produced the result.
-	Type *string `json:"type,omitempty"`
+	Type *TargetingResultType `json:"type,omitempty"`
 	// Only in geo: `country`, `region`, `city`, `neighborhood`, `zip`. Without it the result isn't usable, because each goes in a different field.
 	Subtype *string `json:"subtype,omitempty"`
 	// The category hierarchy, from most general to most specific. Empty in geo.
@@ -4006,6 +5644,16 @@ type TargetingResult struct {
 	// The range the integration estimates. It's a range, not a number, and geo doesn't have one.
 	AudienceSize *TargetingResultAudienceSize `json:"audience_size,omitempty"`
 }
+
+// TargetingResultType: The search type that produced the result.
+type TargetingResultType string
+
+const (
+	TargetingResultTypeInterest TargetingResultType = "interest"
+	TargetingResultTypeGeo      TargetingResultType = "geo"
+	TargetingResultTypeBehavior TargetingResultType = "behavior"
+	TargetingResultTypeLanguage TargetingResultType = "language"
+)
 
 // TargetingResultAudienceSize: The range the integration estimates. It's a range, not a number, and geo doesn't have one.
 type TargetingResultAudienceSize struct {
@@ -4026,11 +5674,11 @@ type Tool struct {
 	// What the tool does and what the app expects, written for an agent to pick the right tool.
 	Description string `json:"description"`
 	// The call's verb in the app. What the tool does to the account is in `access`: a search by `POST` reads.
-	Method string `json:"method"`
+	Method ToolMethod `json:"method"`
 	// The group of the toolkit the tool belongs to, one of the toolkit's `groups`. `null` in a toolkit without groups.
 	Group *ToolGroup `json:"group"`
 	// What the tool does to the account, written in the spec and never derived from `method`: `read` changes nothing, `create` adds a resource, `update` changes one that exists, `send` has an effect outside the account (a message, an email, a publication, a payment) and `delete` removes or cancels. `null…
-	Access *string `json:"access"`
+	Access *ToolAccess `json:"access"`
 	// One of the tools to start with: the listing and the reading of the central resources, and the action the app is used for.
 	Recommended bool `json:"recommended"`
 	// The app is retiring what this tool calls. It still executes, and it is never `recommended`.
@@ -4042,6 +5690,28 @@ type Tool struct {
 	// The key fields of the app's answer, the ones `view: "summary"` of an execution reads. Empty when `output` is `null` or of type `null`.
 	Essentials []ToolEssential `json:"essentials"`
 }
+
+// ToolMethod: The call's verb in the app. What the tool does to the account is in `access`: a search by `POST` reads.
+type ToolMethod string
+
+const (
+	ToolMethodGET    ToolMethod = "GET"
+	ToolMethodPOST   ToolMethod = "POST"
+	ToolMethodPUT    ToolMethod = "PUT"
+	ToolMethodPATCH  ToolMethod = "PATCH"
+	ToolMethodDELETE ToolMethod = "DELETE"
+)
+
+// ToolAccess: What the tool does to the account, written in the spec and never derived from `method`: `read` changes nothing, `create` adds a resource, `update` changes one that exists, `send` has an effect outside the account (a message, an email, a publication, a payment) and `delete` removes or cancels. `null…
+type ToolAccess string
+
+const (
+	ToolAccessRead   ToolAccess = "read"
+	ToolAccessCreate ToolAccess = "create"
+	ToolAccessUpdate ToolAccess = "update"
+	ToolAccessSend   ToolAccess = "send"
+	ToolAccessDelete ToolAccess = "delete"
+)
 
 // ToolEssential: A key field of the app's answer: the id the other tools ask for, or what a person reads first.
 type ToolEssential struct {
@@ -4059,8 +5729,15 @@ type ToolExecuteRequest struct {
 	// The tool's arguments, per its `input`. An object up to 64 KB; it goes to the app as it came.
 	Arguments map[string]any `json:"arguments,omitempty"`
 	// `summary` answers a successful JSON or text response as `{ summary, body }`, with the tool's `essentials` read on the app's body. A body larger than 2 MB (2,097,152 bytes) is not summarized: it is relayed as it came. Without `view`, the response is the app's body as it came.
-	View *string `json:"view,omitempty"`
+	View *ToolExecuteRequestView `json:"view,omitempty"`
 }
+
+// ToolExecuteRequestView: `summary` answers a successful JSON or text response as `{ summary, body }`, with the tool's `essentials` read on the app's body. A body larger than 2 MB (2,097,152 bytes) is not summarized: it is relayed as it came. Without `view`, the response is the app's body as it came.
+type ToolExecuteRequestView string
+
+const (
+	ToolExecuteRequestViewSummary ToolExecuteRequestView = "summary"
+)
 
 // ToolExecutionSummary: The `essentials` of the tool read on the app's body. A tool whose essentials walk a list answers one record per element and its other essentials in `fields`; any other tool answers one record.
 type ToolExecutionSummary struct {
@@ -4084,8 +5761,8 @@ type Toolkit struct {
 	Slug string `json:"slug"`
 	Name string `json:"name"`
 	// In the language of `Accept-Language`.
-	Description string `json:"description"`
-	Category    string `json:"category"`
+	Description string          `json:"description"`
+	Category    ToolkitCategory `json:"category"`
 	// The name of the category, in the language of `Accept-Language`.
 	CategoryName string `json:"category_name"`
 	// The date of the spec's last change, as `YYYY-MM-DD`.
@@ -4106,17 +5783,57 @@ type Toolkit struct {
 	RecommendedCount int `json:"recommended_count"`
 }
 
+type ToolkitCategory string
+
+const (
+	ToolkitCategoryAiMl              ToolkitCategory = "ai_ml"
+	ToolkitCategoryAnalytics         ToolkitCategory = "analytics"
+	ToolkitCategoryCommunication     ToolkitCategory = "communication"
+	ToolkitCategoryCrm               ToolkitCategory = "crm"
+	ToolkitCategoryDesign            ToolkitCategory = "design"
+	ToolkitCategoryDeveloperTools    ToolkitCategory = "developer_tools"
+	ToolkitCategoryEcommerce         ToolkitCategory = "ecommerce"
+	ToolkitCategoryEducation         ToolkitCategory = "education"
+	ToolkitCategoryEmailMarketing    ToolkitCategory = "email_marketing"
+	ToolkitCategoryFileStorage       ToolkitCategory = "file_storage"
+	ToolkitCategoryFinance           ToolkitCategory = "finance"
+	ToolkitCategoryHr                ToolkitCategory = "hr"
+	ToolkitCategoryMarketing         ToolkitCategory = "marketing"
+	ToolkitCategoryMedia             ToolkitCategory = "media"
+	ToolkitCategoryProductivity      ToolkitCategory = "productivity"
+	ToolkitCategoryProjectManagement ToolkitCategory = "project_management"
+	ToolkitCategoryScheduling        ToolkitCategory = "scheduling"
+	ToolkitCategorySecurity          ToolkitCategory = "security"
+	ToolkitCategorySocialMedia       ToolkitCategory = "social_media"
+	ToolkitCategorySupport           ToolkitCategory = "support"
+)
+
 // ToolkitAppError: An app error, relayed with the app's status. `error` and `api_error` are what the integration and the app answered; `error_code` and `message` are how Connect names it.
 type ToolkitAppError struct {
 	// What Connect says about the error, in English. It can change: branch on `error_code`.
 	Message string `json:"message"`
 	// What the app's status means: `app_redirect` (3xx), `app_invalid_request` (400 and 422), `app_unauthorized` (401, the app refused the credential of the connection: reconnect it), `app_forbidden` (403, missing permission or scope), `app_not_found` (404), `app_conflict` (409), `app_rate_limited` (429,…
-	ErrorCode string                  `json:"error_code"`
-	Error     string                  `json:"error"`
-	APIError  ToolkitAppErrorApiError `json:"api_error"`
+	ErrorCode ToolkitAppErrorErrorCode `json:"error_code"`
+	Error     string                   `json:"error"`
+	APIError  ToolkitAppErrorApiError  `json:"api_error"`
 	// The execution record at `GET /tools/executions/{uuid}`.
 	ExecutionID *string `json:"execution_id,omitempty"`
 }
+
+// ToolkitAppErrorErrorCode: What the app's status means: `app_redirect` (3xx), `app_invalid_request` (400 and 422), `app_unauthorized` (401, the app refused the credential of the connection: reconnect it), `app_forbidden` (403, missing permission or scope), `app_not_found` (404), `app_conflict` (409), `app_rate_limited` (429,…
+type ToolkitAppErrorErrorCode string
+
+const (
+	ToolkitAppErrorErrorCodeAppRedirect       ToolkitAppErrorErrorCode = "app_redirect"
+	ToolkitAppErrorErrorCodeAppInvalidRequest ToolkitAppErrorErrorCode = "app_invalid_request"
+	ToolkitAppErrorErrorCodeAppUnauthorized   ToolkitAppErrorErrorCode = "app_unauthorized"
+	ToolkitAppErrorErrorCodeAppForbidden      ToolkitAppErrorErrorCode = "app_forbidden"
+	ToolkitAppErrorErrorCodeAppNotFound       ToolkitAppErrorErrorCode = "app_not_found"
+	ToolkitAppErrorErrorCodeAppConflict       ToolkitAppErrorErrorCode = "app_conflict"
+	ToolkitAppErrorErrorCodeAppRateLimited    ToolkitAppErrorErrorCode = "app_rate_limited"
+	ToolkitAppErrorErrorCodeAppError          ToolkitAppErrorErrorCode = "app_error"
+	ToolkitAppErrorErrorCodeAppUnavailable    ToolkitAppErrorErrorCode = "app_unavailable"
+)
 
 type ToolkitAppErrorApiError struct {
 	StatusCode int `json:"status_code"`
@@ -4128,7 +5845,7 @@ type ToolkitAppErrorApiError struct {
 
 // ToolkitAuth: A toolkit connection mode. In `api_key` and `basic`, `fields` says what the end customer types (`key`, or `username` and `password`) and `steps` where they find it in the app. In `oauth2` there's no field: the connection goes through consent in the app, with the merchant's own app. `merchant_creden…
 type ToolkitAuth struct {
-	Mode string `json:"mode"`
+	Mode ToolkitAuthMode `json:"mode"`
 	// `true` only in `oauth2`: connecting through this mode requires your app registered for the toolkit at `POST /merchants/credentials/{integration_slug}`, with the toolkit slug in place of `integration_slug`.
 	MerchantCredentialRequired bool `json:"merchant_credential_required"`
 	// The fields the end customer types, by name: `key`, or `username` and `password`. Only in `api_key` and `basic`.
@@ -4145,11 +5862,25 @@ type ToolkitAuth struct {
 	Setup *ToolkitOauthSetup `json:"setup,omitempty"`
 }
 
+type ToolkitAuthMode string
+
+const (
+	ToolkitAuthModeAPIKey ToolkitAuthMode = "api_key"
+	ToolkitAuthModeBasic  ToolkitAuthMode = "basic"
+	ToolkitAuthModeOauth2 ToolkitAuthMode = "oauth2"
+)
+
 type ToolkitBaseUrlParamsValue struct {
-	Label       string  `json:"label"`
-	Placeholder *string `json:"placeholder,omitempty"`
-	Format      string  `json:"format"`
+	Label       string                          `json:"label"`
+	Placeholder *string                         `json:"placeholder,omitempty"`
+	Format      ToolkitBaseUrlParamsValueFormat `json:"format"`
 }
+
+type ToolkitBaseUrlParamsValueFormat string
+
+const (
+	ToolkitBaseUrlParamsValueFormatSubdomain ToolkitBaseUrlParamsValueFormat = "subdomain"
+)
 
 type ToolkitExecution struct {
 	UUID        string `json:"uuid"`
@@ -4165,7 +5896,7 @@ type ToolkitExecution struct {
 	// The `arguments` sent, decoded: a nested `{}` comes back as `[]`.
 	Payload map[string]any `json:"payload"`
 	// How the execution ended. `succeeded`: the app responded with a 2xx status. `refused`: a `tool_not_allowed` refusal, which never reaches the app. `failed`: every other execution, where the app responded with an error or a redirect, didn't respond in time, the integration failed, or the arguments wer…
-	Outcome string `json:"outcome"`
+	Outcome ToolkitExecutionOutcome `json:"outcome"`
 	// The status the app responded with. Null when the app didn't respond, and on a `tool_not_allowed` refusal, which never reaches it.
 	HTTPStatus *int `json:"http_status"`
 	// The app's body, decoded, when it's JSON up to 64 KB: a nested `{}` comes back as `[]`. Above that, or when it isn't JSON, `{ truncated, body }` with the text cut at 64 KB. Null when the app didn't respond. The connection's credential never shows up.
@@ -4175,6 +5906,15 @@ type ToolkitExecution struct {
 	DurationMs   *int    `json:"duration_ms"`
 	CreatedAt    string  `json:"created_at"`
 }
+
+// ToolkitExecutionOutcome: How the execution ended. `succeeded`: the app responded with a 2xx status. `refused`: a `tool_not_allowed` refusal, which never reaches the app. `failed`: every other execution, where the app responded with an error or a redirect, didn't respond in time, the integration failed, or the arguments wer…
+type ToolkitExecutionOutcome string
+
+const (
+	ToolkitExecutionOutcomeSucceeded ToolkitExecutionOutcome = "succeeded"
+	ToolkitExecutionOutcomeFailed    ToolkitExecutionOutcome = "failed"
+	ToolkitExecutionOutcomeRefused   ToolkitExecutionOutcome = "refused"
+)
 
 type ToolkitExecutionError struct {
 	Message string `json:"message"`
@@ -4217,24 +5957,37 @@ type ToolkitOauthSetupReview struct {
 
 // ToolNotAllowedError: The connection's `allowed_tools` doesn't allow the tool, and nothing reached the app. `PATCH /customer-toolkits/{uuid}` changes what the connection allows.
 type ToolNotAllowedError struct {
-	Message   string `json:"message"`
-	ErrorCode string `json:"error_code"`
+	Message   string                       `json:"message"`
+	ErrorCode ToolNotAllowedErrorErrorCode `json:"error_code"`
 	// The record of the refusal at `GET /tools/executions/{uuid}`, with `http_status` null.
 	ExecutionID  *string      `json:"execution_id,omitempty"`
 	AllowedTools AllowedTools `json:"allowed_tools"`
 }
 
+type ToolNotAllowedErrorErrorCode string
+
+const (
+	ToolNotAllowedErrorErrorCodeToolNotAllowed ToolNotAllowedErrorErrorCode = "tool_not_allowed"
+)
+
 type UpdateAdParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string            `query:"customer_integration" json:"-"`
-	Name                *string           `json:"name,omitempty"`
-	Status              *string           `json:"status,omitempty"`
-	Headline            *Nullable[string] `json:"headline,omitempty"`
-	Body                *string           `json:"body,omitempty"`
-	Description         *Nullable[string] `json:"description,omitempty"`
-	LinkURL             *string           `json:"link_url,omitempty"`
-	CallToAction        *string           `json:"call_to_action,omitempty"`
+	CustomerIntegration string                `query:"customer_integration" json:"-"`
+	Name                *string               `json:"name,omitempty"`
+	Status              *UpdateAdParamsStatus `json:"status,omitempty"`
+	Headline            *Nullable[string]     `json:"headline,omitempty"`
+	Body                *string               `json:"body,omitempty"`
+	Description         *Nullable[string]     `json:"description,omitempty"`
+	LinkURL             *string               `json:"link_url,omitempty"`
+	CallToAction        *string               `json:"call_to_action,omitempty"`
 }
+
+type UpdateAdParamsStatus string
+
+const (
+	UpdateAdParamsStatusActive UpdateAdParamsStatus = "active"
+	UpdateAdParamsStatusPaused UpdateAdParamsStatus = "paused"
+)
 
 type UpdateAdResponse struct {
 	Data AdsAd `json:"data"`
@@ -4244,7 +5997,7 @@ type UpdateAdsAdsetParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string                        `query:"customer_integration" json:"-"`
 	Name                *string                       `json:"name,omitempty"`
-	Status              *string                       `json:"status,omitempty"`
+	Status              *UpdateAdsAdsetParamsStatus   `json:"status,omitempty"`
 	Budget              *Nullable[AdsBudgetInput]     `json:"budget,omitempty"`
 	Schedule            *UpdateAdsAdsetParamsSchedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
@@ -4252,17 +6005,32 @@ type UpdateAdsAdsetParams struct {
 	FacebookAds *UpdateAdsAdsetParamsFacebookAds `json:"facebook_ads,omitempty"`
 }
 
+type UpdateAdsAdsetParamsStatus string
+
+const (
+	UpdateAdsAdsetParamsStatusActive UpdateAdsAdsetParamsStatus = "active"
+	UpdateAdsAdsetParamsStatusPaused UpdateAdsAdsetParamsStatus = "paused"
+)
+
 type UpdateAdsAdsetParamsFacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal *string `json:"optimization_goal,omitempty"`
 	// Required on create.
-	BillingEvent *string `json:"billing_event,omitempty"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent *string                                     `json:"billing_event,omitempty"`
+	BidStrategy  *UpdateAdsAdsetParamsFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                   `json:"bid_amount,omitempty"`
 	Placements *UpdateAdsAdsetParamsFacebookAdsPlacements `json:"placements,omitempty"`
 	Targeting  *UpdateAdsAdsetParamsFacebookAdsTargeting  `json:"targeting,omitempty"`
 }
+
+type UpdateAdsAdsetParamsFacebookAdsBidStrategy string
+
+const (
+	UpdateAdsAdsetParamsFacebookAdsBidStrategyLowestCost UpdateAdsAdsetParamsFacebookAdsBidStrategy = "lowest_cost"
+	UpdateAdsAdsetParamsFacebookAdsBidStrategyBidCap     UpdateAdsAdsetParamsFacebookAdsBidStrategy = "bid_cap"
+	UpdateAdsAdsetParamsFacebookAdsBidStrategyCostCap    UpdateAdsAdsetParamsFacebookAdsBidStrategy = "cost_cap"
+)
 
 type UpdateAdsAdsetParamsFacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -4286,11 +6054,19 @@ type UpdateAdsAdsetParamsSchedule struct {
 
 // UpdateAdsAdsetParamsTargeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
 type UpdateAdsAdsetParamsTargeting struct {
-	Countries []string       `json:"countries,omitempty"`
-	AgeMin    *Nullable[int] `json:"age_min,omitempty"`
-	AgeMax    *Nullable[int] `json:"age_max,omitempty"`
-	Genders   []string       `json:"genders,omitempty"`
+	Countries []string                               `json:"countries,omitempty"`
+	AgeMin    *Nullable[int]                         `json:"age_min,omitempty"`
+	AgeMax    *Nullable[int]                         `json:"age_max,omitempty"`
+	Genders   []UpdateAdsAdsetParamsTargetingGenders `json:"genders,omitempty"`
 }
+
+type UpdateAdsAdsetParamsTargetingGenders string
+
+const (
+	UpdateAdsAdsetParamsTargetingGendersAll    UpdateAdsAdsetParamsTargetingGenders = "all"
+	UpdateAdsAdsetParamsTargetingGendersMale   UpdateAdsAdsetParamsTargetingGenders = "male"
+	UpdateAdsAdsetParamsTargetingGendersFemale UpdateAdsAdsetParamsTargetingGenders = "female"
+)
 
 type UpdateAdsAdsetResponse struct {
 	Data AdsAdset `json:"data"`
@@ -4300,10 +6076,17 @@ type UpdateAdsCampaignParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string                              `query:"customer_integration" json:"-"`
 	Name                *string                             `json:"name,omitempty"`
-	Status              *string                             `json:"status,omitempty"`
+	Status              *UpdateAdsCampaignParamsStatus      `json:"status,omitempty"`
 	Budget              *Nullable[AdsBudgetInput]           `json:"budget,omitempty"`
 	FacebookAds         *UpdateAdsCampaignParamsFacebookAds `json:"facebook_ads,omitempty"`
 }
+
+type UpdateAdsCampaignParamsStatus string
+
+const (
+	UpdateAdsCampaignParamsStatusActive UpdateAdsCampaignParamsStatus = "active"
+	UpdateAdsCampaignParamsStatusPaused UpdateAdsCampaignParamsStatus = "paused"
+)
 
 type UpdateAdsCampaignParamsFacebookAds struct {
 	// The campaign's spending limit, in the account's currency. `null` removes it.
@@ -4362,10 +6145,21 @@ type UpdateWebhookSubscriptionParams struct {
 	// `https` address that will receive the events. We refuse internal or private-network addresses, and the same address cannot be registered twice in the same account.
 	URL *string `json:"url,omitempty"`
 	// Which events this address receives.
-	Events []string `json:"events,omitempty"`
+	Events []UpdateWebhookSubscriptionParamsEvents `json:"events,omitempty"`
 	// An inactive registration still exists and stops receiving.
 	IsActive *bool `json:"is_active,omitempty"`
 }
+
+// UpdateWebhookSubscriptionParamsEvents: Which events this address receives.
+type UpdateWebhookSubscriptionParamsEvents string
+
+const (
+	UpdateWebhookSubscriptionParamsEventsCustomerIntegrationStatusUpdated UpdateWebhookSubscriptionParamsEvents = "customer_integration.status_updated"
+	UpdateWebhookSubscriptionParamsEventsCustomerIntegrationDeleted       UpdateWebhookSubscriptionParamsEvents = "customer_integration.deleted"
+	UpdateWebhookSubscriptionParamsEventsOauthStarted                     UpdateWebhookSubscriptionParamsEvents = "oauth_started"
+	UpdateWebhookSubscriptionParamsEventsOauthSaved                       UpdateWebhookSubscriptionParamsEvents = "oauth_saved"
+	UpdateWebhookSubscriptionParamsEventsSessionCompleted                 UpdateWebhookSubscriptionParamsEvents = "session_completed"
+)
 
 type UpdateWebhookSubscriptionResponse struct {
 	WebhookSubscription *WebhookSubscription `json:"webhook_subscription,omitempty"`
@@ -4377,7 +6171,7 @@ type ValidateAdsParams struct {
 	// The ad's name, and that of the created levels that don't have one.
 	Name string `json:"name"`
 	// The tree's final state. Everything is created paused and activated in the last step.
-	Status *string `json:"status,omitempty"`
+	Status *ValidateAdsParamsStatus `json:"status,omitempty"`
 	// `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget…
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the…
@@ -4385,6 +6179,14 @@ type ValidateAdsParams struct {
 	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads.
 	Ad any `json:"ad"`
 }
+
+// ValidateAdsParamsStatus: The tree's final state. Everything is created paused and activated in the last step.
+type ValidateAdsParamsStatus string
+
+const (
+	ValidateAdsParamsStatusActive ValidateAdsParamsStatus = "active"
+	ValidateAdsParamsStatusPaused ValidateAdsParamsStatus = "paused"
+)
 
 type ValidateAdsParamsAdsetVariant1 struct {
 	ID string `json:"id"`
@@ -4404,8 +6206,8 @@ type ValidateAdsParamsAdsetVariant2FacebookAds struct {
 	// Required on create. Values in `GET /ads/options`.
 	OptimizationGoal string `json:"optimization_goal"`
 	// Required on create.
-	BillingEvent string  `json:"billing_event"`
-	BidStrategy  *string `json:"bid_strategy,omitempty"`
+	BillingEvent string                                                `json:"billing_event"`
+	BidStrategy  *ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
 	BidAmount  *float64                                             `json:"bid_amount,omitempty"`
 	Placements *ValidateAdsParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
@@ -4417,6 +6219,14 @@ type ValidateAdsParamsAdsetVariant2FacebookAds struct {
 	// Create only.
 	AttributionSpec []any `json:"attribution_spec,omitempty"`
 }
+
+type ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategy string
+
+const (
+	ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategyLowestCost ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategy = "lowest_cost"
+	ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategyBidCap     ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategy = "bid_cap"
+	ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategyCostCap    ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategy = "cost_cap"
+)
 
 type ValidateAdsParamsAdsetVariant2FacebookAdsPlacements struct {
 	PublisherPlatforms []string `json:"publisher_platforms,omitempty"`
@@ -4440,11 +6250,19 @@ type ValidateAdsParamsAdsetVariant2Schedule struct {
 
 // ValidateAdsParamsAdsetVariant2Targeting: What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
 type ValidateAdsParamsAdsetVariant2Targeting struct {
-	Countries []string       `json:"countries,omitempty"`
-	AgeMin    *Nullable[int] `json:"age_min,omitempty"`
-	AgeMax    *Nullable[int] `json:"age_max,omitempty"`
-	Genders   []string       `json:"genders,omitempty"`
+	Countries []string                                         `json:"countries,omitempty"`
+	AgeMin    *Nullable[int]                                   `json:"age_min,omitempty"`
+	AgeMax    *Nullable[int]                                   `json:"age_max,omitempty"`
+	Genders   []ValidateAdsParamsAdsetVariant2TargetingGenders `json:"genders,omitempty"`
 }
+
+type ValidateAdsParamsAdsetVariant2TargetingGenders string
+
+const (
+	ValidateAdsParamsAdsetVariant2TargetingGendersAll    ValidateAdsParamsAdsetVariant2TargetingGenders = "all"
+	ValidateAdsParamsAdsetVariant2TargetingGendersMale   ValidateAdsParamsAdsetVariant2TargetingGenders = "male"
+	ValidateAdsParamsAdsetVariant2TargetingGendersFemale ValidateAdsParamsAdsetVariant2TargetingGenders = "female"
+)
 
 type ValidateAdsParamsCampaignVariant1 struct {
 	ID string `json:"id"`
@@ -4460,12 +6278,24 @@ type ValidateAdsParamsCampaignVariant2 struct {
 
 type ValidateAdsParamsCampaignVariant2FacebookAds struct {
 	// Required on create. Doesn't change afterwards.
-	Objective string `json:"objective"`
+	Objective ValidateAdsParamsCampaignVariant2FacebookAdsObjective `json:"objective"`
 	// Required for credit, employment, housing, and politics.
 	SpecialAdCategories []string `json:"special_ad_categories,omitempty"`
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *Nullable[float64] `json:"spend_cap,omitempty"`
 }
+
+// ValidateAdsParamsCampaignVariant2FacebookAdsObjective: Required on create. Doesn't change afterwards.
+type ValidateAdsParamsCampaignVariant2FacebookAdsObjective string
+
+const (
+	ValidateAdsParamsCampaignVariant2FacebookAdsObjectiveAwareness    ValidateAdsParamsCampaignVariant2FacebookAdsObjective = "awareness"
+	ValidateAdsParamsCampaignVariant2FacebookAdsObjectiveTraffic      ValidateAdsParamsCampaignVariant2FacebookAdsObjective = "traffic"
+	ValidateAdsParamsCampaignVariant2FacebookAdsObjectiveEngagement   ValidateAdsParamsCampaignVariant2FacebookAdsObjective = "engagement"
+	ValidateAdsParamsCampaignVariant2FacebookAdsObjectiveLeads        ValidateAdsParamsCampaignVariant2FacebookAdsObjective = "leads"
+	ValidateAdsParamsCampaignVariant2FacebookAdsObjectiveAppPromotion ValidateAdsParamsCampaignVariant2FacebookAdsObjective = "app_promotion"
+	ValidateAdsParamsCampaignVariant2FacebookAdsObjectiveSales        ValidateAdsParamsCampaignVariant2FacebookAdsObjective = "sales"
+)
 
 // WebhookDelivery: An attempt to deliver an event to an endpoint.
 type WebhookDelivery struct {
@@ -4477,7 +6307,7 @@ type WebhookDelivery struct {
 	// Attempt number. Also increases between one manual resend and the next.
 	Attempt int `json:"attempt"`
 	// `pending`: scheduled. `failed`: failed and another attempt is scheduled. `exhausted`: failed and there are no more attempts.
-	Status string `json:"status"`
+	Status WebhookDeliveryStatus `json:"status"`
 	// The HTTP status your address responded with.
 	ResponseStatus *int `json:"response_status,omitempty"`
 	// Up to 1024 bytes of the body your address responded with.
@@ -4491,6 +6321,16 @@ type WebhookDelivery struct {
 	CreatedAt *string `json:"created_at,omitempty"`
 }
 
+// WebhookDeliveryStatus: `pending`: scheduled. `failed`: failed and another attempt is scheduled. `exhausted`: failed and there are no more attempts.
+type WebhookDeliveryStatus string
+
+const (
+	WebhookDeliveryStatusPending   WebhookDeliveryStatus = "pending"
+	WebhookDeliveryStatusSucceeded WebhookDeliveryStatus = "succeeded"
+	WebhookDeliveryStatusFailed    WebhookDeliveryStatus = "failed"
+	WebhookDeliveryStatusExhausted WebhookDeliveryStatus = "exhausted"
+)
+
 // WebhookEndpoint: An address in your account that receives events, with its health state.
 type WebhookEndpoint struct {
 	ID          string   `json:"id"`
@@ -4502,7 +6342,7 @@ type WebhookEndpoint struct {
 	// When it was disabled.
 	DisabledAt *string `json:"disabled_at,omitempty"`
 	// `failures`: 72 hours failing nonstop. `gone`: the address responded 410. `manual`: disabled by you.
-	DisabledReason *string `json:"disabled_reason,omitempty"`
+	DisabledReason *WebhookEndpointDisabledReason `json:"disabled_reason,omitempty"`
 	// Consecutive events that exhausted their attempts. Resets to zero on the first successful delivery.
 	ConsecutiveFailures int `json:"consecutive_failures"`
 	// Start of the current failure streak. Null while the endpoint is healthy.
@@ -4519,19 +6359,40 @@ type WebhookEndpoint struct {
 	Secret *string `json:"secret,omitempty"`
 }
 
+// WebhookEndpointDisabledReason: `failures`: 72 hours failing nonstop. `gone`: the address responded 410. `manual`: disabled by you.
+type WebhookEndpointDisabledReason string
+
+const (
+	WebhookEndpointDisabledReasonFailures WebhookEndpointDisabledReason = "failures"
+	WebhookEndpointDisabledReasonGone     WebhookEndpointDisabledReason = "gone"
+	WebhookEndpointDisabledReasonManual   WebhookEndpointDisabledReason = "manual"
+)
+
 // WebhookEvent: The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event.
 type WebhookEvent struct {
 	// With the `evt_` prefix. Stable across resends: use it to deduplicate.
-	ID         string `json:"id"`
-	Object     string `json:"object"`
-	Type       string `json:"type"`
-	APIVersion string `json:"api_version"`
+	ID         string                 `json:"id"`
+	Object     WebhookEventObject     `json:"object"`
+	Type       string                 `json:"type"`
+	APIVersion WebhookEventAPIVersion `json:"api_version"`
 	// Unix timestamp of when the event happened.
 	Created int `json:"created"`
 	// `false` only on test sends.
 	Livemode bool             `json:"livemode"`
 	Data     WebhookEventData `json:"data"`
 }
+
+type WebhookEventObject string
+
+const (
+	WebhookEventObjectEvent WebhookEventObject = "event"
+)
+
+type WebhookEventAPIVersion string
+
+const (
+	WebhookEventAPIVersionV1 WebhookEventAPIVersion = "v1"
+)
 
 type WebhookEventData struct {
 	// The resource. Null on a test when the account had no event of that type in the last 30 days.

@@ -67,8 +67,33 @@ function doc(lines: string[], indent = ""): string {
   return `${indent}/**\n${clean.map((l) => `${indent} *${l ? ` ${l}` : ""}`).join("\n")}\n${indent} */\n`;
 }
 
-/** The PHPDoc type of a value, as the decoded JSON arrays carry it. Nested objects stay `array<string, mixed>`. */
-function docType(t: TypeNode, types: Map<string, NamedType>, seen: Set<string> = new Set()): string {
+/** How many levels of nested objects get an array shape; deeper ones stay `array<string, mixed>`. */
+const MAX_DEPTH = 5;
+
+interface DocContext {
+  seen: Set<string>;
+  depth: number;
+  indent: string;
+}
+
+const ROOT: DocContext = { seen: new Set(), depth: 0, indent: "" };
+
+function shapeKey(name: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : str(name);
+}
+
+/** The array shape of an object type, one field per line, so IDEs complete its keys. */
+function objectDoc(named: NamedType, types: Map<string, NamedType>, ctx: DocContext): string {
+  const { properties, additional } = named.object!;
+  if (properties.length === 0) return `array<string, ${additional ? docType(additional, types, ctx) : "mixed"}>`;
+  if (ctx.depth >= MAX_DEPTH || ctx.seen.has(named.name)) return "array<string, mixed>";
+  const inner: DocContext = { seen: new Set([...ctx.seen, named.name]), depth: ctx.depth + 1, indent: `${ctx.indent}    ` };
+  const fields = properties.map((p) => `${inner.indent}${shapeKey(p.name)}${p.required ? "" : "?"}: ${docType(p.type, types, inner)}`);
+  return `array{\n${fields.join(",\n")}\n${ctx.indent}}`;
+}
+
+/** The PHPDoc type of a value, as the decoded JSON arrays carry it. */
+function docType(t: TypeNode, types: Map<string, NamedType>, ctx: DocContext = ROOT): string {
   switch (t.kind) {
     case "string":
       if (t.enum) return t.enum.map(str).join("|");
@@ -84,23 +109,21 @@ function docType(t: TypeNode, types: Map<string, NamedType>, seen: Set<string> =
     case "any":
       return "mixed";
     case "array":
-      return `list<${docType(t.items, types, seen)}>`;
+      return `list<${docType(t.items, types, ctx)}>`;
     case "map":
-      return `array<string, ${docType(t.values, types, seen)}>`;
+      return `array<string, ${docType(t.values, types, ctx)}>`;
     case "ref": {
       const named = types.get(t.name);
-      if (!named || named.object || seen.has(t.name)) return "array<string, mixed>";
-      return docType(named.alias ?? { kind: "any" }, types, new Set([...seen, t.name]));
+      if (!named) return "array<string, mixed>";
+      if (named.object) return objectDoc(named, types, ctx);
+      if (ctx.seen.has(t.name)) return "mixed";
+      return docType(named.alias ?? { kind: "any" }, types, { ...ctx, seen: new Set([...ctx.seen, t.name]) });
     }
     case "union": {
-      const parts = [...new Set(t.variants.map((v) => docType(v, types, seen)))];
+      const parts = [...new Set(t.variants.map((v) => docType(v, types, ctx)))];
       return parts.includes("mixed") ? "mixed" : parts.join("|");
     }
   }
-}
-
-function shapeKey(name: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : str(name);
 }
 
 /** `@param` lines for the params array: an array shape when the params type is a plain object. */
@@ -109,18 +132,17 @@ function paramsDoc(op: Operation, types: Map<string, NamedType>): string[] {
   if (!named?.object || named.object.additional || named.object.properties.length === 0) {
     return [`@param array<string, mixed> $params ${op.paramsType ?? "Query and body fields"}.`];
   }
-  const fields = named.object.properties.map(
-    (p) => `${shapeKey(p.name)}${p.required ? "" : "?"}: ${docType(p.type, types)}`,
-  );
-  if (fields.length <= 2 && fields.join(", ").length < 70) return [`@param array{${fields.join(", ")}} $params`];
-  return ["@param array{", ...fields.map((f, i) => `    ${f}${i < fields.length - 1 ? "," : ""}`), "} $params"];
+  const shape = objectDoc(named, types, ROOT);
+  const lines = shape.split("\n");
+  const fields = lines.slice(1, -1).map((l) => l.trim().replace(/,$/, ""));
+  if (lines.length <= 4 && fields.join(", ").length < 70) return [`@param array{${fields.join(", ")}} $params`];
+  return `@param ${shape} $params`.split("\n");
 }
 
-function returnDoc(op: Operation, types: Map<string, NamedType>): string {
-  if (!op.responseType) return "@return null No content.";
-  const named = types.get(op.responseType);
-  if (named?.alias?.kind === "any") return `@return mixed ${op.responseType}.`;
-  return `@return array<string, mixed> ${op.responseType}.`;
+/** `@return` lines: the response's array shape, or what stands in for it. */
+function returnDoc(op: Operation, types: Map<string, NamedType>): string[] {
+  if (!op.responseType) return ["@return null No content."];
+  return `@return ${docType({ kind: "ref", name: op.responseType }, types)} ${op.responseType}.`.split("\n");
 }
 
 function phpSpec(op: Operation, types: Map<string, NamedType>): string {
@@ -162,7 +184,7 @@ function emitOperation(op: Operation, types: Map<string, NamedType>): string {
   if (op.bodyKind === "binary") lines.push(`@param ${BINARY_TYPE} $data The file contents.`);
   if (op.paramsType) lines.push(...paramsDoc(op, types));
   lines.push(`@param ${OPTIONS_SHAPE} $options`);
-  lines.push(returnDoc(op, types), "");
+  lines.push(...returnDoc(op, types), "");
   if (op.deprecated) lines.push("@deprecated");
   lines.push("@throws \\Reportei\\Connect\\Exceptions\\ApiException");
 
@@ -185,7 +207,7 @@ function emitOperation(op: Operation, types: Map<string, NamedType>): string {
       "",
       ...(op.paramsType ? paramsDoc(op, types) : []),
       `@param ${OPTIONS_SHAPE} $options`,
-      `@return \\Generator<int, array<string, mixed>> ${op.itemType} items.`,
+      ...`@return \\Generator<int, ${docType({ kind: "ref", name: op.itemType }, types)}> ${op.itemType} items.`.split("\n"),
       "",
       ...(op.deprecated ? ["@deprecated"] : []),
       "@throws \\Reportei\\Connect\\Exceptions\\ApiException",

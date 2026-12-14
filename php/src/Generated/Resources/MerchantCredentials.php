@@ -28,7 +28,23 @@ final class MerchantCredentials extends ApiResource
      * GET /merchants/credentials/{integration_slug}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetMerchantCredentialResponse.
+     * @return array{
+     *     credential?: array{
+     *         integration: string,
+     *         client_id: string,
+     *         redirect_url?: string|null,
+     *         scopes?: list<string>|null,
+     *         callback_url: string,
+     *         active_connections: int,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }|array{
+     *         integration: 'openai'|'anthropic'|'meta',
+     *         api_key_hint: string,
+     *         created_at: string,
+     *         updated_at: string
+     *     }
+     * } GetMerchantCredentialResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -57,7 +73,23 @@ final class MerchantCredentials extends ApiResource
      *
      * @param array<string, mixed> $params CreateMerchantCredentialParams.
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateMerchantCredentialResponse.
+     * @return array{
+     *     credential?: array{
+     *         integration: string,
+     *         client_id: string,
+     *         redirect_url?: string|null,
+     *         scopes?: list<string>|null,
+     *         callback_url: string,
+     *         active_connections: int,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }|array{
+     *         integration: 'openai'|'anthropic'|'meta',
+     *         api_key_hint: string,
+     *         created_at: string,
+     *         updated_at: string
+     *     }
+     * } CreateMerchantCredentialResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -86,7 +118,24 @@ final class MerchantCredentials extends ApiResource
      *
      * @param array<string, mixed> $params ReplaceMerchantCredentialParams.
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ReplaceMerchantCredentialResponse.
+     * @return array{
+     *     credential?: array{
+     *         integration: string,
+     *         client_id: string,
+     *         redirect_url?: string|null,
+     *         scopes?: list<string>|null,
+     *         callback_url: string,
+     *         active_connections: int,
+     *         created_at?: string|null,
+     *         updated_at?: string|null
+     *     }|array{
+     *         integration: 'openai'|'anthropic'|'meta',
+     *         api_key_hint: string,
+     *         created_at: string,
+     *         updated_at: string
+     *     },
+     *     invalidated_connections?: int
+     * } ReplaceMerchantCredentialResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -114,7 +163,10 @@ final class MerchantCredentials extends ApiResource
      * DELETE /merchants/credentials/{integration_slug}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DeleteMerchantCredentialResponse.
+     * @return array{
+     *     message: string,
+     *     invalidated_connections?: int
+     * } DeleteMerchantCredentialResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

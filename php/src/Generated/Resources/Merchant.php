@@ -20,7 +20,44 @@ final class Merchant extends ApiResource
      * GET /merchants/settings
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetMerchantSettingsResponse.
+     * @return array{
+     *     merchant: array{
+     *         uuid: string,
+     *         name: string,
+     *         app_url: string,
+     *         redirect_url: string,
+     *         logo_url: string|null,
+     *         trial_ends_at: string|null,
+     *         is_paying: bool,
+     *         access_blocked_at: string|null,
+     *         plan: 'trial'|'free'|'paid'|'internal'|'blocked',
+     *         limits: array{
+     *             connections: int|null,
+     *             toolkits: int|null,
+     *             history_days: int|null,
+     *             metrics_per_request: int|null,
+     *             endpoints: array<string, array{
+     *                 second?: int|null,
+     *                 minute?: int|null,
+     *                 day?: int|null
+     *             }>
+     *         },
+     *         usage: array{
+     *             connections: int,
+     *             toolkits: int
+     *         },
+     *         created_at: string,
+     *         updated_at: string,
+     *         rate_limit_per_minute?: string,
+     *         rate_limit_per_second?: string,
+     *         total_customers: int,
+     *         available_integrations: list<array{
+     *             name: string,
+     *             slug: string
+     *         }>
+     *     },
+     *     include_settings: bool
+     * } GetMerchantSettingsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -44,7 +81,28 @@ final class Merchant extends ApiResource
      * GET /merchants/stats
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetMerchantStatsResponse.
+     * @return array{
+     *     data: array{
+     *         customers: int,
+     *         customer_integrations: int,
+     *         expired_customer_integrations: int,
+     *         posts: array{
+     *             total: int,
+     *             published: int,
+     *             failed: int
+     *         },
+     *         ads: array{
+     *             total: int,
+     *             failed: int
+     *         },
+     *         tools: array{
+     *             total: int,
+     *             succeeded: int,
+     *             failed: int,
+     *             refused: int
+     *         }
+     *     }
+     * } GetMerchantStatsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -68,7 +126,22 @@ final class Merchant extends ApiResource
      * GET /integrations
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListIntegrationsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id: int,
+     *         name: string,
+     *         slug: string,
+     *         type: int,
+     *         color: string,
+     *         icon: array{
+     *             name: string,
+     *             color: string
+     *         },
+     *         enabled: bool,
+     *         created_at: string|null,
+     *         updated_at: string|null
+     *     }>
+     * } ListIntegrationsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

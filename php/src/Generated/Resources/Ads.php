@@ -30,7 +30,66 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMerchantAdsCampaignsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         adsets_count?: int|null,
+     *         facebook_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             bid_strategy?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListMerchantAdsCampaignsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -58,7 +117,44 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> AdsCampaign items.
+     * @return \Generator<int, array{
+     *     id?: string,
+     *     uuid?: string|null,
+     *     customer_uuid?: string|null,
+     *     customer_integration_uuid?: string|null,
+     *     origin?: 'created'|'imported'|null,
+     *     synced_at?: string|null,
+     *     deleted_at?: string|null,
+     *     name?: string|null,
+     *     status?: 'active'|'paused'|null,
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *     issues?: list<array{
+     *         code: string|null,
+     *         message: string|null
+     *     }>|null,
+     *     budget?: array{
+     *         amount?: int|float,
+     *         type?: 'daily'|'lifetime',
+     *         level?: 'campaign'|'adset',
+     *         currency?: string|null
+     *     }|null,
+     *     adsets_count?: int|null,
+     *     facebook_ads?: array{
+     *         objective?: string|null,
+     *         spend_cap?: int|float|null,
+     *         bid_strategy?: string|null
+     *     },
+     *     created_at?: string|null,
+     *     updated_at?: string|null,
+     *     google_adwords?: array{
+     *         type?: 'demand_gen'|'performance_max'|null
+     *     },
+     *     tiktok_ads?: array{
+     *         objective?: string|null,
+     *         spend_cap?: int|float|null,
+     *         secondary_status?: string|null
+     *     }
+     * }> AdsCampaign items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -91,7 +187,94 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMerchantAdsAdsetsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListMerchantAdsAdsetsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -120,7 +303,72 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> AdsAdset items.
+     * @return \Generator<int, array{
+     *     id?: string,
+     *     uuid?: string|null,
+     *     customer_uuid?: string|null,
+     *     customer_integration_uuid?: string|null,
+     *     origin?: 'created'|'imported'|null,
+     *     synced_at?: string|null,
+     *     deleted_at?: string|null,
+     *     campaign_id?: string|null,
+     *     name?: string|null,
+     *     status?: 'active'|'paused'|null,
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *     issues?: list<array{
+     *         code: string|null,
+     *         message: string|null
+     *     }>|null,
+     *     budget?: array{
+     *         amount?: int|float,
+     *         type?: 'daily'|'lifetime',
+     *         level?: 'campaign'|'adset',
+     *         currency?: string|null
+     *     }|null,
+     *     schedule?: array{
+     *         start?: string|null,
+     *         end?: string|null
+     *     }|null,
+     *     targeting?: array{
+     *         countries?: list<string>,
+     *         age_min?: int|null,
+     *         age_max?: int|null,
+     *         genders?: list<string>
+     *     }|null,
+     *     facebook_ads?: array{
+     *         optimization_goal?: string|null,
+     *         billing_event?: string|null,
+     *         bid_strategy?: string|null,
+     *         bid_amount?: int|float|null,
+     *         placements?: array<string, mixed>|null,
+     *         targeting?: array{
+     *             interests?: list<mixed>,
+     *             custom_audiences?: list<mixed>,
+     *             excluded_custom_audiences?: list<mixed>,
+     *             advantage_audience?: bool|null,
+     *             raw?: array<string, mixed>
+     *         }|null
+     *     },
+     *     created_at?: string|null,
+     *     updated_at?: string|null,
+     *     google_adwords?: array{
+     *         type?: 'demand_gen'|'performance_max'|null
+     *     },
+     *     tiktok_ads?: array{
+     *         optimization_goal?: string|null,
+     *         bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *         bid_amount?: int|float|null,
+     *         frequency?: array{
+     *             impressions?: int,
+     *             days?: int
+     *         }|null,
+     *         audience_ids?: list<string>,
+     *         excluded_audience_ids?: list<string>,
+     *         placements?: list<string>,
+     *         location_ids?: list<string>,
+     *         secondary_status?: string|null
+     *     }
+     * }> AdsAdset items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -154,7 +402,71 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMerchantAdsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListMerchantAdsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -184,7 +496,49 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> AdsAd items.
+     * @return \Generator<int, array{
+     *     id?: string,
+     *     uuid?: string|null,
+     *     customer_uuid?: string|null,
+     *     customer_integration_uuid?: string|null,
+     *     origin?: 'created'|'imported'|null,
+     *     synced_at?: string|null,
+     *     deleted_at?: string|null,
+     *     campaign_id?: string|null,
+     *     adset_id?: string|null,
+     *     name?: string|null,
+     *     status?: 'active'|'paused'|null,
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *     issues?: list<array{
+     *         code: string|null,
+     *         message: string|null
+     *     }>|null,
+     *     format?: 'image'|'video'|'post'|null,
+     *     headline?: string|null,
+     *     body?: string|null,
+     *     description?: string|null,
+     *     link_url?: string|null,
+     *     call_to_action?: string|null,
+     *     thumbnail_url?: string|null,
+     *     facebook_ads?: array{
+     *         creative_id?: string|null,
+     *         page_id?: string|null,
+     *         instagram_account_id?: string|null,
+     *         post_id?: string|null
+     *     },
+     *     created_at?: string|null,
+     *     updated_at?: string|null,
+     *     google_adwords?: array{
+     *         approval_status?: string|null
+     *     },
+     *     tiktok_ads?: array{
+     *         identity_id?: string|null,
+     *         identity_type?: string|null,
+     *         video_id?: string|null,
+     *         cover_image_id?: string|null,
+     *         secondary_status?: string|null
+     *     }
+     * }> AdsAd items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -207,7 +561,33 @@ final class Ads extends ApiResource
      *
      * @param array{integration_slug: 'facebook_ads'|'google_adwords'|'tiktok_ads'} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> AdsOptions.
+     * @return array{
+     *     data: array{
+     *         integration_slug?: 'facebook_ads'|'google_adwords'|'tiktok_ads',
+     *         budget?: array<string, mixed>,
+     *         common?: array<string, mixed>,
+     *         facebook_ads?: array<string, mixed>,
+     *         google_adwords?: array{
+     *             campaign_types?: list<'demand_gen'|'performance_max'>,
+     *             ad?: array{
+     *                 fields?: list<string>,
+     *                 image_fields?: list<'marketing'|'square'|'portrait'|'logo'|'landscape_logo'>
+     *             }
+     *         },
+     *         tiktok_ads?: array{
+     *             objectives?: list<string>,
+     *             optimization_goals?: array<string, list<string>>,
+     *             bid_strategies?: list<string>,
+     *             age_min?: list<int>,
+     *             age_max?: list<int>,
+     *             genders?: list<string>,
+     *             identity_types?: list<string>,
+     *             ad?: array{
+     *                 fields?: list<string>
+     *             }
+     *         }
+     *     }
+     * } AdsOptions.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -241,7 +621,66 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsCampaignsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         adsets_count?: int|null,
+     *         facebook_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             bid_strategy?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListAdsCampaignsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -269,7 +708,44 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> AdsCampaign items.
+     * @return \Generator<int, array{
+     *     id?: string,
+     *     uuid?: string|null,
+     *     customer_uuid?: string|null,
+     *     customer_integration_uuid?: string|null,
+     *     origin?: 'created'|'imported'|null,
+     *     synced_at?: string|null,
+     *     deleted_at?: string|null,
+     *     name?: string|null,
+     *     status?: 'active'|'paused'|null,
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *     issues?: list<array{
+     *         code: string|null,
+     *         message: string|null
+     *     }>|null,
+     *     budget?: array{
+     *         amount?: int|float,
+     *         type?: 'daily'|'lifetime',
+     *         level?: 'campaign'|'adset',
+     *         currency?: string|null
+     *     }|null,
+     *     adsets_count?: int|null,
+     *     facebook_ads?: array{
+     *         objective?: string|null,
+     *         spend_cap?: int|float|null,
+     *         bid_strategy?: string|null
+     *     },
+     *     created_at?: string|null,
+     *     updated_at?: string|null,
+     *     google_adwords?: array{
+     *         type?: 'demand_gen'|'performance_max'|null
+     *     },
+     *     tiktok_ads?: array{
+     *         objective?: string|null,
+     *         spend_cap?: int|float|null,
+     *         secondary_status?: string|null
+     *     }
+     * }> AdsCampaign items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -294,13 +770,68 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name: string,
      *     status?: 'active'|'paused',
-     *     budget?: array<string, mixed>|null,
-     *     facebook_ads?: array<string, mixed>,
-     *     google_adwords?: array<string, mixed>,
-     *     tiktok_ads?: array<string, mixed>
+     *     budget?: array{
+     *         amount: int|float,
+     *         type?: 'daily'|'lifetime'
+     *     }|null,
+     *     facebook_ads?: array{
+     *         objective: 'awareness'|'traffic'|'engagement'|'leads'|'app_promotion'|'sales',
+     *         special_ad_categories?: list<string>,
+     *         spend_cap?: int|float|null
+     *     },
+     *     google_adwords?: array{
+     *         type: 'demand_gen'|'performance_max',
+     *         bidding?: array{
+     *             strategy?: 'maximize_conversions'|'maximize_conversion_value',
+     *             target_cpa?: int|float,
+     *             target_roas?: int|float
+     *         }
+     *     },
+     *     tiktok_ads?: array{
+     *         objective: 'traffic'|'reach'|'video_views'
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateAdsCampaignResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         adsets_count?: int|null,
+     *         facebook_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             bid_strategy?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } CreateAdsCampaignResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -328,7 +859,46 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetAdsCampaignResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         adsets_count?: int|null,
+     *         facebook_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             bid_strategy?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } GetAdsCampaignResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -354,11 +924,55 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name?: string,
      *     status?: 'active'|'paused',
-     *     budget?: array<string, mixed>|null,
-     *     facebook_ads?: array<string, mixed>
+     *     budget?: array{
+     *         amount: int|float,
+     *         type?: 'daily'|'lifetime'
+     *     }|null,
+     *     facebook_ads?: array{
+     *         spend_cap?: int|float|null
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateAdsCampaignResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         adsets_count?: int|null,
+     *         facebook_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             bid_strategy?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } UpdateAdsCampaignResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -381,7 +995,12 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> AdsDeleted.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         deleted?: bool
+     *     }
+     * } AdsDeleted.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -408,10 +1027,52 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name: string,
      *     status?: 'paused'|'active',
-     *     budget?: array<string, mixed>|null
+     *     budget?: array{
+     *         amount: int|float,
+     *         type?: 'daily'|'lifetime'
+     *     }|null
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DuplicateCampaignResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         adsets_count?: int|null,
+     *         facebook_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             bid_strategy?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             objective?: string|null,
+     *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } DuplicateCampaignResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -440,11 +1101,84 @@ final class Ads extends ApiResource
      *     name: string,
      *     status?: 'paused'|'active',
      *     campaign_id?: string,
-     *     budget?: array<string, mixed>|null,
-     *     schedule?: array<string, mixed>
+     *     budget?: array{
+     *         amount: int|float,
+     *         type?: 'daily'|'lifetime'
+     *     }|null,
+     *     schedule?: array{
+     *         start?: string|null,
+     *         end?: string|null
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DuplicateAdsetResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } DuplicateAdsetResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -479,7 +1213,94 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsAdsetsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListAdsAdsetsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -508,7 +1329,72 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> AdsAdset items.
+     * @return \Generator<int, array{
+     *     id?: string,
+     *     uuid?: string|null,
+     *     customer_uuid?: string|null,
+     *     customer_integration_uuid?: string|null,
+     *     origin?: 'created'|'imported'|null,
+     *     synced_at?: string|null,
+     *     deleted_at?: string|null,
+     *     campaign_id?: string|null,
+     *     name?: string|null,
+     *     status?: 'active'|'paused'|null,
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *     issues?: list<array{
+     *         code: string|null,
+     *         message: string|null
+     *     }>|null,
+     *     budget?: array{
+     *         amount?: int|float,
+     *         type?: 'daily'|'lifetime',
+     *         level?: 'campaign'|'adset',
+     *         currency?: string|null
+     *     }|null,
+     *     schedule?: array{
+     *         start?: string|null,
+     *         end?: string|null
+     *     }|null,
+     *     targeting?: array{
+     *         countries?: list<string>,
+     *         age_min?: int|null,
+     *         age_max?: int|null,
+     *         genders?: list<string>
+     *     }|null,
+     *     facebook_ads?: array{
+     *         optimization_goal?: string|null,
+     *         billing_event?: string|null,
+     *         bid_strategy?: string|null,
+     *         bid_amount?: int|float|null,
+     *         placements?: array<string, mixed>|null,
+     *         targeting?: array{
+     *             interests?: list<mixed>,
+     *             custom_audiences?: list<mixed>,
+     *             excluded_custom_audiences?: list<mixed>,
+     *             advantage_audience?: bool|null,
+     *             raw?: array<string, mixed>
+     *         }|null
+     *     },
+     *     created_at?: string|null,
+     *     updated_at?: string|null,
+     *     google_adwords?: array{
+     *         type?: 'demand_gen'|'performance_max'|null
+     *     },
+     *     tiktok_ads?: array{
+     *         optimization_goal?: string|null,
+     *         bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *         bid_amount?: int|float|null,
+     *         frequency?: array{
+     *             impressions?: int,
+     *             days?: int
+     *         }|null,
+     *         audience_ids?: list<string>,
+     *         excluded_audience_ids?: list<string>,
+     *         placements?: list<string>,
+     *         location_ids?: list<string>,
+     *         secondary_status?: string|null
+     *     }
+     * }> AdsAdset items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -534,14 +1420,123 @@ final class Ads extends ApiResource
      *     campaign_id: string,
      *     name: string,
      *     status?: 'active'|'paused',
-     *     budget?: array<string, mixed>|null,
-     *     schedule?: array<string, mixed>,
-     *     targeting?: array<string, mixed>,
-     *     facebook_ads?: array<string, mixed>,
-     *     tiktok_ads?: array<string, mixed>
+     *     budget?: array{
+     *         amount: int|float,
+     *         type?: 'daily'|'lifetime'
+     *     }|null,
+     *     schedule?: array{
+     *         start?: string|null,
+     *         end?: string|null
+     *     },
+     *     targeting?: array{
+     *         countries?: list<string>,
+     *         age_min?: int|null,
+     *         age_max?: int|null,
+     *         genders?: list<'all'|'male'|'female'>
+     *     },
+     *     facebook_ads?: array{
+     *         optimization_goal: string,
+     *         billing_event: string,
+     *         bid_strategy?: 'lowest_cost'|'bid_cap'|'cost_cap',
+     *         bid_amount?: int|float,
+     *         placements?: array{
+     *             publisher_platforms?: list<string>,
+     *             facebook_positions?: list<string>,
+     *             instagram_positions?: list<string>
+     *         },
+     *         targeting?: array{
+     *             interests?: list<mixed>,
+     *             custom_audiences?: list<mixed>,
+     *             excluded_custom_audiences?: list<mixed>,
+     *             advantage_audience?: bool|null,
+     *             raw?: array<string, mixed>
+     *         },
+     *         promoted_object?: array<string, mixed>,
+     *         destination_type?: string,
+     *         attribution_spec?: list<mixed>
+     *     },
+     *     tiktok_ads?: array{
+     *         location_ids?: list<string>,
+     *         audience_ids?: list<string>,
+     *         excluded_audience_ids?: list<string>,
+     *         optimization_goal?: 'click'|'landing_page_view'|'reach'|'engaged_view'|'engaged_view_15s',
+     *         bid_strategy?: 'lowest_cost'|'cost_cap',
+     *         bid_amount?: int|float,
+     *         frequency?: array{
+     *             impressions: int,
+     *             days: int
+     *         }
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateAdsAdsetResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } CreateAdsAdsetResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -569,7 +1564,74 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetAdsAdsetResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } GetAdsAdsetResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -595,13 +1657,108 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name?: string,
      *     status?: 'active'|'paused',
-     *     budget?: array<string, mixed>|null,
-     *     schedule?: array<string, mixed>,
-     *     targeting?: array<string, mixed>,
-     *     facebook_ads?: array<string, mixed>
+     *     budget?: array{
+     *         amount: int|float,
+     *         type?: 'daily'|'lifetime'
+     *     }|null,
+     *     schedule?: array{
+     *         start?: string|null,
+     *         end?: string|null
+     *     },
+     *     targeting?: array{
+     *         countries?: list<string>,
+     *         age_min?: int|null,
+     *         age_max?: int|null,
+     *         genders?: list<'all'|'male'|'female'>
+     *     },
+     *     facebook_ads?: array{
+     *         optimization_goal?: string,
+     *         billing_event?: string,
+     *         bid_strategy?: 'lowest_cost'|'bid_cap'|'cost_cap',
+     *         bid_amount?: int|float,
+     *         placements?: array{
+     *             publisher_platforms?: list<string>,
+     *             facebook_positions?: list<string>,
+     *             instagram_positions?: list<string>
+     *         },
+     *         targeting?: array{
+     *             interests?: list<mixed>,
+     *             custom_audiences?: list<mixed>,
+     *             excluded_custom_audiences?: list<mixed>,
+     *             advantage_audience?: bool|null,
+     *             raw?: array<string, mixed>
+     *         }
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateAdsAdsetResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } UpdateAdsAdsetResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -624,7 +1781,12 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> AdsDeleted.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         deleted?: bool
+     *     }
+     * } AdsDeleted.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -660,7 +1822,71 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }>,
+     *     links: array{
+     *         first?: string|null,
+     *         last?: string|null,
+     *         prev?: string|null,
+     *         next?: string|null
+     *     },
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page?: int,
+     *         links?: list<array{
+     *             url?: string|null,
+     *             label?: string,
+     *             active?: bool
+     *         }>,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total?: int
+     *     }
+     * } ListAdsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -690,7 +1916,49 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> AdsAd items.
+     * @return \Generator<int, array{
+     *     id?: string,
+     *     uuid?: string|null,
+     *     customer_uuid?: string|null,
+     *     customer_integration_uuid?: string|null,
+     *     origin?: 'created'|'imported'|null,
+     *     synced_at?: string|null,
+     *     deleted_at?: string|null,
+     *     campaign_id?: string|null,
+     *     adset_id?: string|null,
+     *     name?: string|null,
+     *     status?: 'active'|'paused'|null,
+     *     effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *     issues?: list<array{
+     *         code: string|null,
+     *         message: string|null
+     *     }>|null,
+     *     format?: 'image'|'video'|'post'|null,
+     *     headline?: string|null,
+     *     body?: string|null,
+     *     description?: string|null,
+     *     link_url?: string|null,
+     *     call_to_action?: string|null,
+     *     thumbnail_url?: string|null,
+     *     facebook_ads?: array{
+     *         creative_id?: string|null,
+     *         page_id?: string|null,
+     *         instagram_account_id?: string|null,
+     *         post_id?: string|null
+     *     },
+     *     created_at?: string|null,
+     *     updated_at?: string|null,
+     *     google_adwords?: array{
+     *         approval_status?: string|null
+     *     },
+     *     tiktok_ads?: array{
+     *         identity_id?: string|null,
+     *         identity_type?: string|null,
+     *         video_id?: string|null,
+     *         cover_image_id?: string|null,
+     *         secondary_status?: string|null
+     *     }
+     * }> AdsAd items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -714,12 +1982,246 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name: string,
      *     status?: 'active'|'paused',
-     *     campaign?: array<string, mixed>,
-     *     adset: array<string, mixed>,
-     *     ad: array<string, mixed>
+     *     campaign?: array{
+     *         id: string
+     *     }|array{
+     *         name?: string,
+     *         budget?: array{
+     *             amount: int|float,
+     *             type?: 'daily'|'lifetime'
+     *         }|null,
+     *         facebook_ads?: array{
+     *             objective: 'awareness'|'traffic'|'engagement'|'leads'|'app_promotion'|'sales',
+     *             special_ad_categories?: list<string>,
+     *             spend_cap?: int|float|null
+     *         },
+     *         google_adwords?: array{
+     *             type: 'demand_gen'|'performance_max',
+     *             bidding?: array{
+     *                 strategy?: 'maximize_conversions'|'maximize_conversion_value',
+     *                 target_cpa?: int|float,
+     *                 target_roas?: int|float
+     *             }
+     *         },
+     *         tiktok_ads?: array{
+     *             objective: 'traffic'|'reach'|'video_views'
+     *         }
+     *     },
+     *     adset: array{
+     *         id: string
+     *     }|array{
+     *         name?: string,
+     *         budget?: array{
+     *             amount: int|float,
+     *             type?: 'daily'|'lifetime'
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<'all'|'male'|'female'>
+     *         },
+     *         facebook_ads?: array{
+     *             optimization_goal: string,
+     *             billing_event: string,
+     *             bid_strategy?: 'lowest_cost'|'bid_cap'|'cost_cap',
+     *             bid_amount?: int|float,
+     *             placements?: array{
+     *                 publisher_platforms?: list<string>,
+     *                 facebook_positions?: list<string>,
+     *                 instagram_positions?: list<string>
+     *             },
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             },
+     *             promoted_object?: array<string, mixed>,
+     *             destination_type?: string,
+     *             attribution_spec?: list<mixed>
+     *         },
+     *         tiktok_ads?: array{
+     *             location_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             optimization_goal?: 'click'|'landing_page_view'|'reach'|'engaged_view'|'engaged_view_15s',
+     *             bid_strategy?: 'lowest_cost'|'cost_cap',
+     *             bid_amount?: int|float,
+     *             frequency?: array{
+     *                 impressions: int,
+     *                 days: int
+     *             }
+     *         }
+     *     },
+     *     ad: array{
+     *         format: 'image'|'video',
+     *         headline?: string,
+     *         body?: string,
+     *         description?: string,
+     *         bodies?: list<string>,
+     *         titles?: list<string>,
+     *         descriptions?: list<string>,
+     *         link_url: string,
+     *         call_to_action?: string,
+     *         media: list<array{
+     *             type: 'image'|'video',
+     *             url?: string,
+     *             hash?: string,
+     *             id?: string,
+     *             thumbnail_url?: string,
+     *             placements?: list<'feed'|'story'>
+     *         }>,
+     *         facebook_ads: array{
+     *             page_id: string,
+     *             instagram_account_id?: string,
+     *             url_tags?: string,
+     *             tracking_specs?: list<mixed>
+     *         }
+     *     }|array{
+     *         format: 'image'|'video',
+     *         titles: list<string>,
+     *         descriptions: list<string>,
+     *         link_url: string,
+     *         google_adwords?: array{
+     *             long_headlines?: list<string>,
+     *             business_name?: string,
+     *             images?: list<array{
+     *                 field: 'marketing'|'square'|'portrait'|'logo'|'landscape_logo',
+     *                 asset_id: string
+     *             }>,
+     *             video_asset_ids?: list<string>,
+     *             logo_asset_ids?: list<string>
+     *         }
+     *     }|array{
+     *         format: 'video',
+     *         body: string,
+     *         link_url: string,
+     *         call_to_action: 'learn_more'|'shop_now'|'sign_up'|'subscribe'|'download'|'book_now'|'contact_us'|'get_quote'|'apply_now'|'order_now'|'call_now'|'watch_more'|'send_message',
+     *         tiktok_ads: array{
+     *             identity_id: string,
+     *             identity_type: 'tt_user'|'bc_auth_tt'|'customized_user',
+     *             video_id: string,
+     *             cover_image_id: string
+     *         }
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateAdsResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }|array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         budget?: array{
+     *             amount?: int|float,
+     *             type?: 'daily'|'lifetime',
+     *             level?: 'campaign'|'adset',
+     *             currency?: string|null
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }|null,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<string>
+     *         }|null,
+     *         facebook_ads?: array{
+     *             optimization_goal?: string|null,
+     *             billing_event?: string|null,
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             placements?: array<string, mixed>|null,
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             }|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             type?: 'demand_gen'|'performance_max'|null
+     *         },
+     *         tiktok_ads?: array{
+     *             optimization_goal?: string|null,
+     *             bid_strategy?: 'lowest_cost'|'cost_cap'|null,
+     *             bid_amount?: int|float|null,
+     *             frequency?: array{
+     *                 impressions?: int,
+     *                 days?: int
+     *             }|null,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             placements?: list<string>,
+     *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } CreateAdsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -745,12 +2247,118 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name: string,
      *     status?: 'active'|'paused',
-     *     campaign?: array<string, mixed>,
-     *     adset: array<string, mixed>,
-     *     ad: array<string, mixed>
+     *     campaign?: array{
+     *         id: string
+     *     }|array{
+     *         name?: string,
+     *         budget?: array{
+     *             amount: int|float,
+     *             type?: 'daily'|'lifetime'
+     *         }|null,
+     *         facebook_ads?: array{
+     *             objective: 'awareness'|'traffic'|'engagement'|'leads'|'app_promotion'|'sales',
+     *             special_ad_categories?: list<string>,
+     *             spend_cap?: int|float|null
+     *         }
+     *     },
+     *     adset: array{
+     *         id: string
+     *     }|array{
+     *         name?: string,
+     *         budget?: array{
+     *             amount: int|float,
+     *             type?: 'daily'|'lifetime'
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<'all'|'male'|'female'>
+     *         },
+     *         facebook_ads?: array{
+     *             optimization_goal: string,
+     *             billing_event: string,
+     *             bid_strategy?: 'lowest_cost'|'bid_cap'|'cost_cap',
+     *             bid_amount?: int|float,
+     *             placements?: array{
+     *                 publisher_platforms?: list<string>,
+     *                 facebook_positions?: list<string>,
+     *                 instagram_positions?: list<string>
+     *             },
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             },
+     *             promoted_object?: array<string, mixed>,
+     *             destination_type?: string,
+     *             attribution_spec?: list<mixed>
+     *         }
+     *     },
+     *     ad: array{
+     *         post_id: string,
+     *         link_url?: string,
+     *         call_to_action?: string,
+     *         facebook_ads: array{
+     *             instagram_account_id: string,
+     *             page_id?: string,
+     *             url_tags?: string,
+     *             tracking_specs?: list<mixed>
+     *         }
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> BoostAdsPostResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } BoostAdsPostResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -777,12 +2385,145 @@ final class Ads extends ApiResource
      *     customer_integration: string,
      *     name: string,
      *     status?: 'active'|'paused',
-     *     campaign?: array<string, mixed>,
-     *     adset: array<string, mixed>,
-     *     ad: array<string, mixed>
+     *     campaign?: array{
+     *         id: string
+     *     }|array{
+     *         name?: string,
+     *         budget?: array{
+     *             amount: int|float,
+     *             type?: 'daily'|'lifetime'
+     *         }|null,
+     *         facebook_ads?: array{
+     *             objective: 'awareness'|'traffic'|'engagement'|'leads'|'app_promotion'|'sales',
+     *             special_ad_categories?: list<string>,
+     *             spend_cap?: int|float|null
+     *         },
+     *         google_adwords?: array{
+     *             type: 'demand_gen'|'performance_max',
+     *             bidding?: array{
+     *                 strategy?: 'maximize_conversions'|'maximize_conversion_value',
+     *                 target_cpa?: int|float,
+     *                 target_roas?: int|float
+     *             }
+     *         },
+     *         tiktok_ads?: array{
+     *             objective: 'traffic'|'reach'|'video_views'
+     *         }
+     *     },
+     *     adset: array{
+     *         id: string
+     *     }|array{
+     *         name?: string,
+     *         budget?: array{
+     *             amount: int|float,
+     *             type?: 'daily'|'lifetime'
+     *         }|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int|null,
+     *             age_max?: int|null,
+     *             genders?: list<'all'|'male'|'female'>
+     *         },
+     *         facebook_ads?: array{
+     *             optimization_goal: string,
+     *             billing_event: string,
+     *             bid_strategy?: 'lowest_cost'|'bid_cap'|'cost_cap',
+     *             bid_amount?: int|float,
+     *             placements?: array{
+     *                 publisher_platforms?: list<string>,
+     *                 facebook_positions?: list<string>,
+     *                 instagram_positions?: list<string>
+     *             },
+     *             targeting?: array{
+     *                 interests?: list<mixed>,
+     *                 custom_audiences?: list<mixed>,
+     *                 excluded_custom_audiences?: list<mixed>,
+     *                 advantage_audience?: bool|null,
+     *                 raw?: array<string, mixed>
+     *             },
+     *             promoted_object?: array<string, mixed>,
+     *             destination_type?: string,
+     *             attribution_spec?: list<mixed>
+     *         },
+     *         tiktok_ads?: array{
+     *             location_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             optimization_goal?: 'click'|'landing_page_view'|'reach'|'engaged_view'|'engaged_view_15s',
+     *             bid_strategy?: 'lowest_cost'|'cost_cap',
+     *             bid_amount?: int|float,
+     *             frequency?: array{
+     *                 impressions: int,
+     *                 days: int
+     *             }
+     *         }
+     *     },
+     *     ad: array{
+     *         format: 'image'|'video',
+     *         headline?: string,
+     *         body?: string,
+     *         description?: string,
+     *         bodies?: list<string>,
+     *         titles?: list<string>,
+     *         descriptions?: list<string>,
+     *         link_url: string,
+     *         call_to_action?: string,
+     *         media: list<array{
+     *             type: 'image'|'video',
+     *             url?: string,
+     *             hash?: string,
+     *             id?: string,
+     *             thumbnail_url?: string,
+     *             placements?: list<'feed'|'story'>
+     *         }>,
+     *         facebook_ads: array{
+     *             page_id: string,
+     *             instagram_account_id?: string,
+     *             url_tags?: string,
+     *             tracking_specs?: list<mixed>
+     *         }
+     *     }|array{
+     *         format: 'image'|'video',
+     *         titles: list<string>,
+     *         descriptions: list<string>,
+     *         link_url: string,
+     *         google_adwords?: array{
+     *             long_headlines?: list<string>,
+     *             business_name?: string,
+     *             images?: list<array{
+     *                 field: 'marketing'|'square'|'portrait'|'logo'|'landscape_logo',
+     *                 asset_id: string
+     *             }>,
+     *             video_asset_ids?: list<string>,
+     *             logo_asset_ids?: list<string>
+     *         }
+     *     }|array{
+     *         format: 'video',
+     *         body: string,
+     *         link_url: string,
+     *         call_to_action: 'learn_more'|'shop_now'|'sign_up'|'subscribe'|'download'|'book_now'|'contact_us'|'get_quote'|'apply_now'|'order_now'|'call_now'|'watch_more'|'send_message',
+     *         tiktok_ads: array{
+     *             identity_id: string,
+     *             identity_type: 'tt_user'|'bc_auth_tt'|'customized_user',
+     *             video_id: string,
+     *             cover_image_id: string
+     *         }
+     *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> AdsValidation.
+     * @return array{
+     *     data: array{
+     *         results?: list<array{
+     *             level?: 'campaign'|'adset'|'ad',
+     *             status?: 'validated'|'skipped'
+     *         }>,
+     *         integration_dry_run?: bool
+     *     }
+     * } AdsValidation.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -810,7 +2551,51 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetAdResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } GetAdResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -844,7 +2629,51 @@ final class Ads extends ApiResource
      *     call_to_action?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateAdResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } UpdateAdResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -867,7 +2696,12 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> AdsDeleted.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         deleted?: bool
+     *     }
+     * } AdsDeleted.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -890,7 +2724,51 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, name?: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DuplicateAdResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         uuid?: string|null,
+     *         customer_uuid?: string|null,
+     *         customer_integration_uuid?: string|null,
+     *         origin?: 'created'|'imported'|null,
+     *         synced_at?: string|null,
+     *         deleted_at?: string|null,
+     *         campaign_id?: string|null,
+     *         adset_id?: string|null,
+     *         name?: string|null,
+     *         status?: 'active'|'paused'|null,
+     *         effective_status?: 'active'|'paused'|'deleted'|'archived'|'in_process'|'with_issues'|'campaign_paused'|'adset_paused'|'disapproved'|'pending_review'|'preapproved'|'pending_billing_info'|null,
+     *         issues?: list<array{
+     *             code: string|null,
+     *             message: string|null
+     *         }>|null,
+     *         format?: 'image'|'video'|'post'|null,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
+     *         link_url?: string|null,
+     *         call_to_action?: string|null,
+     *         thumbnail_url?: string|null,
+     *         facebook_ads?: array{
+     *             creative_id?: string|null,
+     *             page_id?: string|null,
+     *             instagram_account_id?: string|null,
+     *             post_id?: string|null
+     *         },
+     *         created_at?: string|null,
+     *         updated_at?: string|null,
+     *         google_adwords?: array{
+     *             approval_status?: string|null
+     *         },
+     *         tiktok_ads?: array{
+     *             identity_id?: string|null,
+     *             identity_type?: string|null,
+     *             video_id?: string|null,
+     *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         }
+     *     }
+     * } DuplicateAdResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -914,7 +2792,19 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsPagesResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         name?: string|null,
+     *         picture_url?: string|null,
+     *         can_post?: bool,
+     *         instagram_account_id?: string|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsPagesResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -937,7 +2827,16 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsInstagramAccountsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         username?: string|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsInstagramAccountsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -968,7 +2867,21 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsPostsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         source?: 'instagram'|'facebook',
+     *         type?: string|null,
+     *         caption?: string|null,
+     *         permalink?: string|null,
+     *         thumbnail_url?: string|null,
+     *         published_at?: string|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsPostsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -998,7 +2911,30 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsCreativeLibraryResponse.
+     * @return array{
+     *     data: list<array{
+     *         type: 'image'|'video',
+     *         hash?: string,
+     *         id?: string,
+     *         name?: string,
+     *         url?: string,
+     *         thumbnail_url?: string,
+     *         width?: int,
+     *         height?: int,
+     *         length?: int|float,
+     *         created_time?: string,
+     *         asset_id?: string,
+     *         image_id?: string,
+     *         video_id?: string
+     *     }>,
+     *     paging: array{
+     *         after?: string|null
+     *     },
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsCreativeLibraryResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1023,7 +2959,21 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> CreativeLibraryItem items.
+     * @return \Generator<int, array{
+     *     type: 'image'|'video',
+     *     hash?: string,
+     *     id?: string,
+     *     name?: string,
+     *     url?: string,
+     *     thumbnail_url?: string,
+     *     width?: int,
+     *     height?: int,
+     *     length?: int|float,
+     *     created_time?: string,
+     *     asset_id?: string,
+     *     image_id?: string,
+     *     video_id?: string
+     * }> CreativeLibraryItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1046,7 +2996,19 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsPixelsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         name?: string|null,
+     *         last_fired_at?: string|null,
+     *         created_at?: string|null,
+     *         is_unavailable?: bool
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsPixelsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1069,7 +3031,16 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsPixelEventsResponse.
+     * @return array{
+     *     data: list<array{
+     *         event_name?: string|null,
+     *         count?: int|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsPixelEventsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1102,7 +3073,14 @@ final class Ads extends ApiResource
      *     name?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DeliverAdsMediaResponse.
+     * @return array{
+     *     data: array{
+     *         type: 'image'|'video',
+     *         status: 'ready'|'processing',
+     *         hash?: string,
+     *         id?: string
+     *     }
+     * } DeliverAdsMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1127,7 +3105,13 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ShowAdsVideoResponse.
+     * @return array{
+     *     data: array{
+     *         id: string,
+     *         status: 'processing'|'ready'|'failed',
+     *         thumbnail_url: string|null
+     *     }
+     * } ShowAdsVideoResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1160,7 +3144,15 @@ final class Ads extends ApiResource
      *     name?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DeliverGoogleAdsMediaResponse.
+     * @return array{
+     *     data: array{
+     *         type: 'image'|'video',
+     *         status: 'ready'|'processing',
+     *         id?: string,
+     *         asset_id?: string,
+     *         video_id?: string
+     *     }
+     * } DeliverGoogleAdsMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1184,7 +3176,15 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ShowGoogleAdsVideoResponse.
+     * @return array{
+     *     data: array{
+     *         id: string,
+     *         status: 'processing'|'ready'|'failed',
+     *         thumbnail_url: string|null,
+     *         asset_id?: string|null,
+     *         video_id?: string|null
+     *     }
+     * } ShowGoogleAdsVideoResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1207,7 +3207,19 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsCustomConversionsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         name?: string|null,
+     *         event_type?: string|null,
+     *         pixel_id?: string|null,
+     *         is_unavailable?: bool
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsCustomConversionsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1237,7 +3249,15 @@ final class Ads extends ApiResource
      *     event_type?: 'add_payment_info'|'add_to_cart'|'add_to_wishlist'|'complete_registration'|'contact'|'content_view'|'customize_product'|'donate'|'find_location'|'initiated_checkout'|'lead'|'other'|'purchase'|'schedule'|'search'|'start_trial'|'submit_application'|'subscribe'
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateAdsCustomConversionResponse.
+     * @return array{
+     *     data: array{
+     *         id?: string,
+     *         name?: string|null,
+     *         event_type?: string|null,
+     *         pixel_id?: string|null,
+     *         is_unavailable?: bool
+     *     }
+     * } CreateAdsCustomConversionResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1260,7 +3280,21 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListAdsAudiencesResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         name?: string|null,
+     *         subtype?: string|null,
+     *         approximate_size?: array{
+     *             lower?: int|null,
+     *             upper?: int|null
+     *         }
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListAdsAudiencesResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1291,7 +3325,25 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SearchAdsTargetingResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         name?: string|null,
+     *         type?: 'interest'|'geo'|'behavior'|'language',
+     *         subtype?: string|null,
+     *         path?: list<string>,
+     *         description?: string|null,
+     *         country_code?: string|null,
+     *         audience_size?: array{
+     *             lower?: int|null,
+     *             upper?: int|null
+     *         }|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } SearchAdsTargetingResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1321,7 +3373,30 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListGoogleAdsCreativeLibraryResponse.
+     * @return array{
+     *     data: list<array{
+     *         type: 'image'|'video',
+     *         hash?: string,
+     *         id?: string,
+     *         name?: string,
+     *         url?: string,
+     *         thumbnail_url?: string,
+     *         width?: int,
+     *         height?: int,
+     *         length?: int|float,
+     *         created_time?: string,
+     *         asset_id?: string,
+     *         image_id?: string,
+     *         video_id?: string
+     *     }>,
+     *     paging: array{
+     *         after?: string|null
+     *     },
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListGoogleAdsCreativeLibraryResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1346,7 +3421,21 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> CreativeLibraryItem items.
+     * @return \Generator<int, array{
+     *     type: 'image'|'video',
+     *     hash?: string,
+     *     id?: string,
+     *     name?: string,
+     *     url?: string,
+     *     thumbnail_url?: string,
+     *     width?: int,
+     *     height?: int,
+     *     length?: int|float,
+     *     created_time?: string,
+     *     asset_id?: string,
+     *     image_id?: string,
+     *     video_id?: string
+     * }> CreativeLibraryItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1369,7 +3458,19 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListGoogleAdsConversionActionsResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         name?: string|null,
+     *         category?: string|null,
+     *         type?: string|null,
+     *         primary_for_goal?: bool|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListGoogleAdsConversionActionsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1400,7 +3501,14 @@ final class Ads extends ApiResource
      *     name?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> DeliverTikTokAdsMediaResponse.
+     * @return array{
+     *     data: array{
+     *         type: 'image'|'video',
+     *         status: 'ready'|'processing',
+     *         id?: string,
+     *         image_id?: string
+     *     }
+     * } DeliverTikTokAdsMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1424,7 +3532,13 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ShowTikTokAdsVideoResponse.
+     * @return array{
+     *     data: array{
+     *         id: string,
+     *         status: 'processing'|'ready'|'failed',
+     *         thumbnail_url: string|null
+     *     }
+     * } ShowTikTokAdsVideoResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1454,7 +3568,30 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListTikTokAdsCreativeLibraryResponse.
+     * @return array{
+     *     data: list<array{
+     *         type: 'image'|'video',
+     *         hash?: string,
+     *         id?: string,
+     *         name?: string,
+     *         url?: string,
+     *         thumbnail_url?: string,
+     *         width?: int,
+     *         height?: int,
+     *         length?: int|float,
+     *         created_time?: string,
+     *         asset_id?: string,
+     *         image_id?: string,
+     *         video_id?: string
+     *     }>,
+     *     paging: array{
+     *         after?: string|null
+     *     },
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListTikTokAdsCreativeLibraryResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1479,7 +3616,21 @@ final class Ads extends ApiResource
      *     refresh?: bool
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> CreativeLibraryItem items.
+     * @return \Generator<int, array{
+     *     type: 'image'|'video',
+     *     hash?: string,
+     *     id?: string,
+     *     name?: string,
+     *     url?: string,
+     *     thumbnail_url?: string,
+     *     width?: int,
+     *     height?: int,
+     *     length?: int|float,
+     *     created_time?: string,
+     *     asset_id?: string,
+     *     image_id?: string,
+     *     video_id?: string
+     * }> CreativeLibraryItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -1502,7 +3653,18 @@ final class Ads extends ApiResource
      *
      * @param array{customer_integration: string, refresh?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListTikTokAdsIdentitiesResponse.
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         type?: string|null,
+     *         name?: string|null,
+     *         image_url?: string|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListTikTokAdsIdentitiesResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

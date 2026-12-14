@@ -26,15 +26,53 @@ final class CustomerIntegrations extends ApiResource
      *     close_on_finish?: bool,
      *     enable_multi_account_selection?: bool,
      *     limit_reached_url?: string,
-     *     limits?: list<array<string, mixed>>,
+     *     limits?: list<array{
+     *         name: 'integration_count'|'same_type_integration'|'same_integration_across_customers'|'available_integrations',
+     *         value: int|list<string>
+     *     }>,
      *     toolkit_slug?: string,
-     *     allowed_tools?: array<string, mixed>,
+     *     allowed_tools?: array{
+     *         access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *         tools?: list<string>,
+     *         recommended?: bool
+     *     },
      *     source_slug?: string,
      *     skip_session_screen?: bool,
-     *     source_ids?: list<array<string, mixed>>
+     *     source_ids?: list<array{
+     *         customer_uuid: string,
+     *         source_id: string
+     *     }>
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateIntegrationSessionResponse.
+     * @return array{
+     *     integration_session: array{
+     *         session_uuid: string,
+     *         session_link: string,
+     *         expires_at: string,
+     *         merchant: string,
+     *         merchant_uuid: string,
+     *         customer: string,
+     *         customer_uuid: string,
+     *         redirect_url?: string|null,
+     *         close_on_finish: bool,
+     *         locale?: string|null,
+     *         limits?: list<array{
+     *             name: 'integration_count'|'same_type_integration'|'same_integration_across_customers'|'available_integrations',
+     *             value: int|list<string>
+     *         }>|null,
+     *         limit_reached_url?: string|null,
+     *         enable_multi_account_selection: bool,
+     *         toolkit_slug?: string,
+     *         allowed_tools?: array{
+     *             access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *             tools?: list<string>,
+     *             recommended?: bool
+     *         },
+     *         skip_session_screen: bool,
+     *         source_slug?: string,
+     *         source_ids?: list<array<string, mixed>>
+     *     }
+     * } CreateIntegrationSessionResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -59,7 +97,18 @@ final class CustomerIntegrations extends ApiResource
      * GET /customer-integrations/session/{uuid}/accounts
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> IntegrationSessionAccounts.
+     * @return array{
+     *     integration: array{
+     *         name: string,
+     *         slug: string
+     *     },
+     *     accounts: list<array{
+     *         source_id: string,
+     *         source_name: string|null,
+     *         subtitle: string|null,
+     *         currency: string|null
+     *     }>
+     * } IntegrationSessionAccounts.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -84,7 +133,23 @@ final class CustomerIntegrations extends ApiResource
      *
      * @param array{source_ids: list<string>} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ConnectIntegrationSessionAccountsResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *         created_at: string,
+     *         updated_at: string,
+     *         currency?: string,
+     *         email?: string|null,
+     *         profile_picture_url?: string|null,
+     *         integration: array{
+     *             name: string,
+     *             slug: string
+     *         }
+     *     }>
+     * } ConnectIntegrationSessionAccountsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -116,7 +181,34 @@ final class CustomerIntegrations extends ApiResource
      *     status?: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error'
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListCustomerIntegrationsResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *         created_at: string,
+     *         updated_at: string,
+     *         currency?: string,
+     *         email?: string|null,
+     *         profile_picture_url?: string|null,
+     *         integration: array{
+     *             name: string,
+     *             slug: string
+     *         }
+     *     }>,
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListCustomerIntegrationsResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -142,7 +234,21 @@ final class CustomerIntegrations extends ApiResource
      *     status?: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error'
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> CustomerIntegration items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     source_id: string,
+     *     source_name: string,
+     *     status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *     created_at: string,
+     *     updated_at: string,
+     *     currency?: string,
+     *     email?: string|null,
+     *     profile_picture_url?: string|null,
+     *     integration: array{
+     *         name: string,
+     *         slug: string
+     *     }
+     * }> CustomerIntegration items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -163,7 +269,23 @@ final class CustomerIntegrations extends ApiResource
      * GET /customer-integrations/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> GetCustomerIntegrationResponse.
+     * @return array{
+     *     customer_integration: array{
+     *         uuid: string,
+     *         source_id: string,
+     *         source_name: string,
+     *         status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *         created_at: string,
+     *         updated_at: string,
+     *         currency?: string,
+     *         email?: string|null,
+     *         profile_picture_url?: string|null,
+     *         integration: array{
+     *             name: string,
+     *             slug: string
+     *         }
+     *     }
+     * } GetCustomerIntegrationResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -189,7 +311,10 @@ final class CustomerIntegrations extends ApiResource
      *
      * @param array{session_id: string} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> SuccessMessage.
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -215,7 +340,12 @@ final class CustomerIntegrations extends ApiResource
      *     status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error'
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> UpdateCustomerIntegrationStatusResponse.
+     * @return array{
+     *     success: bool,
+     *     old_status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *     new_status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *     message: string
+     * } UpdateCustomerIntegrationStatusResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -241,10 +371,41 @@ final class CustomerIntegrations extends ApiResource
      * @param array{
      *     redirect_url: string,
      *     source_slug: string,
-     *     source_ids: list<array<string, mixed>>
+     *     source_ids: list<array{
+     *         customer_uuid: string,
+     *         source_id: string
+     *     }>
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateSharedIntegrationSessionResponse.
+     * @return array{
+     *     integration_session?: array{
+     *         session_uuid: string,
+     *         session_link: string,
+     *         expires_at: string,
+     *         merchant: string,
+     *         merchant_uuid: string,
+     *         customer: string,
+     *         customer_uuid: string,
+     *         redirect_url?: string|null,
+     *         close_on_finish: bool,
+     *         locale?: string|null,
+     *         limits?: list<array{
+     *             name: 'integration_count'|'same_type_integration'|'same_integration_across_customers'|'available_integrations',
+     *             value: int|list<string>
+     *         }>|null,
+     *         limit_reached_url?: string|null,
+     *         enable_multi_account_selection: bool,
+     *         toolkit_slug?: string,
+     *         allowed_tools?: array{
+     *             access?: list<'read'|'create'|'update'|'send'|'delete'>,
+     *             tools?: list<string>,
+     *             recommended?: bool
+     *         },
+     *         skip_session_screen: bool,
+     *         source_slug?: string,
+     *         source_ids?: list<array<string, mixed>>
+     *     }
+     * } CreateSharedIntegrationSessionResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

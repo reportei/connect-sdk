@@ -29,7 +29,36 @@ final class Media extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMediaResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     }>,
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -52,7 +81,23 @@ final class Media extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> MediaMedia items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     customer_uuid: string,
+     *     status: 'uploading'|'ready',
+     *     type: 'image'|'video'|null,
+     *     mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *     name: string,
+     *     size_bytes: int,
+     *     url: string|null,
+     *     expires_at: string|null,
+     *     upload: array{
+     *         part_size: int,
+     *         parts: int,
+     *         expires_at: string
+     *     }|null,
+     *     created_at: string
+     * }> MediaMedia items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -77,7 +122,25 @@ final class Media extends ApiResource
      *     file: string|resource|\SplFileInfo|\Psr\Http\Message\StreamInterface|array{contents: mixed, filename?: string}
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CreateMediaResponse.
+     * @return array{
+     *     media: array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     }
+     * } CreateMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -103,7 +166,25 @@ final class Media extends ApiResource
      *
      * @param array{file_name: string, size: int} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> OpenMediaUploadResponse.
+     * @return array{
+     *     media: array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     }
+     * } OpenMediaUploadResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -126,7 +207,26 @@ final class Media extends ApiResource
      * GET /media/uploads/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ShowMediaUploadResponse.
+     * @return array{
+     *     media: array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     },
+     *     received_parts: list<int>
+     * } ShowMediaUploadResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -181,7 +281,25 @@ final class Media extends ApiResource
      * POST /media/uploads/{uuid}/complete
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> CompleteMediaUploadResponse.
+     * @return array{
+     *     media: array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     }
+     * } CompleteMediaUploadResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -204,7 +322,25 @@ final class Media extends ApiResource
      * GET /media/{uuid}
      *
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ShowMediaResponse.
+     * @return array{
+     *     media: array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     }
+     * } ShowMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -233,7 +369,36 @@ final class Media extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return array<string, mixed> ListMerchantMediaResponse.
+     * @return array{
+     *     data: list<array{
+     *         uuid: string,
+     *         customer_uuid: string,
+     *         status: 'uploading'|'ready',
+     *         type: 'image'|'video'|null,
+     *         mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *         name: string,
+     *         size_bytes: int,
+     *         url: string|null,
+     *         expires_at: string|null,
+     *         upload: array{
+     *             part_size: int,
+     *             parts: int,
+     *             expires_at: string
+     *         }|null,
+     *         created_at: string
+     *     }>,
+     *     meta: array{
+     *         current_page: int,
+     *         from?: int|null,
+     *         last_page: int,
+     *         path: string,
+     *         per_page: int,
+     *         to?: int|null,
+     *         total: int,
+     *         sortBy?: string|null,
+     *         descending?: bool|string
+     *     }
+     * } ListMerchantMediaResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
@@ -257,7 +422,23 @@ final class Media extends ApiResource
      *     page?: int
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
-     * @return \Generator<int, array<string, mixed>> MediaMedia items.
+     * @return \Generator<int, array{
+     *     uuid: string,
+     *     customer_uuid: string,
+     *     status: 'uploading'|'ready',
+     *     type: 'image'|'video'|null,
+     *     mime_type: 'image/jpeg'|'image/png'|'image/webp'|'image/gif'|'video/mp4'|'video/quicktime'|null,
+     *     name: string,
+     *     size_bytes: int,
+     *     url: string|null,
+     *     expires_at: string|null,
+     *     upload: array{
+     *         part_size: int,
+     *         parts: int,
+     *         expires_at: string
+     *     }|null,
+     *     created_at: string
+     * }> MediaMedia items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */
