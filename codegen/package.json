@@ -1,0 +1,12 @@
+{
+  "name": "@reportei/connect-codegen",
+  "private": true,
+  "type": "module",
+  "description": "Generates the Connect SDKs' resources and types from spec/openapi.json.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "generate": "node src/index.ts generate",
+    "check": "node src/index.ts check",
+    "pull": "node src/index.ts pull"
+  }
+}

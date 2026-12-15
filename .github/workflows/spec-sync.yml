@@ -1,0 +1,39 @@
+name: Sync the spec
+
+on:
+  schedule:
+    - cron: "0 9 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Pull the production spec and regenerate
+        working-directory: codegen
+        run: |
+          node --no-warnings src/index.ts pull
+          node --no-warnings src/index.ts generate
+      - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
+        with:
+          # A pull request opened with the default token doesn't start CI; a token of its own does.
+          token: ${{ secrets.SPEC_SYNC_TOKEN || github.token }}
+          branch: spec-sync
+          commit-message: "chore: sync spec/openapi.json with the Connect API"
+          title: "chore: sync spec/openapi.json with the Connect API"
+          body: |
+            The production spec at https://connect.reportei.com/openapi.json changed, and the SDKs were regenerated from it.
+
+            Before merging, check the diff for anything a user would notice: a renamed method or type breaks their code and calls for a major version.
+          delete-branch: true

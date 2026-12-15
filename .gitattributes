@@ -1,0 +1,16 @@
+# The Composer package is the archive of a tag, so leave out what PHP users don't need.
+# go/ stays: the Go toolchain also builds module zips with git archive.
+/node export-ignore
+/python export-ignore
+/codegen export-ignore
+/fixtures export-ignore
+/php/tests export-ignore
+/php/examples export-ignore
+/php/phpunit.xml export-ignore
+/php/composer.json export-ignore
+/php/composer.lock export-ignore
+/spec export-ignore
+/.github export-ignore
+/CONTRIBUTING.md export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

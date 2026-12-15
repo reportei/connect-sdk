@@ -1,0 +1,77 @@
+{
+    "tolerance": 300,
+    "cases": [
+        {
+            "name": "valid signature",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791300015,
+            "valid": true
+        },
+        {
+            "name": "two signatures after a rotation, checked with the new secret",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7,v1=2def004539cd4754151362f0b8ff99813e93a5a26321b5cfcd78cd26cceda260",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791300005,
+            "valid": true
+        },
+        {
+            "name": "two signatures after a rotation, checked with the previous secret",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7,v1=2def004539cd4754151362f0b8ff99813e93a5a26321b5cfcd78cd26cceda260",
+            "secret": "whsec_test_previous_Aa1Bb2Cc3Dd4Ee5Ff6Gg7",
+            "now": 1791300005,
+            "valid": true
+        },
+        {
+            "name": "body changed after signing",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"failed\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791300005,
+            "valid": false
+        },
+        {
+            "name": "wrong secret",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7",
+            "secret": "whsec_wrong",
+            "now": 1791300005,
+            "valid": false
+        },
+        {
+            "name": "timestamp older than the tolerance",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791300306,
+            "valid": false
+        },
+        {
+            "name": "timestamp from the future beyond the tolerance",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005,v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791299704,
+            "valid": false
+        },
+        {
+            "name": "header without v1",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "t=1791300005",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791300005,
+            "valid": false
+        },
+        {
+            "name": "header without t",
+            "payload": "{\"id\":\"evt_01k7a9x1c3e5g7j9k1m3p5r7t9\",\"object\":\"event\",\"type\":\"post.published\",\"api_version\":\"v1\",\"created\":1791300005,\"livemode\":true,\"data\":{\"object\":{\"uuid\":\"8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d\",\"caption\":\"Novidades da semana ✨\",\"status\":\"published\"}}}",
+            "header": "v1=e4307e643d1c50232922feaeaec33d9cd1d21d9f162fc6be4e0286ff402fc2a7",
+            "secret": "whsec_test_9Qe2Zr3pL0mXc7Vt5Nb1Hk8Ws4Jd6Fy",
+            "now": 1791300005,
+            "valid": false
+        }
+    ]
+}
