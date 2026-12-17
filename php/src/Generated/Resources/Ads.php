@@ -67,6 +67,32 @@ final class Ads extends ApiResource
      *             objective?: string|null,
      *             spend_cap?: int|float|null,
      *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective?: string|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             location_ids?: list<string>,
+     *             platforms?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             spend_cap?: int|float|null,
+     *             native_status?: string|null,
+     *             schedule_start?: string|null,
+     *             schedule_end?: string|null,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective?: string|null,
+     *             campaign_budget_optimization?: bool,
+     *             spend_cap?: int|float|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             secondary_status?: string|null
      *         }
      *     }>,
      *     links: array{
@@ -152,6 +178,32 @@ final class Ads extends ApiResource
      *     tiktok_ads?: array{
      *         objective?: string|null,
      *         spend_cap?: int|float|null,
+     *         secondary_status?: string|null
+     *     },
+     *     chatgpt_ads?: array{
+     *         objective?: string|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         location_ids?: list<string>,
+     *         platforms?: list<string>
+     *     },
+     *     linkedin_ads?: array{
+     *         spend_cap?: int|float|null,
+     *         native_status?: string|null,
+     *         schedule_start?: string|null,
+     *         schedule_end?: string|null,
+     *         serving_statuses?: list<string>
+     *     },
+     *     pinterest_ads?: array{
+     *         objective?: string|null,
+     *         campaign_budget_optimization?: bool,
+     *         spend_cap?: int|float|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
      *         secondary_status?: string|null
      *     }
      * }> AdsCampaign items.
@@ -251,6 +303,43 @@ final class Ads extends ApiResource
      *             excluded_audience_ids?: list<string>,
      *             placements?: list<string>,
      *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
      *             secondary_status?: string|null
      *         }
      *     }>,
@@ -367,6 +456,43 @@ final class Ads extends ApiResource
      *         placements?: list<string>,
      *         location_ids?: list<string>,
      *         secondary_status?: string|null
+     *     },
+     *     chatgpt_ads?: array{
+     *         bid_strategy?: string|null,
+     *         bid_amount?: int|float|null,
+     *         billing_event?: string|null,
+     *         context_hints?: list<string>
+     *     },
+     *     linkedin_ads?: array{
+     *         organization_id?: string|null,
+     *         objective?: string|null,
+     *         campaign_type?: string|null,
+     *         ad_format?: string|null,
+     *         native_status?: string|null,
+     *         cost_type?: string|null,
+     *         optimization_goal?: string|null,
+     *         bid_amount?: int|float|null,
+     *         location_ids?: list<string>,
+     *         excluded_location_ids?: list<string>,
+     *         locale?: array{
+     *             country?: string|null,
+     *             language?: string|null
+     *         }|null,
+     *         political_intent?: string|null,
+     *         audience_expansion?: bool,
+     *         audience_network?: bool,
+     *         serving_statuses?: list<string>
+     *     },
+     *     pinterest_ads?: array{
+     *         bid_strategy?: 'automatic'|'max_bid'|null,
+     *         bid_amount?: int|float|null,
+     *         placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *         regions?: list<string>,
+     *         locales?: list<string>,
+     *         interest_ids?: list<string>,
+     *         audience_ids?: list<string>,
+     *         excluded_audience_ids?: list<string>,
+     *         secondary_status?: string|null
      *     }
      * }> AdsAdset items.
      *
@@ -443,6 +569,22 @@ final class Ads extends ApiResource
      *             identity_type?: string|null,
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
      *             secondary_status?: string|null
      *         }
      *     }>,
@@ -537,6 +679,22 @@ final class Ads extends ApiResource
      *         video_id?: string|null,
      *         cover_image_id?: string|null,
      *         secondary_status?: string|null
+     *     },
+     *     chatgpt_ads?: array{
+     *         file_id?: string|null,
+     *         review_status?: 'in_review'|'rejected'|'approved'|null
+     *     },
+     *     linkedin_ads?: array{
+     *         native_status?: string|null,
+     *         review_status?: string|null,
+     *         is_serving?: bool,
+     *         serving_hold_reasons?: list<string>,
+     *         image_urn?: string|null,
+     *         video_urn?: string|null
+     *     },
+     *     pinterest_ads?: array{
+     *         pin_id?: string|null,
+     *         secondary_status?: string|null
      *     }
      * }> AdsAd items.
      *
@@ -559,11 +717,13 @@ final class Ads extends ApiResource
      *
      * GET /ads/options
      *
-     * @param array{integration_slug: 'facebook_ads'|'google_adwords'|'tiktok_ads'} $params
+     * @param array{
+     *     integration_slug: 'facebook_ads'|'google_adwords'|'tiktok_ads'|'chatgpt_ads'|'linkedin_ads'|'pinterest_ads'
+     * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
      * @return array{
      *     data: array{
-     *         integration_slug?: 'facebook_ads'|'google_adwords'|'tiktok_ads',
+     *         integration_slug?: 'facebook_ads'|'google_adwords'|'tiktok_ads'|'chatgpt_ads'|'linkedin_ads'|'pinterest_ads',
      *         budget?: array<string, mixed>,
      *         common?: array<string, mixed>,
      *         facebook_ads?: array<string, mixed>,
@@ -582,6 +742,40 @@ final class Ads extends ApiResource
      *             age_max?: list<int>,
      *             genders?: list<string>,
      *             identity_types?: list<string>,
+     *             ad?: array{
+     *                 fields?: list<string>
+     *             }
+     *         },
+     *         chatgpt_ads?: array{
+     *             objectives?: list<string>,
+     *             bid_strategies?: list<string>,
+     *             platforms?: list<string>,
+     *             ad?: array{
+     *                 fields?: list<string>
+     *             }
+     *         },
+     *         linkedin_ads?: array{
+     *             objectives?: list<string>,
+     *             ad_formats?: array<string, list<string>>,
+     *             optimization_goals?: array<string, list<string>>,
+     *             cost_types?: array<string, array<string, list<string>>>,
+     *             political_intents?: list<string>,
+     *             adset?: array{
+     *                 fields?: list<string>
+     *             },
+     *             ad?: array{
+     *                 fields?: list<string>
+     *             }
+     *         },
+     *         pinterest_ads?: array{
+     *             objectives?: list<string>,
+     *             bid_strategies?: list<string>,
+     *             bid_strategies_by_objective?: array<string, list<string>>,
+     *             formats_by_objective?: array<string, list<string>>,
+     *             placement_groups?: list<string>,
+     *             age_min?: int,
+     *             age_max?: int,
+     *             genders?: list<string>,
      *             ad?: array{
      *                 fields?: list<string>
      *             }
@@ -657,6 +851,32 @@ final class Ads extends ApiResource
      *         tiktok_ads?: array{
      *             objective?: string|null,
      *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective?: string|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             location_ids?: list<string>,
+     *             platforms?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             spend_cap?: int|float|null,
+     *             native_status?: string|null,
+     *             schedule_start?: string|null,
+     *             schedule_end?: string|null,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective?: string|null,
+     *             campaign_budget_optimization?: bool,
+     *             spend_cap?: int|float|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
      *             secondary_status?: string|null
      *         }
      *     }>,
@@ -744,6 +964,32 @@ final class Ads extends ApiResource
      *         objective?: string|null,
      *         spend_cap?: int|float|null,
      *         secondary_status?: string|null
+     *     },
+     *     chatgpt_ads?: array{
+     *         objective?: string|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         location_ids?: list<string>,
+     *         platforms?: list<string>
+     *     },
+     *     linkedin_ads?: array{
+     *         spend_cap?: int|float|null,
+     *         native_status?: string|null,
+     *         schedule_start?: string|null,
+     *         schedule_end?: string|null,
+     *         serving_statuses?: list<string>
+     *     },
+     *     pinterest_ads?: array{
+     *         objective?: string|null,
+     *         campaign_budget_optimization?: bool,
+     *         spend_cap?: int|float|null,
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         secondary_status?: string|null
      *     }
      * }> AdsCampaign items.
      *
@@ -789,6 +1035,23 @@ final class Ads extends ApiResource
      *     },
      *     tiktok_ads?: array{
      *         objective: 'traffic'|'reach'|'video_views'
+     *     },
+     *     chatgpt_ads?: array{
+     *         objective: 'traffic'|'reach',
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         },
+     *         countries?: list<string>,
+     *         location_ids?: list<string>,
+     *         platforms?: list<'ios_app'|'android_app'|'web'|'desktop_web'|'ios_web'|'android_web'>
+     *     },
+     *     pinterest_ads?: array{
+     *         objective: 'traffic'|'reach'|'video_views',
+     *         schedule?: array{
+     *             start?: string|null,
+     *             end?: string|null
+     *         }
      *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
@@ -828,6 +1091,32 @@ final class Ads extends ApiResource
      *         tiktok_ads?: array{
      *             objective?: string|null,
      *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective?: string|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             location_ids?: list<string>,
+     *             platforms?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             spend_cap?: int|float|null,
+     *             native_status?: string|null,
+     *             schedule_start?: string|null,
+     *             schedule_end?: string|null,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective?: string|null,
+     *             campaign_budget_optimization?: bool,
+     *             spend_cap?: int|float|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
      *             secondary_status?: string|null
      *         }
      *     }
@@ -895,6 +1184,32 @@ final class Ads extends ApiResource
      *         tiktok_ads?: array{
      *             objective?: string|null,
      *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective?: string|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             location_ids?: list<string>,
+     *             platforms?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             spend_cap?: int|float|null,
+     *             native_status?: string|null,
+     *             schedule_start?: string|null,
+     *             schedule_end?: string|null,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective?: string|null,
+     *             campaign_budget_optimization?: bool,
+     *             spend_cap?: int|float|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
      *             secondary_status?: string|null
      *         }
      *     }
@@ -969,6 +1284,32 @@ final class Ads extends ApiResource
      *         tiktok_ads?: array{
      *             objective?: string|null,
      *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective?: string|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             location_ids?: list<string>,
+     *             platforms?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             spend_cap?: int|float|null,
+     *             native_status?: string|null,
+     *             schedule_start?: string|null,
+     *             schedule_end?: string|null,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective?: string|null,
+     *             campaign_budget_optimization?: bool,
+     *             spend_cap?: int|float|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
      *             secondary_status?: string|null
      *         }
      *     }
@@ -1069,6 +1410,32 @@ final class Ads extends ApiResource
      *         tiktok_ads?: array{
      *             objective?: string|null,
      *             spend_cap?: int|float|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective?: string|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             location_ids?: list<string>,
+     *             platforms?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             spend_cap?: int|float|null,
+     *             native_status?: string|null,
+     *             schedule_start?: string|null,
+     *             schedule_end?: string|null,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective?: string|null,
+     *             campaign_budget_optimization?: bool,
+     *             spend_cap?: int|float|null,
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
      *             secondary_status?: string|null
      *         }
      *     }
@@ -1176,6 +1543,43 @@ final class Ads extends ApiResource
      *             placements?: list<string>,
      *             location_ids?: list<string>,
      *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             secondary_status?: string|null
      *         }
      *     }
      * } DuplicateAdsetResponse.
@@ -1277,6 +1681,43 @@ final class Ads extends ApiResource
      *             excluded_audience_ids?: list<string>,
      *             placements?: list<string>,
      *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
      *             secondary_status?: string|null
      *         }
      *     }>,
@@ -1393,6 +1834,43 @@ final class Ads extends ApiResource
      *         placements?: list<string>,
      *         location_ids?: list<string>,
      *         secondary_status?: string|null
+     *     },
+     *     chatgpt_ads?: array{
+     *         bid_strategy?: string|null,
+     *         bid_amount?: int|float|null,
+     *         billing_event?: string|null,
+     *         context_hints?: list<string>
+     *     },
+     *     linkedin_ads?: array{
+     *         organization_id?: string|null,
+     *         objective?: string|null,
+     *         campaign_type?: string|null,
+     *         ad_format?: string|null,
+     *         native_status?: string|null,
+     *         cost_type?: string|null,
+     *         optimization_goal?: string|null,
+     *         bid_amount?: int|float|null,
+     *         location_ids?: list<string>,
+     *         excluded_location_ids?: list<string>,
+     *         locale?: array{
+     *             country?: string|null,
+     *             language?: string|null
+     *         }|null,
+     *         political_intent?: string|null,
+     *         audience_expansion?: bool,
+     *         audience_network?: bool,
+     *         serving_statuses?: list<string>
+     *     },
+     *     pinterest_ads?: array{
+     *         bid_strategy?: 'automatic'|'max_bid'|null,
+     *         bid_amount?: int|float|null,
+     *         placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *         regions?: list<string>,
+     *         locales?: list<string>,
+     *         interest_ids?: list<string>,
+     *         audience_ids?: list<string>,
+     *         excluded_audience_ids?: list<string>,
+     *         secondary_status?: string|null
      *     }
      * }> AdsAdset items.
      *
@@ -1466,6 +1944,39 @@ final class Ads extends ApiResource
      *             impressions: int,
      *             days: int
      *         }
+     *     },
+     *     chatgpt_ads?: array{
+     *         bid_strategy?: 'fixed_bid'|'maximize_clicks',
+     *         bid_amount?: int|float,
+     *         context_hints?: list<string>
+     *     },
+     *     linkedin_ads?: array{
+     *         objective?: 'traffic'|'reach'|'engagement'|'video_views',
+     *         ad_format?: 'image'|'video',
+     *         organization_id: string,
+     *         location_ids: list<string>,
+     *         excluded_location_ids?: list<string>,
+     *         locale: array{
+     *             country: string,
+     *             language: string
+     *         },
+     *         interface_locales?: list<string>,
+     *         cost_type?: 'cpc'|'cpm'|'cpv',
+     *         optimization_goal?: 'manual'|'max_clicks'|'max_impressions'|'max_video_views',
+     *         bid_amount?: int|float,
+     *         political_intent: 'not_political'|'political'|'not_declared',
+     *         audience_expansion?: bool,
+     *         audience_network?: bool
+     *     },
+     *     pinterest_ads?: array{
+     *         regions?: list<string>,
+     *         locales?: list<string>,
+     *         interest_ids?: list<string>,
+     *         audience_ids?: list<string>,
+     *         excluded_audience_ids?: list<string>,
+     *         bid_strategy?: 'automatic'|'max_bid',
+     *         bid_amount?: int|float,
+     *         placement_group?: 'all'|'search'|'browse'|'other'
      *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
@@ -1533,6 +2044,43 @@ final class Ads extends ApiResource
      *             excluded_audience_ids?: list<string>,
      *             placements?: list<string>,
      *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
      *             secondary_status?: string|null
      *         }
      *     }
@@ -1629,6 +2177,43 @@ final class Ads extends ApiResource
      *             placements?: list<string>,
      *             location_ids?: list<string>,
      *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             secondary_status?: string|null
      *         }
      *     }
      * } GetAdsAdsetResponse.
@@ -1655,6 +2240,10 @@ final class Ads extends ApiResource
      *
      * @param array{
      *     customer_integration: string,
+     *     chatgpt_ads?: array{
+     *         bid_strategy?: 'fixed_bid'|'maximize_clicks',
+     *         bid_amount?: int|float
+     *     },
      *     name?: string,
      *     status?: 'active'|'paused',
      *     budget?: array{
@@ -1755,6 +2344,43 @@ final class Ads extends ApiResource
      *             excluded_audience_ids?: list<string>,
      *             placements?: list<string>,
      *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
      *             secondary_status?: string|null
      *         }
      *     }
@@ -1864,6 +2490,22 @@ final class Ads extends ApiResource
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
      *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
+     *             secondary_status?: string|null
      *         }
      *     }>,
      *     links: array{
@@ -1957,6 +2599,22 @@ final class Ads extends ApiResource
      *         video_id?: string|null,
      *         cover_image_id?: string|null,
      *         secondary_status?: string|null
+     *     },
+     *     chatgpt_ads?: array{
+     *         file_id?: string|null,
+     *         review_status?: 'in_review'|'rejected'|'approved'|null
+     *     },
+     *     linkedin_ads?: array{
+     *         native_status?: string|null,
+     *         review_status?: string|null,
+     *         is_serving?: bool,
+     *         serving_hold_reasons?: list<string>,
+     *         image_urn?: string|null,
+     *         video_urn?: string|null
+     *     },
+     *     pinterest_ads?: array{
+     *         pin_id?: string|null,
+     *         secondary_status?: string|null
      *     }
      * }> AdsAd items.
      *
@@ -2005,6 +2663,23 @@ final class Ads extends ApiResource
      *         },
      *         tiktok_ads?: array{
      *             objective: 'traffic'|'reach'|'video_views'
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective: 'traffic'|'reach',
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             countries?: list<string>,
+     *             location_ids?: list<string>,
+     *             platforms?: list<'ios_app'|'android_app'|'web'|'desktop_web'|'ios_web'|'android_web'>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective: 'traffic'|'reach'|'video_views',
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             }
      *         }
      *     },
      *     adset: array{
@@ -2057,13 +2732,46 @@ final class Ads extends ApiResource
      *                 impressions: int,
      *                 days: int
      *             }
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: 'fixed_bid'|'maximize_clicks',
+     *             bid_amount?: int|float,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             objective?: 'traffic'|'reach'|'engagement'|'video_views',
+     *             ad_format?: 'image'|'video',
+     *             organization_id: string,
+     *             location_ids: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale: array{
+     *                 country: string,
+     *                 language: string
+     *             },
+     *             interface_locales?: list<string>,
+     *             cost_type?: 'cpc'|'cpm'|'cpv',
+     *             optimization_goal?: 'manual'|'max_clicks'|'max_impressions'|'max_video_views',
+     *             bid_amount?: int|float,
+     *             political_intent: 'not_political'|'political'|'not_declared',
+     *             audience_expansion?: bool,
+     *             audience_network?: bool
+     *         },
+     *         pinterest_ads?: array{
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             bid_strategy?: 'automatic'|'max_bid',
+     *             bid_amount?: int|float,
+     *             placement_group?: 'all'|'search'|'browse'|'other'
      *         }
      *     },
      *     ad: array{
      *         format: 'image'|'video',
-     *         headline?: string,
-     *         body?: string,
-     *         description?: string,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
      *         bodies?: list<string>,
      *         titles?: list<string>,
      *         descriptions?: list<string>,
@@ -2109,6 +2817,36 @@ final class Ads extends ApiResource
      *             video_id: string,
      *             cover_image_id: string
      *         }
+     *     }|array{
+     *         format: 'image',
+     *         headline: string,
+     *         body: string,
+     *         link_url: string,
+     *         chatgpt_ads: array{
+     *             file_id: string
+     *         }
+     *     }|array{
+     *         format: 'image'|'video',
+     *         body: string,
+     *         link_url?: string,
+     *         call_to_action?: 'learn_more'|'sign_up'|'download'|'register'|'request_demo'|'apply'|'subscribe'|'shop_now'|'buy_now'|'see_more'|'join'|'attend'|'get_quote',
+     *         linkedin_ads: array{
+     *             image_urn?: string,
+     *             video_urn?: string,
+     *             alt_text?: string
+     *         }
+     *     }|array{
+     *         format: 'image'|'video',
+     *         link_url: string,
+     *         call_to_action?: 'learn_more'|'shop_now'|'sign_up'|'subscribe'|'download'|'book_now'|'contact_us'|'get_quote'|'apply_now'|'order_now'|'buy_now'|'get_offer'|'visit_site'|'request_demo'|'register_now'|'watch_now'|'read_more',
+     *         pinterest_ads: array{
+     *             pin_id?: string,
+     *             video_id?: string,
+     *             cover_image_url?: string,
+     *             cover_frame_time?: int,
+     *             title?: string,
+     *             description?: string
+     *         }
      *     }
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
@@ -2153,6 +2891,22 @@ final class Ads extends ApiResource
      *             identity_type?: string|null,
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
      *             secondary_status?: string|null
      *         }
      *     }|array{
@@ -2218,6 +2972,43 @@ final class Ads extends ApiResource
      *             excluded_audience_ids?: list<string>,
      *             placements?: list<string>,
      *             location_ids?: list<string>,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: string|null,
+     *             bid_amount?: int|float|null,
+     *             billing_event?: string|null,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             organization_id?: string|null,
+     *             objective?: string|null,
+     *             campaign_type?: string|null,
+     *             ad_format?: string|null,
+     *             native_status?: string|null,
+     *             cost_type?: string|null,
+     *             optimization_goal?: string|null,
+     *             bid_amount?: int|float|null,
+     *             location_ids?: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale?: array{
+     *                 country?: string|null,
+     *                 language?: string|null
+     *             }|null,
+     *             political_intent?: string|null,
+     *             audience_expansion?: bool,
+     *             audience_network?: bool,
+     *             serving_statuses?: list<string>
+     *         },
+     *         pinterest_ads?: array{
+     *             bid_strategy?: 'automatic'|'max_bid'|null,
+     *             bid_amount?: int|float|null,
+     *             placement_group?: 'all'|'search'|'browse'|'other'|null,
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
      *             secondary_status?: string|null
      *         }
      *     }
@@ -2356,6 +3147,22 @@ final class Ads extends ApiResource
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
      *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
+     *             secondary_status?: string|null
      *         }
      *     }
      * } BoostAdsPostResponse.
@@ -2408,6 +3215,23 @@ final class Ads extends ApiResource
      *         },
      *         tiktok_ads?: array{
      *             objective: 'traffic'|'reach'|'video_views'
+     *         },
+     *         chatgpt_ads?: array{
+     *             objective: 'traffic'|'reach',
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             },
+     *             countries?: list<string>,
+     *             location_ids?: list<string>,
+     *             platforms?: list<'ios_app'|'android_app'|'web'|'desktop_web'|'ios_web'|'android_web'>
+     *         },
+     *         pinterest_ads?: array{
+     *             objective: 'traffic'|'reach'|'video_views',
+     *             schedule?: array{
+     *                 start?: string|null,
+     *                 end?: string|null
+     *             }
      *         }
      *     },
      *     adset: array{
@@ -2460,13 +3284,46 @@ final class Ads extends ApiResource
      *                 impressions: int,
      *                 days: int
      *             }
+     *         },
+     *         chatgpt_ads?: array{
+     *             bid_strategy?: 'fixed_bid'|'maximize_clicks',
+     *             bid_amount?: int|float,
+     *             context_hints?: list<string>
+     *         },
+     *         linkedin_ads?: array{
+     *             objective?: 'traffic'|'reach'|'engagement'|'video_views',
+     *             ad_format?: 'image'|'video',
+     *             organization_id: string,
+     *             location_ids: list<string>,
+     *             excluded_location_ids?: list<string>,
+     *             locale: array{
+     *                 country: string,
+     *                 language: string
+     *             },
+     *             interface_locales?: list<string>,
+     *             cost_type?: 'cpc'|'cpm'|'cpv',
+     *             optimization_goal?: 'manual'|'max_clicks'|'max_impressions'|'max_video_views',
+     *             bid_amount?: int|float,
+     *             political_intent: 'not_political'|'political'|'not_declared',
+     *             audience_expansion?: bool,
+     *             audience_network?: bool
+     *         },
+     *         pinterest_ads?: array{
+     *             regions?: list<string>,
+     *             locales?: list<string>,
+     *             interest_ids?: list<string>,
+     *             audience_ids?: list<string>,
+     *             excluded_audience_ids?: list<string>,
+     *             bid_strategy?: 'automatic'|'max_bid',
+     *             bid_amount?: int|float,
+     *             placement_group?: 'all'|'search'|'browse'|'other'
      *         }
      *     },
      *     ad: array{
      *         format: 'image'|'video',
-     *         headline?: string,
-     *         body?: string,
-     *         description?: string,
+     *         headline?: string|null,
+     *         body?: string|null,
+     *         description?: string|null,
      *         bodies?: list<string>,
      *         titles?: list<string>,
      *         descriptions?: list<string>,
@@ -2511,6 +3368,36 @@ final class Ads extends ApiResource
      *             identity_type: 'tt_user'|'bc_auth_tt'|'customized_user',
      *             video_id: string,
      *             cover_image_id: string
+     *         }
+     *     }|array{
+     *         format: 'image',
+     *         headline: string,
+     *         body: string,
+     *         link_url: string,
+     *         chatgpt_ads: array{
+     *             file_id: string
+     *         }
+     *     }|array{
+     *         format: 'image'|'video',
+     *         body: string,
+     *         link_url?: string,
+     *         call_to_action?: 'learn_more'|'sign_up'|'download'|'register'|'request_demo'|'apply'|'subscribe'|'shop_now'|'buy_now'|'see_more'|'join'|'attend'|'get_quote',
+     *         linkedin_ads: array{
+     *             image_urn?: string,
+     *             video_urn?: string,
+     *             alt_text?: string
+     *         }
+     *     }|array{
+     *         format: 'image'|'video',
+     *         link_url: string,
+     *         call_to_action?: 'learn_more'|'shop_now'|'sign_up'|'subscribe'|'download'|'book_now'|'contact_us'|'get_quote'|'apply_now'|'order_now'|'buy_now'|'get_offer'|'visit_site'|'request_demo'|'register_now'|'watch_now'|'read_more',
+     *         pinterest_ads: array{
+     *             pin_id?: string,
+     *             video_id?: string,
+     *             cover_image_url?: string,
+     *             cover_frame_time?: int,
+     *             title?: string,
+     *             description?: string
      *         }
      *     }
      * } $params
@@ -2593,6 +3480,22 @@ final class Ads extends ApiResource
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
      *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
+     *             secondary_status?: string|null
      *         }
      *     }
      * } GetAdResponse.
@@ -2670,6 +3573,22 @@ final class Ads extends ApiResource
      *             identity_type?: string|null,
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
      *             secondary_status?: string|null
      *         }
      *     }
@@ -2765,6 +3684,22 @@ final class Ads extends ApiResource
      *             identity_type?: string|null,
      *             video_id?: string|null,
      *             cover_image_id?: string|null,
+     *             secondary_status?: string|null
+     *         },
+     *         chatgpt_ads?: array{
+     *             file_id?: string|null,
+     *             review_status?: 'in_review'|'rejected'|'approved'|null
+     *         },
+     *         linkedin_ads?: array{
+     *             native_status?: string|null,
+     *             review_status?: string|null,
+     *             is_serving?: bool,
+     *             serving_hold_reasons?: list<string>,
+     *             image_urn?: string|null,
+     *             video_urn?: string|null
+     *         },
+     *         pinterest_ads?: array{
+     *             pin_id?: string|null,
      *             secondary_status?: string|null
      *         }
      *     }
@@ -2925,7 +3860,11 @@ final class Ads extends ApiResource
      *         created_time?: string,
      *         asset_id?: string,
      *         image_id?: string,
-     *         video_id?: string
+     *         image_urn?: string,
+     *         video_urn?: string,
+     *         video_id?: string,
+     *         pin_id?: string,
+     *         is_ad_only?: bool
      *     }>,
      *     paging: array{
      *         after?: string|null
@@ -2972,7 +3911,11 @@ final class Ads extends ApiResource
      *     created_time?: string,
      *     asset_id?: string,
      *     image_id?: string,
-     *     video_id?: string
+     *     image_urn?: string,
+     *     video_urn?: string,
+     *     video_id?: string,
+     *     pin_id?: string,
+     *     is_ad_only?: bool
      * }> CreativeLibraryItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -3387,7 +4330,11 @@ final class Ads extends ApiResource
      *         created_time?: string,
      *         asset_id?: string,
      *         image_id?: string,
-     *         video_id?: string
+     *         image_urn?: string,
+     *         video_urn?: string,
+     *         video_id?: string,
+     *         pin_id?: string,
+     *         is_ad_only?: bool
      *     }>,
      *     paging: array{
      *         after?: string|null
@@ -3434,7 +4381,11 @@ final class Ads extends ApiResource
      *     created_time?: string,
      *     asset_id?: string,
      *     image_id?: string,
-     *     video_id?: string
+     *     image_urn?: string,
+     *     video_urn?: string,
+     *     video_id?: string,
+     *     pin_id?: string,
+     *     is_ad_only?: bool
      * }> CreativeLibraryItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -3478,6 +4429,382 @@ final class Ads extends ApiResource
     {
         return $this->request(
             ['method' => 'GET', 'path' => '/ads/google_adwords/conversion-actions', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Delivers an image or a video to the Pinterest Ads account
+     *
+     * Pinterest ads promote a Pin.
+     *
+     * POST /ads/pinterest_ads/media
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     url: string,
+     *     name?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: array{
+     *         type: 'image'|'video',
+     *         status: 'ready'|'processing',
+     *         pin_id?: string,
+     *         id?: string
+     *     }
+     * } DeliverPinterestAdsMediaResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deliverPinterestAdsMedia(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/pinterest_ads/media', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The Pins of the Pinterest Ads account
+     *
+     * The standard image or video Pins of the account's owner (`type`), which ads promote, with the
+     * `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are
+     * here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in
+     * seconds, and no `url`.
+     *
+     * GET /ads/pinterest_ads/library
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: list<array{
+     *         type: 'image'|'video',
+     *         hash?: string,
+     *         id?: string,
+     *         name?: string,
+     *         url?: string,
+     *         thumbnail_url?: string,
+     *         width?: int,
+     *         height?: int,
+     *         length?: int|float,
+     *         created_time?: string,
+     *         asset_id?: string,
+     *         image_id?: string,
+     *         image_urn?: string,
+     *         video_urn?: string,
+     *         video_id?: string,
+     *         pin_id?: string,
+     *         is_ad_only?: bool
+     *     }>,
+     *     paging: array{
+     *         after?: string|null
+     *     },
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListPinterestAdsCreativeLibraryResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listPinterestAdsCreativeLibrary(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/pinterest_ads/library', 'query' => ['customer_integration', 'type', 'after', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listPinterestAdsCreativeLibrary()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array{
+     *     type: 'image'|'video',
+     *     hash?: string,
+     *     id?: string,
+     *     name?: string,
+     *     url?: string,
+     *     thumbnail_url?: string,
+     *     width?: int,
+     *     height?: int,
+     *     length?: int|float,
+     *     created_time?: string,
+     *     asset_id?: string,
+     *     image_id?: string,
+     *     image_urn?: string,
+     *     video_urn?: string,
+     *     video_id?: string,
+     *     pin_id?: string,
+     *     is_ad_only?: bool
+     * }> CreativeLibraryItem items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listPinterestAdsCreativeLibraryAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'cursor', 'param' => 'after', 'items' => 'data', 'next' => ['paging', 'after']],
+            fn (array $page): mixed => $this->listPinterestAdsCreativeLibrary([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * The processing of a video delivered to Pinterest Ads
+     *
+     * Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other
+     * `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer
+     * `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once
+     * `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so
+     * `thumbnail_url` is `null`.
+     *
+     * GET /ads/pinterest_ads/videos/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: array{
+     *         id: string,
+     *         status: 'processing'|'ready'|'failed',
+     *         thumbnail_url: string|null
+     *     }
+     * } ShowPinterestAdsVideoResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function showPinterestAdsVideo(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/pinterest_ads/videos/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Delivers an image or a video to the LinkedIn Ads account
+     *
+     * Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library,
+     * owned by the organization the account advertises for. The connected member needs a role on that
+     * page (Administrator or Sponsored Content Poster), or it answers `422
+     * organization_role_required`.
+     *
+     * POST /ads/linkedin_ads/media
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     url: string,
+     *     name?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: array{
+     *         type: 'image'|'video',
+     *         status: 'ready'|'processing',
+     *         image_urn?: string,
+     *         video_urn?: string
+     *     }
+     * } DeliverLinkedInAdsMediaResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deliverLinkedInAdsMedia(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/linkedin_ads/media', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The processing of a video delivered to LinkedIn Ads
+     *
+     * Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id`
+     * is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it
+     * (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+     *
+     * GET /ads/linkedin_ads/videos/{id}
+     *
+     * @param array{customer_integration: string} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: array{
+     *         id: string,
+     *         video_urn?: string,
+     *         status: 'processing'|'ready'|'failed',
+     *         thumbnail_url: string|null
+     *     }
+     * } ShowLinkedInAdsVideoResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function showLinkedInAdsVideo(string|int $id, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/linkedin_ads/videos/{id}', 'query' => ['customer_integration'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['id' => $id],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The LinkedIn Ads account's image or video library
+     *
+     * The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn`
+     * or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+     *
+     * GET /ads/linkedin_ads/library
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: list<array{
+     *         type: 'image'|'video',
+     *         hash?: string,
+     *         id?: string,
+     *         name?: string,
+     *         url?: string,
+     *         thumbnail_url?: string,
+     *         width?: int,
+     *         height?: int,
+     *         length?: int|float,
+     *         created_time?: string,
+     *         asset_id?: string,
+     *         image_id?: string,
+     *         image_urn?: string,
+     *         video_urn?: string,
+     *         video_id?: string,
+     *         pin_id?: string,
+     *         is_ad_only?: bool
+     *     }>,
+     *     paging: array{
+     *         after?: string|null
+     *     },
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListLinkedInAdsCreativeLibraryResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listLinkedInAdsCreativeLibrary(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/linkedin_ads/library', 'query' => ['customer_integration', 'type', 'after', 'limit', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Every item of {@see listLinkedInAdsCreativeLibrary()}, fetching the next page as you iterate.
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     after?: string,
+     *     limit?: int,
+     *     refresh?: bool
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return \Generator<int, array{
+     *     type: 'image'|'video',
+     *     hash?: string,
+     *     id?: string,
+     *     name?: string,
+     *     url?: string,
+     *     thumbnail_url?: string,
+     *     width?: int,
+     *     height?: int,
+     *     length?: int|float,
+     *     created_time?: string,
+     *     asset_id?: string,
+     *     image_id?: string,
+     *     image_urn?: string,
+     *     video_urn?: string,
+     *     video_id?: string,
+     *     pin_id?: string,
+     *     is_ad_only?: bool
+     * }> CreativeLibraryItem items.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listLinkedInAdsCreativeLibraryAll(array $params, array $options = []): \Generator
+    {
+        return $this->paginate(
+            ['style' => 'cursor', 'param' => 'after', 'items' => 'data', 'next' => ['paging', 'after']],
+            fn (array $page): mixed => $this->listLinkedInAdsCreativeLibrary([...$params, ...$page], $options),
+            $params,
+        );
+    }
+
+    /**
+     * The organizations the LinkedIn Ads connection can publish ads as
+     *
+     * The LinkedIn organizations (company pages) the connected member administers or posts sponsored
+     * content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the
+     * page, so the member needs one of these roles on it: the page the ad account advertises for is
+     * left out when the member has none, and using it answers `422 organization_role_required`. Only
+     * on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+     *
+     * GET /ads/linkedin_ads/organizations
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: list<array{
+     *         id?: string,
+     *         urn?: string|null,
+     *         name?: string|null,
+     *         logo_url?: string|null
+     *     }>,
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } ListLinkedInAdsOrganizationsResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function listLinkedInAdsOrganizations(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/linkedin_ads/organizations', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
             [],
             $params,
             $options,
@@ -3582,7 +4909,11 @@ final class Ads extends ApiResource
      *         created_time?: string,
      *         asset_id?: string,
      *         image_id?: string,
-     *         video_id?: string
+     *         image_urn?: string,
+     *         video_urn?: string,
+     *         video_id?: string,
+     *         pin_id?: string,
+     *         is_ad_only?: bool
      *     }>,
      *     paging: array{
      *         after?: string|null
@@ -3629,7 +4960,11 @@ final class Ads extends ApiResource
      *     created_time?: string,
      *     asset_id?: string,
      *     image_id?: string,
-     *     video_id?: string
+     *     image_urn?: string,
+     *     video_urn?: string,
+     *     video_id?: string,
+     *     pin_id?: string,
+     *     is_ad_only?: bool
      * }> CreativeLibraryItem items.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
@@ -3672,6 +5007,84 @@ final class Ads extends ApiResource
     {
         return $this->request(
             ['method' => 'GET', 'path' => '/ads/tiktok_ads/identities', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Delivers an image to the ChatGPT Ads account
+     *
+     * Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads
+     * name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422
+     * ads_unsupported_operation`.
+     *
+     * POST /ads/chatgpt_ads/media
+     *
+     * @param array{
+     *     customer_integration: string,
+     *     type: 'image'|'video',
+     *     url: string,
+     *     name?: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: array{
+     *         type: 'image',
+     *         status: 'ready',
+     *         file_id: string
+     *     }
+     * } AdsChatgptMediaResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function deliverChatgptAdsMedia(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/ads/chatgpt_ads/media', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => 'required', 'auth' => true, 'customerToken' => true],
+            [],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * The ChatGPT Ads ad account
+     *
+     * The account the connection's key belongs to: its currency, time zone, status and the review of
+     * its brand. **Check `review.status` before activating anything:** an account whose brand is still
+     * `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while
+     * it is `rejected` or the account is suspended.
+     *
+     * GET /ads/chatgpt_ads/account
+     *
+     * @param array{customer_integration: string, refresh?: bool} $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     data: array{
+     *         id?: string|null,
+     *         name?: string|null,
+     *         currency?: string|null,
+     *         timezone?: string|null,
+     *         status?: string|null,
+     *         review?: array{
+     *             status?: 'in_review'|'rejected'|'approved'|null,
+     *             reason?: string|null
+     *         }|null
+     *     },
+     *     meta: array{
+     *         cached: bool,
+     *         cached_at: string|null
+     *     }
+     * } GetChatgptAdsAccountResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function getChatgptAdsAccount(array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'GET', 'path' => '/ads/chatgpt_ads/account', 'query' => ['customer_integration', 'refresh'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
             [],
             $params,
             $options,

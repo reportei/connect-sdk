@@ -15,7 +15,7 @@ abstract class ConnectResources extends BaseClient
     public readonly Resources\Merchant $merchant;
 
     /**
-     * Your own Meta app, registered per integration, issuing your customers' new connections. Also
+     * Your own OAuth app, registered per integration, issuing your customers' new connections. Also
      * your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and
      * `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the
      * integrations). Applies to…

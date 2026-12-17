@@ -40,6 +40,19 @@ export interface AdsAd {
   google_adwords?: AdsAdGoogleAdwords;
   /** TikTok Ads ads only, in place of `facebook_ads`. */
   tiktok_ads?: AdsAdTiktokAds;
+  /** ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver. */
+  chatgpt_ads?: AdsAdChatgptAds;
+  /** LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post. */
+  linkedin_ads?: AdsAdLinkedinAds;
+  /** Pinterest Ads ads only, in place of `facebook_ads`. */
+  pinterest_ads?: AdsAdPinterestAds;
+}
+
+/** ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver. */
+export interface AdsAdChatgptAds {
+  /** The image, as `POST /ads/chatgpt_ads/media` named it. */
+  file_id?: string | null;
+  review_status?: "in_review" | "rejected" | "approved" | null;
 }
 
 export interface AdsAdFacebookAds {
@@ -57,9 +70,9 @@ export interface AdsAdGoogleAdwords {
 
 export interface AdsAdInput {
   format: "image" | "video";
-  headline?: string;
-  body?: string;
-  description?: string;
+  headline?: string | null;
+  body?: string | null;
+  description?: string | null;
   /** Primary text variations Meta rotates per person (up to 5). With more than one variation of any text, send a single media item named by `hash` or `id` from `POST /ads/facebook_ads/media`: a feed and story pair takes one text of each kind. `body` comes first when both are sent. */
   bodies?: string[];
   /** Headline variations (up to 5). `headline` comes first when both are sent. */
@@ -95,6 +108,29 @@ export interface AdsAdInputMediaItem {
   placements?: Array<"feed" | "story">;
 }
 
+/** LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post. */
+export interface AdsAdLinkedinAds {
+  /** LinkedIn's own status, lowercase: `draft` reads as `paused`. */
+  native_status?: string | null;
+  /** LinkedIn's review of the ad, lowercase: `pending`, `approved`, `rejected` or `needs_review`. Absent while the ad is a draft. A creative under review cannot be paused (`422 creative_under_review`). */
+  review_status?: string | null;
+  is_serving?: boolean;
+  /** Why the ad is not serving, lowercase, e.g. `under_review`, `campaign_stopped`. */
+  serving_hold_reasons?: string[];
+  /** The image of an image ad. Only on a read of one ad. */
+  image_urn?: string | null;
+  /** The video of a video ad. Only on a read of one ad. */
+  video_urn?: string | null;
+}
+
+/** Pinterest Ads ads only, in place of `facebook_ads`. */
+export interface AdsAdPinterestAds {
+  /** The Pin the ad promotes. */
+  pin_id?: string | null;
+  /** Pinterest's summary status, lowercase. */
+  secondary_status?: string | null;
+}
+
 export interface AdsAdset {
   /** The object's id on the ad platform (on Meta, the same as in Ads Manager). */
   id?: string;
@@ -127,6 +163,23 @@ export interface AdsAdset {
   google_adwords?: AdsAdsetGoogleAdwords;
   /** TikTok Ads ad groups only, in place of `facebook_ads`. Places come back as TikTok location ids, countries included. */
   tiktok_ads?: AdsAdsetTiktokAds;
+  /** ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's. */
+  chatgpt_ads?: AdsAdsetChatgptAds;
+  /** LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids. */
+  linkedin_ads?: AdsAdsetLinkedinAds;
+  /** Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`. */
+  pinterest_ads?: AdsAdsetPinterestAds;
+}
+
+/** ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's. */
+export interface AdsAdsetChatgptAds {
+  /** `fixed_bid` or `maximize_clicks`. */
+  bid_strategy?: string | null;
+  /** The most it pays per billing event (a click, or an impression), in the account's currency. `null` with `maximize_clicks`. */
+  bid_amount?: number | null;
+  /** `click` or `impression`, from the campaign's objective. */
+  billing_event?: string | null;
+  context_hints?: string[];
 }
 
 export interface AdsAdsetDuplicateRequest {
@@ -166,7 +219,7 @@ export interface AdsAdsetGoogleAdwords {
   type?: "demand_gen" | "performance_max" | null;
 }
 
-/** An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign has one (CBO), `schedule` (`end` required with a lifetime budget), `targeting` (countries, age in TikTok's groups, genders) and `tiktok_ads`. */
+/** An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign has one (CBO), `schedule` (`end` required with a lifetime budget), `targeting` (countries, age in TikTok's groups, genders) and `tiktok_ads`. On LinkedIn Ads it is a LinkedIn campaign: `campaign_id`, `name`, `status`, a daily `budget` (required), `schedule` and `linkedin_ads` (the organization, the… */
 export interface AdsAdsetInput {
   /** The campaign, by its `id` or by the Connect `uuid`. */
   campaign_id: string;
@@ -178,6 +231,9 @@ export interface AdsAdsetInput {
   targeting?: AdsAdsetInputTargeting;
   facebook_ads?: AdsAdsetInputFacebookAds;
   tiktok_ads?: AdsTikTokAdsetInput;
+  chatgpt_ads?: AdsChatgptAdsetInput;
+  linkedin_ads?: AdsLinkedInAdsetInput;
+  pinterest_ads?: AdsPinterestAdsetInput;
 }
 
 export interface AdsAdsetInputFacebookAds {
@@ -226,6 +282,53 @@ export interface AdsAdsetInputTargeting {
   genders?: Array<"all" | "male" | "female">;
 }
 
+/** LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids. */
+export interface AdsAdsetLinkedinAds {
+  /** The organization the ads are published as. */
+  organization_id?: string | null;
+  /** In the networks' common vocabulary: `traffic` (Website visit), `reach` (Brand awareness), `engagement` or `video_views`. Any other objective reads back as LinkedIn names it, in lowercase (e.g. `lead_generation`), and takes no ads here. */
+  objective?: string | null;
+  /** Lowercase, e.g. `sponsored_updates`. Only `sponsored_updates` takes ads here. */
+  campaign_type?: string | null;
+  /** The ads the campaign runs: `image` or `video`. LinkedIn fixes it when the campaign is created, so an ad of the other format is refused. Another format reads back as LinkedIn names it, in lowercase; `null` when LinkedIn has not set one yet. */
+  ad_format?: string | null;
+  /** LinkedIn's own status, lowercase: `draft` reads as `paused`. */
+  native_status?: string | null;
+  /** `cpc`, `cpm`, `cpv`, or LinkedIn's own value, lowercase, for a cost type Connect does not create. */
+  cost_type?: string | null;
+  /** `manual`, `max_clicks`, `max_impressions`, `max_video_views`, or LinkedIn's own value, lowercase, for a goal Connect does not create. */
+  optimization_goal?: string | null;
+  /** The manual bid, in the account's currency. */
+  bid_amount?: number | null;
+  location_ids?: string[];
+  excluded_location_ids?: string[];
+  locale?: AdsAdsetLinkedinAdsLocale | null;
+  /** `not_political`, `political` or `not_declared`. */
+  political_intent?: string | null;
+  audience_expansion?: boolean;
+  audience_network?: boolean;
+  serving_statuses?: string[];
+}
+
+export interface AdsAdsetLinkedinAdsLocale {
+  country?: string | null;
+  language?: string | null;
+}
+
+/** Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`. */
+export interface AdsAdsetPinterestAds {
+  bid_strategy?: "automatic" | "max_bid" | null;
+  bid_amount?: number | null;
+  placement_group?: "all" | "search" | "browse" | "other" | null;
+  regions?: string[];
+  locales?: string[];
+  interest_ids?: string[];
+  audience_ids?: string[];
+  excluded_audience_ids?: string[];
+  /** Pinterest's summary status, lowercase. */
+  secondary_status?: string | null;
+}
+
 export interface AdsAdsetSchedule {
   start?: string | null;
   end?: string | null;
@@ -257,8 +360,10 @@ export interface AdsAdsetTiktokAdsFrequency {
   days?: number;
 }
 
-/** Only what is sent changes. A partial targeting is merged with the current one. */
+/** Only what is sent changes. A partial targeting is merged with the current one. On ChatGPT Ads an ad group takes `name`, `status` and `chatgpt_ads` (its bid); the budget, schedule and targeting are the campaign's. */
 export interface AdsAdsetUpdate {
+  /** ChatGPT Ads only. The bid, in the account's currency per billing event. */
+  chatgpt_ads?: AdsAdsetUpdateChatgptAds;
   name?: string;
   status?: "active" | "paused";
   budget?: AdsBudgetInput | null;
@@ -266,6 +371,13 @@ export interface AdsAdsetUpdate {
   /** What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. */
   targeting?: AdsAdsetUpdateTargeting;
   facebook_ads?: AdsAdsetUpdateFacebookAds;
+}
+
+/** ChatGPT Ads only. The bid, in the account's currency per billing event. */
+export interface AdsAdsetUpdateChatgptAds {
+  bid_strategy?: "fixed_bid" | "maximize_clicks";
+  /** Not with `maximize_clicks`. */
+  bid_amount?: number;
 }
 
 export interface AdsAdsetUpdateFacebookAds {
@@ -483,6 +595,28 @@ export interface AdsCampaign {
   google_adwords?: AdsCampaignGoogleAdwords;
   /** TikTok Ads objects only, in place of `facebook_ads`. */
   tiktok_ads?: AdsCampaignTiktokAds;
+  /** ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`. */
+  chatgpt_ads?: AdsCampaignChatgptAds;
+  /** LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group. */
+  linkedin_ads?: AdsCampaignLinkedinAds;
+  /** Pinterest Ads objects only, in place of `facebook_ads`. */
+  pinterest_ads?: AdsCampaignPinterestAds;
+}
+
+/** ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`. */
+export interface AdsCampaignChatgptAds {
+  /** Lowercase: `traffic`, `reach`, or `conversions` for a campaign created outside Connect. */
+  objective?: string | null;
+  schedule?: AdsCampaignChatgptAdsSchedule;
+  /** Every place the campaign runs in, by id. A country sent in `countries` is stored by ChatGPT Ads as its location id and comes back here (`BR` is `1000030`). Empty when the campaign runs everywhere. */
+  location_ids?: string[];
+  /** Empty when the campaign has no platform restriction. */
+  platforms?: string[];
+}
+
+export interface AdsCampaignChatgptAdsSchedule {
+  start?: string | null;
+  end?: string | null;
 }
 
 export interface AdsCampaignDuplicateRequest {
@@ -503,7 +637,7 @@ export interface AdsCampaignGoogleAdwords {
   type?: "demand_gen" | "performance_max" | null;
 }
 
-/** A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO. */
+/** A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO. On ChatGPT Ads, `chatgpt_ads` and a `budget` (daily or lifetime, in the account's currency), always the campaign's. ChatGPT Ads sets the minimum by currency (25 a day in BRL) and says it only when the campaign is written: below it, the create or edit answers `422 budget_below_minimum`, and `POST /ads/validate` does not catch it. On LinkedIn Ads, only `name` and `status`: it is a campaign group, and the budget is the ad set's. */
 export interface AdsCampaignInput {
   name: string;
   status?: "active" | "paused";
@@ -511,6 +645,8 @@ export interface AdsCampaignInput {
   facebook_ads?: AdsCampaignInputFacebookAds;
   google_adwords?: AdsGoogleCampaignInput;
   tiktok_ads?: AdsTikTokCampaignInput;
+  chatgpt_ads?: AdsChatgptCampaignInput;
+  pinterest_ads?: AdsPinterestCampaignInput;
 }
 
 export interface AdsCampaignInputFacebookAds {
@@ -520,6 +656,38 @@ export interface AdsCampaignInputFacebookAds {
   special_ad_categories?: string[];
   /** The campaign's spending limit, in the account's currency. `null` removes it. */
   spend_cap?: number | null;
+}
+
+/** LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group. */
+export interface AdsCampaignLinkedinAds {
+  /** A total budget given to the group outside Connect: a cap on what its ad sets spend, in the account's currency. The ad sets keep their own daily budgets, so `budget` is `null`. */
+  spend_cap?: number | null;
+  /** LinkedIn's own status, lowercase: `draft`, `active`, `paused`, `archived`, `completed`, `canceled`, `pending_deletion` or `removed`. */
+  native_status?: string | null;
+  schedule_start?: string | null;
+  schedule_end?: string | null;
+  /** Why the group is or is not serving, lowercase, e.g. `billing_hold`. */
+  serving_statuses?: string[];
+}
+
+/** Pinterest Ads objects only, in place of `facebook_ads`. */
+export interface AdsCampaignPinterestAds {
+  /** Pinterest's objective, lowercase: `traffic`, `reach` or `video_views`. A campaign of another objective answers it lowercase, as Pinterest names it (e.g. `web_conversion`, or `video_view` for one made before Pinterest retired it). */
+  objective?: string | null;
+  /** Whether the campaign shares its budget among its ad groups (CBO). Always `true` on what Connect creates. */
+  campaign_budget_optimization?: boolean;
+  /** A budget set on Pinterest without CBO: a cap on the campaign's spending, in the account's currency. The ad groups keep their own budgets, so `budget` is `null`. */
+  spend_cap?: number | null;
+  /** Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none. */
+  schedule?: AdsCampaignPinterestAdsSchedule;
+  /** Pinterest's summary status, lowercase, e.g. `running`, `not_started`, `completed`. */
+  secondary_status?: string | null;
+}
+
+/** Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none. */
+export interface AdsCampaignPinterestAdsSchedule {
+  start?: string | null;
+  end?: string | null;
 }
 
 /** TikTok Ads objects only, in place of `facebook_ads`. */
@@ -543,6 +711,81 @@ export interface AdsCampaignUpdate {
 export interface AdsCampaignUpdateFacebookAds {
   /** The campaign's spending limit, in the account's currency. `null` removes it. */
   spend_cap?: number | null;
+}
+
+/** A ChatGPT Ads ad account. */
+export interface AdsChatgptAccount {
+  id?: string | null;
+  name?: string | null;
+  /** The currency of every amount in this account (budgets and bids). */
+  currency?: string | null;
+  timezone?: string | null;
+  /** Lowercase: `active` or `paused`. */
+  status?: string | null;
+  /** The review of the account's brand. */
+  review?: AdsChatgptAccountReview | null;
+}
+
+/** The review of the account's brand. */
+export interface AdsChatgptAccountReview {
+  status?: "in_review" | "rejected" | "approved" | null;
+  /** Why, when ChatGPT Ads says, e.g. `missing_favicon`. */
+  reason?: string | null;
+}
+
+/** The ad on a ChatGPT Ads connection: a chat card with one image. It is reviewed before it can deliver (`chatgpt_ads.review_status`). */
+export interface AdsChatgptAdInput {
+  format: "image";
+  headline: string;
+  body: string;
+  /** Landing page. It has to be reachable: ChatGPT Ads crawls it. */
+  link_url: string;
+  chatgpt_ads: AdsChatgptAdInputChatgptAds;
+}
+
+export interface AdsChatgptAdInputChatgptAds {
+  /** `file_id` of an image from `POST /ads/chatgpt_ads/media`. */
+  file_id: string;
+}
+
+/** ChatGPT Ads ad groups only: the bid and the context hints. Optional: a Traffic campaign with a daily budget maximizes clicks by default. */
+export interface AdsChatgptAdsetInput {
+  /** `fixed_bid` takes `bid_amount`. `maximize_clicks` lets ChatGPT Ads adjust the bid, and needs a Traffic campaign with a daily budget. Without it: `fixed_bid` when there is a `bid_amount`, otherwise `maximize_clicks`. */
+  bid_strategy?: "fixed_bid" | "maximize_clicks";
+  /** In the account's currency per billing event: per click on Traffic, **per impression** on Reach (a CPM of 60 is 0.06). Required on Reach and with `fixed_bid`. */
+  bid_amount?: number;
+  /** Free-form keywords or descriptions of when the ad is useful, which guide when it shows. */
+  context_hints?: string[];
+}
+
+/** A new ChatGPT Ads campaign. The budget (in `budget`), the schedule and the places are the campaign's, and every ad group under it shares them. Without a place, it runs everywhere ChatGPT Ads does. Created paused. */
+export interface AdsChatgptCampaignInput {
+  /** `traffic` (optimizes for clicks, billed per click) or `reach` (billed per impression, with a fixed bid). It does not change afterwards. */
+  objective: "traffic" | "reach";
+  schedule?: AdsChatgptCampaignInputSchedule;
+  /** Countries by ISO code, a shortcut on create: ChatGPT Ads stores each one as its location id, and reads answer it in `location_ids`, never here. To know the id beforehand, `GET /ads/targeting/search?type=geo` answers it with `type` and `country_code`. */
+  countries?: string[];
+  /** Regions and markets by id, from `GET /ads/targeting/search?type=geo`. Summed with `countries`. */
+  location_ids?: string[];
+  /** Where in ChatGPT the ads show. Without it, everywhere. */
+  platforms?: Array<"ios_app" | "android_app" | "web" | "desktop_web" | "ios_web" | "android_web">;
+}
+
+export interface AdsChatgptCampaignInputSchedule {
+  start?: string | null;
+  /** In the future, after `start`. */
+  end?: string | null;
+}
+
+export interface AdsChatgptMediaResponse {
+  data: AdsChatgptMediaResponseData;
+}
+
+export interface AdsChatgptMediaResponseData {
+  type: "image";
+  status: "ready";
+  /** What `ad.chatgpt_ads.file_id` names the image by. */
+  file_id: string;
 }
 
 export interface AdsDeleted {
@@ -578,6 +821,8 @@ export interface AdsError {
   video_id?: string;
   /** In `budget_level_mismatch`: where this campaign's budget lives. */
   budget_level?: "campaign" | "adset";
+  /** In `ad_format_mismatch`: the format of the ads the existing ad set runs. */
+  ad_format?: string;
   /** In `operation_in_progress`: seconds until you can retry. */
   retry_after?: number;
 }
@@ -590,7 +835,8 @@ export interface AdsErrorCreatedItem {
 /** The integration's raw error, when the refusal came from it. */
 export interface AdsErrorIntegrationError {
   integration?: string;
-  code?: number | null;
+  /** The integration's own error code: a number on Meta, Google Ads and TikTok Ads, a word (`invalid_request`) on ChatGPT Ads. */
+  code?: number | string | null;
   subcode?: number | null;
   user_message?: string | null;
 }
@@ -652,12 +898,70 @@ export interface AdsIssue {
   message: string | null;
 }
 
+/** The ad on a LinkedIn Ads connection: one image or one video in a dark post of the campaign's organization. The organization comes from the ad set, and the format has to be the ad set's (`adset.linkedin_ads.ad_format`). */
+export interface AdsLinkedInAdInput {
+  format: "image" | "video";
+  /** The text above the image or video. */
+  body: string;
+  /** Landing page. Required in a `traffic` ad set; optional in the others. */
+  link_url?: string;
+  /** The button. Required with `link_url`, and refused without it. */
+  call_to_action?: "learn_more" | "sign_up" | "download" | "register" | "request_demo" | "apply" | "subscribe" | "shop_now" | "buy_now" | "see_more" | "join" | "attend" | "get_quote";
+  linkedin_ads: AdsLinkedInAdInputLinkedinAds;
+}
+
+export interface AdsLinkedInAdInputLinkedinAds {
+  /** Required with `format: image`, refused otherwise. `image_urn` of an image from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`. LinkedIn only takes an image the ad set's organization owns. */
+  image_urn?: string;
+  /** Required with `format: video`, refused otherwise. `video_urn` of a video from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`, once `GET /ads/linkedin_ads/videos/{id}` says `ready` (else `409 ads_video_not_ready`). LinkedIn only takes a video the ad set's organization owns. */
+  video_urn?: string;
+  /** Image ads only. */
+  alt_text?: string;
+}
+
+/** LinkedIn Ads ad sets only (a LinkedIn campaign of sponsored content): the objective, the format of its ads, the organization, the places, the language, the political declaration, the cost type and the bid. Values in `GET /ads/options`. */
+export interface AdsLinkedInAdsetInput {
+  /** `traffic` is LinkedIn's Website visit, `reach` its Brand awareness, `engagement` its Engagement and `video_views` its Video views. */
+  objective?: "traffic" | "reach" | "engagement" | "video_views";
+  /** The ads the campaign runs. LinkedIn fixes it when the campaign is created. `video_views` takes `video` only; the others take either, `image` by default. Inside `POST /ads` it is the format of `ad`, and a different one is refused. */
+  ad_format?: "image" | "video";
+  /** The organization the ads are published as, from `GET /ads/linkedin_ads/organizations`. LinkedIn only takes one the connected member administers or posts sponsored content for. */
+  organization_id: string;
+  /** Where the ads run, by LinkedIn geo id, from `GET /ads/targeting/search?type=geo`. */
+  location_ids: string[];
+  /** Places to leave out, by geo id. */
+  excluded_location_ids?: string[];
+  /** The locale of the campaign. LinkedIn only takes the combinations it supports. */
+  locale: AdsLinkedInAdsetInputLocale;
+  /** The interface languages of the members reached, like `pt_BR`. Without it, the one of `locale`. */
+  interface_locales?: string[];
+  /** How LinkedIn charges, by objective and goal (default first): `traffic` and `engagement`: `max_clicks` takes `cpm`, `manual` takes `cpc` or `cpm`; `reach`: `max_impressions` and `manual` take `cpm`; `video_views`: `max_video_views` takes `cpv`, `manual` takes `cpv` or `cpm`. Anything else is refused (`422`). */
+  cost_type?: "cpc" | "cpm" | "cpv";
+  /** By objective (default first): `traffic` and `engagement`: `max_clicks` or `manual`; `reach`: `max_impressions` or `manual`; `video_views`: `max_video_views` or `manual`. `manual` bids `bid_amount` per event; the others let LinkedIn bid for the goal. */
+  optimization_goal?: "manual" | "max_clicks" | "max_impressions" | "max_video_views";
+  /** Required with `manual`, and refused otherwise, in the account's currency. */
+  bid_amount?: number;
+  /** The political declaration LinkedIn requires. It is the merchant's to make: Connect never fills it in. */
+  political_intent: "not_political" | "political" | "not_declared";
+  audience_expansion?: boolean;
+  /** Delivery on LinkedIn's Audience Network. */
+  audience_network?: boolean;
+}
+
+/** The locale of the campaign. LinkedIn only takes the combinations it supports. */
+export interface AdsLinkedInAdsetInputLocale {
+  /** ISO 3166 country, e.g. `BR`. */
+  country: string;
+  /** ISO 639 language, e.g. `pt`. */
+  language: string;
+}
+
 export interface AdsOptions {
   data: AdsOptionsData;
 }
 
 export interface AdsOptionsData {
-  integration_slug?: "facebook_ads" | "google_adwords" | "tiktok_ads";
+  integration_slug?: "facebook_ads" | "google_adwords" | "tiktok_ads" | "chatgpt_ads" | "linkedin_ads" | "pinterest_ads";
   /** Which levels the budget can sit on, and of which types. */
   budget?: Record<string, unknown>;
   /** The values of the fields every ads integration has. */
@@ -668,6 +972,25 @@ export interface AdsOptionsData {
   google_adwords?: AdsOptionsDataGoogleAdwords;
   /** TikTok Ads' block: the objectives a campaign takes, the optimization goals of each, the bid strategies, the age edges and genders of `targeting`, the identity types and the fields of `ad.tiktok_ads`. */
   tiktok_ads?: AdsOptionsDataTiktokAds;
+  /** ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`. */
+  chatgpt_ads?: AdsOptionsDataChatgptAds;
+  /** LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`. */
+  linkedin_ads?: AdsOptionsDataLinkedinAds;
+  /** Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`. */
+  pinterest_ads?: AdsOptionsDataPinterestAds;
+}
+
+/** ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`. */
+export interface AdsOptionsDataChatgptAds {
+  objectives?: string[];
+  bid_strategies?: string[];
+  platforms?: string[];
+  ad?: AdsOptionsDataChatgptAdsAd;
+}
+
+export interface AdsOptionsDataChatgptAdsAd {
+  /** The keys `ad.chatgpt_ads` takes. */
+  fields?: string[];
 }
 
 /** Google Ads' block: the campaign types an ad goes into and the fields of its `ad.google_adwords`. */
@@ -681,6 +1004,50 @@ export interface AdsOptionsDataGoogleAdwordsAd {
   fields?: string[];
   /** Where an image goes, in `ad.google_adwords.images[].field`. */
   image_fields?: Array<"marketing" | "square" | "portrait" | "logo" | "landscape_logo">;
+}
+
+/** LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`. */
+export interface AdsOptionsDataLinkedinAds {
+  objectives?: string[];
+  /** The ad formats each objective takes, its default first. */
+  ad_formats?: Record<string, string[]>;
+  /** The goals each objective takes, its default first. */
+  optimization_goals?: Record<string, string[]>;
+  /** By objective and goal, the cost types LinkedIn charges it with, the default first. */
+  cost_types?: Record<string, Record<string, string[]>>;
+  political_intents?: string[];
+  adset?: AdsOptionsDataLinkedinAdsAdset;
+  ad?: AdsOptionsDataLinkedinAdsAd;
+}
+
+export interface AdsOptionsDataLinkedinAdsAd {
+  /** The keys `ad.linkedin_ads` takes. */
+  fields?: string[];
+}
+
+export interface AdsOptionsDataLinkedinAdsAdset {
+  /** The keys `adset.linkedin_ads` takes. */
+  fields?: string[];
+}
+
+/** Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`. */
+export interface AdsOptionsDataPinterestAds {
+  objectives?: string[];
+  bid_strategies?: string[];
+  /** The bid strategies each objective takes: `video_views` bids automatically only. */
+  bid_strategies_by_objective?: Record<string, string[]>;
+  /** The `ad.format` each objective promotes: `video_views` takes video only. */
+  formats_by_objective?: Record<string, string[]>;
+  placement_groups?: string[];
+  age_min?: number;
+  age_max?: number;
+  genders?: string[];
+  ad?: AdsOptionsDataPinterestAdsAd;
+}
+
+export interface AdsOptionsDataPinterestAdsAd {
+  /** The keys `ad.pinterest_ads` takes. */
+  fields?: string[];
 }
 
 /** TikTok Ads' block: the objectives a campaign takes, the optimization goals of each, the bid strategies, the age edges and genders of `targeting`, the identity types and the fields of `ad.tiktok_ads`. */
@@ -699,6 +1066,15 @@ export interface AdsOptionsDataTiktokAds {
 export interface AdsOptionsDataTiktokAdsAd {
   /** The keys `ad.tiktok_ads` takes. */
   fields?: string[];
+}
+
+/** A LinkedIn organization (company page) an ad can be published as. */
+export interface AdsOrganization {
+  /** What `adset.linkedin_ads.organization_id` names it by. */
+  id?: string;
+  urn?: string | null;
+  name?: string | null;
+  logo_url?: string | null;
 }
 
 export interface AdsPageLinks {
@@ -724,6 +1100,66 @@ export interface AdsPageMetaLinksItem {
   url?: string | null;
   label?: string;
   active?: boolean;
+}
+
+/** The ad on a Pinterest Ads connection: a standard image or video Pin of the account, promoted. The text of the ad is the Pin's own title and description, so there is no `body`. The Pin is one of the account (`pin_id`, from the library or an image delivered by `POST /ads/pinterest_ads/media`) or a video delivered there (`video_id`), which the ad turns into an ad-only video Pin with the cover named here, before creating the ad. */
+export interface AdsPinterestAdInput {
+  /** The Pin's media: `image` or `video`. */
+  format: "image" | "video";
+  /** Destination of the ad. */
+  link_url: string;
+  call_to_action?: "learn_more" | "shop_now" | "sign_up" | "subscribe" | "download" | "book_now" | "contact_us" | "get_quote" | "apply_now" | "order_now" | "buy_now" | "get_offer" | "visit_site" | "request_demo" | "register_now" | "watch_now" | "read_more";
+  /** One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`. */
+  pinterest_ads: AdsPinterestAdInputPinterestAds;
+}
+
+/** One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`. */
+export interface AdsPinterestAdInputPinterestAds {
+  /** An image or video Pin of the account's owner, from `POST /ads/pinterest_ads/media` (image) or `GET /ads/pinterest_ads/library`. */
+  pin_id?: string;
+  /** `format: video` only: a video from `POST /ads/pinterest_ads/media`, once `GET /ads/pinterest_ads/videos/{id}` says `ready`. Only a video this account delivered: any other id answers `404 ads_object_not_found`, on the create and on the validation. */
+  video_id?: string;
+  /** The cover of the new video Pin: a public JPEG or PNG address. */
+  cover_image_url?: string;
+  /** The cover of the new video Pin: the frame at these seconds into the video (past the end, the last frame). */
+  cover_frame_time?: number;
+  /** The new video Pin's title, shown with the ad. */
+  title?: string;
+  /** The new video Pin's description. */
+  description?: string;
+}
+
+/** Pinterest Ads ad groups only: the audience, the placement and the bid. The place is `targeting.countries` or `pinterest_ads.regions`, at least one. The budget and the schedule are the campaign's. Values in `GET /ads/options`. */
+export interface AdsPinterestAdsetInput {
+  /** Regions by Pinterest code (`US-CA`), from `GET /ads/targeting/search?type=geo`. Summed with `targeting.countries`. */
+  regions?: string[];
+  /** Languages by two-letter code, from `GET /ads/targeting/search?type=language`. */
+  locales?: string[];
+  /** Interests, from `GET /ads/targeting/search?type=interest`. */
+  interest_ids?: string[];
+  /** Audiences of the account to reach, from `GET /ads/audiences`. One that is not the account's answers `404 ads_object_not_found`. */
+  audience_ids?: string[];
+  /** Audiences to leave out, from `GET /ads/audiences`. */
+  excluded_audience_ids?: string[];
+  /** `automatic` (default) or `max_bid`, which needs `bid_amount`. `video_views` campaigns take `automatic` only, and no `bid_amount`: anything else answers `422`. */
+  bid_strategy?: "automatic" | "max_bid";
+  /** The maximum bid in the account's currency: for a click on `traffic`, for a thousand impressions on `reach`. */
+  bid_amount?: number;
+  placement_group?: "all" | "search" | "browse" | "other";
+}
+
+/** A new Pinterest Ads campaign. It always carries the budget and the schedule its ad groups share (CBO), so the ad groups take none: an ad group that brings a `budget` or `schedule` answers `409 budget_level_mismatch`. The budget is `budget` on the level above; a lifetime budget needs `schedule.end`. */
+export interface AdsPinterestCampaignInput {
+  /** `traffic` (clicks to a site): Pinterest's CONSIDERATION objective. `reach` (impressions): AWARENESS. `video_views` (completed views of a video): VIDEO_COMPLETION, which Pinterest offers in place of VIDEO_VIEW, retired on 2025-05-27; it promotes video Pins only and bids automatically only. All three share the budget among the ad groups (CBO). It does not change afterwards. */
+  objective: "traffic" | "reach" | "video_views";
+  /** When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget). */
+  schedule?: AdsPinterestCampaignInputSchedule;
+}
+
+/** When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget). */
+export interface AdsPinterestCampaignInputSchedule {
+  start?: string | null;
+  end?: string | null;
 }
 
 /** The ad on a TikTok Ads connection: one video with its cover image, running as one of the account's identities. TikTok has no image ads on its own placement. */
@@ -784,12 +1220,12 @@ export interface AdsTreeRequest {
   name: string;
   /** The tree's final state. Everything is created paused and activated in the last step. */
   status?: "active" | "paused";
-  /** `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. */
+  /** `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required. */
   campaign?: AdsTreeRequestCampaignVariant1 | AdsTreeRequestCampaignVariant2;
   /** `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the ad, `{"name": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless… */
   adset: AdsTreeRequestAdsetVariant1 | AdsTreeRequestAdsetVariant2;
-  /** `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads. */
-  ad: AdsAdInput | AdsGoogleAdInput | AdsTikTokAdInput;
+  /** `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads. */
+  ad: AdsAdInput | AdsGoogleAdInput | AdsTikTokAdInput | AdsChatgptAdInput | AdsLinkedInAdInput | AdsPinterestAdInput;
 }
 
 export interface AdsTreeRequestAdsetVariant1 {
@@ -804,6 +1240,9 @@ export interface AdsTreeRequestAdsetVariant2 {
   targeting?: AdsTreeRequestAdsetVariant2Targeting;
   facebook_ads?: AdsTreeRequestAdsetVariant2FacebookAds;
   tiktok_ads?: AdsTikTokAdsetInput;
+  chatgpt_ads?: AdsChatgptAdsetInput;
+  linkedin_ads?: AdsLinkedInAdsetInput;
+  pinterest_ads?: AdsPinterestAdsetInput;
 }
 
 export interface AdsTreeRequestAdsetVariant2FacebookAds {
@@ -857,11 +1296,14 @@ export interface AdsTreeRequestCampaignVariant1 {
 }
 
 export interface AdsTreeRequestCampaignVariant2 {
+  /** On LinkedIn Ads, the name of a campaign group goes up to 200 characters. */
   name?: string;
   budget?: AdsBudgetInput | null;
   facebook_ads?: AdsTreeRequestCampaignVariant2FacebookAds;
   google_adwords?: AdsGoogleCampaignInput;
   tiktok_ads?: AdsTikTokCampaignInput;
+  chatgpt_ads?: AdsChatgptCampaignInput;
+  pinterest_ads?: AdsPinterestCampaignInput;
 }
 
 export interface AdsTreeRequestCampaignVariant2FacebookAds {
@@ -879,7 +1321,7 @@ export interface AdsValidation {
 
 export interface AdsValidationData {
   results?: AdsValidationDataResultsItem[];
-  /** `false` on TikTok Ads, which has no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run. */
+  /** `false` on TikTok Ads and LinkedIn Ads and Pinterest Ads, which have no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run. */
   integration_dry_run?: boolean;
 }
 
@@ -1045,6 +1487,9 @@ export interface CreateAdsAdsetParams {
   targeting?: CreateAdsAdsetParamsTargeting;
   facebook_ads?: CreateAdsAdsetParamsFacebookAds;
   tiktok_ads?: AdsTikTokAdsetInput;
+  chatgpt_ads?: AdsChatgptAdsetInput;
+  linkedin_ads?: AdsLinkedInAdsetInput;
+  pinterest_ads?: AdsPinterestAdsetInput;
 }
 
 export interface CreateAdsAdsetParamsFacebookAds {
@@ -1106,6 +1551,8 @@ export interface CreateAdsCampaignParams {
   facebook_ads?: CreateAdsCampaignParamsFacebookAds;
   google_adwords?: AdsGoogleCampaignInput;
   tiktok_ads?: AdsTikTokCampaignInput;
+  chatgpt_ads?: AdsChatgptCampaignInput;
+  pinterest_ads?: AdsPinterestCampaignInput;
 }
 
 export interface CreateAdsCampaignParamsFacebookAds {
@@ -1144,12 +1591,12 @@ export interface CreateAdsParams {
   name: string;
   /** The tree's final state. Everything is created paused and activated in the last step. */
   status?: "active" | "paused";
-  /** `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. */
+  /** `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required. */
   campaign?: CreateAdsParamsCampaignVariant1 | CreateAdsParamsCampaignVariant2;
   /** `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the ad, `{"name": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless… */
   adset: CreateAdsParamsAdsetVariant1 | CreateAdsParamsAdsetVariant2;
-  /** `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads. */
-  ad: AdsAdInput | AdsGoogleAdInput | AdsTikTokAdInput;
+  /** `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads. */
+  ad: AdsAdInput | AdsGoogleAdInput | AdsTikTokAdInput | AdsChatgptAdInput | AdsLinkedInAdInput | AdsPinterestAdInput;
 }
 
 export interface CreateAdsParamsAdsetVariant1 {
@@ -1164,6 +1611,9 @@ export interface CreateAdsParamsAdsetVariant2 {
   targeting?: CreateAdsParamsAdsetVariant2Targeting;
   facebook_ads?: CreateAdsParamsAdsetVariant2FacebookAds;
   tiktok_ads?: AdsTikTokAdsetInput;
+  chatgpt_ads?: AdsChatgptAdsetInput;
+  linkedin_ads?: AdsLinkedInAdsetInput;
+  pinterest_ads?: AdsPinterestAdsetInput;
 }
 
 export interface CreateAdsParamsAdsetVariant2FacebookAds {
@@ -1217,11 +1667,14 @@ export interface CreateAdsParamsCampaignVariant1 {
 }
 
 export interface CreateAdsParamsCampaignVariant2 {
+  /** On LinkedIn Ads, the name of a campaign group goes up to 200 characters. */
   name?: string;
   budget?: AdsBudgetInput | null;
   facebook_ads?: CreateAdsParamsCampaignVariant2FacebookAds;
   google_adwords?: AdsGoogleCampaignInput;
   tiktok_ads?: AdsTikTokCampaignInput;
+  chatgpt_ads?: AdsChatgptCampaignInput;
+  pinterest_ads?: AdsPinterestCampaignInput;
 }
 
 export interface CreateAdsParamsCampaignVariant2FacebookAds {
@@ -1312,11 +1765,11 @@ export interface CreateMediaResponse {
 export type CreateMerchantCredentialParams = CreateMerchantCredentialParamsBodyVariant1 | MerchantLlmCredentialInput;
 
 export interface CreateMerchantCredentialParamsBodyVariant1 {
-  /** Your Meta app's App ID; for `instagram`, the Instagram app's. */
+  /** Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's). */
   client_id: string;
-  /** Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned. */
+  /** Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned. */
   client_secret: string;
-  /** Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`. */
+  /** Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`. */
   redirect_url?: string | null;
   /** Replaces the entire list of permissions requested at consent, including publishing ones. If blank, the default list applies. */
   scopes?: string[] | null;
@@ -1338,6 +1791,23 @@ export interface CreatePinterestBoardParams {
 
 export interface CreatePinterestBoardResponse {
   board: PostsPinterestBoard;
+}
+
+export interface CreatePinterestBoardSectionParams {
+  /** The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`. */
+  customer_integration?: string;
+  /** Required without `customer_integration`. */
+  source_name?: string;
+  name: string;
+}
+
+export interface CreatePinterestBoardSectionResponse {
+  section: CreatePinterestBoardSectionResponseSection;
+}
+
+export interface CreatePinterestBoardSectionResponseSection {
+  id: string;
+  name: string;
 }
 
 export interface CreatePostParams {
@@ -1362,7 +1832,7 @@ export interface CreatePostParams {
   threads?: CreatePostParamsThreads;
   /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
   linkedin?: CreatePostParamsLinkedin;
-  /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
+  /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
   pinterest?: CreatePostParamsPinterest;
   /** YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refuses it, the Short stays published with the frame YouTube picks. */
   youtube?: CreatePostParamsYoutube;
@@ -1447,12 +1917,15 @@ export interface CreatePostParamsMediaItemUserTagsItem {
   y?: number;
 }
 
-/** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
+/** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
 export interface CreatePostParamsPinterest {
   board_id?: string;
   board_section_id?: string;
   title?: string;
   link?: string;
+  cover_url?: string;
+  /** Declares to Pinterest that the content was generated or modified with AI. */
+  is_ai_generated?: boolean;
 }
 
 /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment` and `text_attachment` go on a text post only, and not together. */
@@ -1617,8 +2090,16 @@ export interface CreativeLibraryItem {
   asset_id?: string;
   /** TikTok Ads: the image id, for `ad.tiktok_ads.cover_image_id`. */
   image_id?: string;
+  /** LinkedIn Ads: the image urn, for `ad.linkedin_ads.image_urn`. */
+  image_urn?: string;
+  /** LinkedIn Ads: the video urn, for `ad.linkedin_ads.video_urn`. */
+  video_urn?: string;
   /** Google Ads: the YouTube video id. TikTok Ads: the video id, for `ad.tiktok_ads.video_id`. */
   video_id?: string;
+  /** Pinterest Ads: the Pin id, for `ad.pinterest_ads.pin_id`. */
+  pin_id?: string;
+  /** Pinterest Ads: the Pin was made for ads and is on no board. */
+  is_ad_only?: boolean;
 }
 
 /** A custom conversion. The `id` goes in `adset.facebook_ads.promoted_object.custom_conversion_id`. */
@@ -1862,6 +2343,16 @@ export interface DeliverAdsMediaResponseData {
   id?: string;
 }
 
+export interface DeliverChatgptAdsMediaParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  /** Only `image` is delivered; `video` is accepted by the request and refused with `422 ads_unsupported_operation`. */
+  type: "image" | "video";
+  /** Public https address. */
+  url: string;
+  name?: string;
+}
+
 export interface DeliverGoogleAdsMediaParams {
   /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
   customer_integration: string;
@@ -1885,6 +2376,54 @@ export interface DeliverGoogleAdsMediaResponseData {
   asset_id?: string;
   /** Imported YouTube videos only. */
   video_id?: string;
+}
+
+export interface DeliverLinkedInAdsMediaParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  type: "image" | "video";
+  /** Public https address of a JPEG or PNG image, or of an MP4 video. */
+  url: string;
+  /** Name in the account's library. Without it, the file name in the URL. */
+  name?: string;
+}
+
+export interface DeliverLinkedInAdsMediaResponse {
+  data: DeliverLinkedInAdsMediaResponseData;
+}
+
+export interface DeliverLinkedInAdsMediaResponseData {
+  type: "image" | "video";
+  /** `ready` for an image; `processing` for a video, until `GET /ads/linkedin_ads/videos/{id}` says otherwise. */
+  status: "ready" | "processing";
+  /** What `ad.linkedin_ads.image_urn` names the image by. */
+  image_urn?: string;
+  /** What `ad.linkedin_ads.video_urn` and `GET /ads/linkedin_ads/videos/{id}` name the video by. */
+  video_urn?: string;
+}
+
+export interface DeliverPinterestAdsMediaParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  /** `image` becomes a Pin now; `video` is processed by Pinterest before an ad can name it. */
+  type: "image" | "video";
+  /** Public https address. Image: JPEG or PNG. Video: MP4, MOV or M4V, up to 2 GB, 4 s to 15 min (Pinterest's ad video specs), and the host must send its size. */
+  url: string;
+  /** Image: the Pin's title (100 characters at most are kept). Without it, the file name in the URL. Video: kept on the operation only; the Pin's title comes with the ad. */
+  name?: string;
+}
+
+export interface DeliverPinterestAdsMediaResponse {
+  data: DeliverPinterestAdsMediaResponseData;
+}
+
+export interface DeliverPinterestAdsMediaResponseData {
+  type: "image" | "video";
+  status: "ready" | "processing";
+  /** Image: what `ad.pinterest_ads.pin_id` names it by, the ad-only Pin made from it. */
+  pin_id?: string;
+  /** Video: Pinterest's media id, for `GET /ads/pinterest_ads/videos/{id}` and `ad.pinterest_ads.video_id`. */
+  id?: string;
 }
 
 export interface DeliverTikTokAdsMediaParams {
@@ -2036,7 +2575,19 @@ export interface GetAdsCampaignResponse {
 }
 
 export interface GetAdsOptionsParams {
-  integration_slug: "facebook_ads" | "google_adwords" | "tiktok_ads";
+  integration_slug: "facebook_ads" | "google_adwords" | "tiktok_ads" | "chatgpt_ads" | "linkedin_ads" | "pinterest_ads";
+}
+
+export interface GetChatgptAdsAccountParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  /** Bypasses the cache and fetches from the integration. */
+  refresh?: boolean;
+}
+
+export interface GetChatgptAdsAccountResponse {
+  data: AdsChatgptAccount;
+  meta: DiscoveryListMeta;
 }
 
 export interface GetCustomerIntegrationResponse {
@@ -2088,8 +2639,15 @@ export interface GetMetricsAsyncParams {
   client_timezone?: string;
   /** Up to 50 items per request (15 on trial), unless the account has its own limit. The 422 states the limit in effect. Split larger reads into several requests. */
   metrics: MetricRequestItem[];
-  /** Must be http or https and point to a public address. Private IPs, loopback, and link-local are refused. */
-  metrics_webhook_url: string;
+  /** Deprecated: leave it out. When sent, it must be the URL of an active webhook endpoint of the account that listens to `metrics.completed`. */
+  metrics_webhook_url?: string;
+}
+
+export interface GetMetricsAsyncResponse {
+  success: boolean;
+  message: string;
+  /** Identifies this request. It comes back as `data.object.request_id` in `metrics.completed` or `metrics.failed`. */
+  request_id: string;
 }
 
 export interface GetMetricsParams {
@@ -2567,6 +3125,39 @@ export interface ListIntegrationsResponse {
   data: Integration[];
 }
 
+export interface ListLinkedInAdsCreativeLibraryParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  type: "image" | "video";
+  /** Cursor from the previous page. */
+  after?: string;
+  limit?: number;
+  /** Bypasses the cache and fetches from the integration. */
+  refresh?: boolean;
+}
+
+export interface ListLinkedInAdsCreativeLibraryResponse {
+  data: CreativeLibraryItem[];
+  paging: ListLinkedInAdsCreativeLibraryResponsePaging;
+  meta: DiscoveryListMeta;
+}
+
+export interface ListLinkedInAdsCreativeLibraryResponsePaging {
+  after?: string | null;
+}
+
+export interface ListLinkedInAdsOrganizationsParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  /** Bypasses the cache and fetches from the integration. */
+  refresh?: boolean;
+}
+
+export interface ListLinkedInAdsOrganizationsResponse {
+  data: AdsOrganization[];
+  meta: DiscoveryListMeta;
+}
+
 export interface ListMediaParams {
   status?: "uploading" | "ready";
   per_page?: number;
@@ -2713,6 +3304,27 @@ export interface ListMetricDefinitionsResponseMeta {
   integration_slug: string;
   language: string;
   setup: MetricDefinitionsSetup;
+}
+
+export interface ListPinterestAdsCreativeLibraryParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+  type: "image" | "video";
+  /** Cursor from the previous page. */
+  after?: string;
+  limit?: number;
+  /** Bypasses the cache and fetches from the integration. */
+  refresh?: boolean;
+}
+
+export interface ListPinterestAdsCreativeLibraryResponse {
+  data: CreativeLibraryItem[];
+  paging: ListPinterestAdsCreativeLibraryResponsePaging;
+  meta: DiscoveryListMeta;
+}
+
+export interface ListPinterestAdsCreativeLibraryResponsePaging {
+  after?: string | null;
 }
 
 export interface ListPinterestBoardSectionsParams {
@@ -3077,7 +3689,7 @@ export interface MediaMediaUpload {
   expires_at: string;
 }
 
-/** The merchant's Meta app for an integration. The `client_secret` never leaves here. */
+/** The merchant's own OAuth app for an integration. The `client_secret` never leaves here. */
 export interface MerchantCredential {
   /** The integration slug: `facebook_ads`, `facebook`, `instagram_business`, `instagram`, or that of an OAuth toolkit. */
   integration: string;
@@ -3086,7 +3698,7 @@ export interface MerchantCredential {
   redirect_url?: string | null;
   /** The permission list that replaces the default one. Null: the default applies. */
   scopes?: string[] | null;
-  /** The address that must be in the Meta app's "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings". */
+  /** The address to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings"). */
   callback_url: string;
   /** Active connections issued by this app. */
   active_connections: number;
@@ -3290,7 +3902,7 @@ export interface MetricsRequest {
 /** The other 422 envelope, used by the metrics endpoints' refusals. */
 export interface MetricsValidationError {
   message: string;
-  /** Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit` or `trial_metrics_limit`. */
+  /** Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`. */
   error_code: string;
   /** Context of the refusal. For an expired connection, carries `integration_status`. */
   extra?: Record<string, unknown> | null;
@@ -3417,7 +4029,7 @@ export interface PostsCreateRequest {
   threads?: PostsCreateRequestThreads;
   /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
   linkedin?: PostsCreateRequestLinkedin;
-  /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
+  /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
   pinterest?: PostsCreateRequestPinterest;
   /** YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refuses it, the Short stays published with the frame YouTube picks. */
   youtube?: PostsCreateRequestYoutube;
@@ -3502,12 +4114,15 @@ export interface PostsCreateRequestMediaItemUserTagsItem {
   y?: number;
 }
 
-/** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
+/** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
 export interface PostsCreateRequestPinterest {
   board_id?: string;
   board_section_id?: string;
   title?: string;
   link?: string;
+  cover_url?: string;
+  /** Declares to Pinterest that the content was generated or modified with AI. */
+  is_ai_generated?: boolean;
 }
 
 /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment` and `text_attachment` go on a text post only, and not together. */
@@ -3662,7 +4277,7 @@ export interface PostsPost {
   threads?: PostsPostThreads | null;
   /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
   linkedin?: PostsPostLinkedin | null;
-  /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
+  /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
   pinterest?: PostsPostPinterest | null;
   /** YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refuses it, the Short stays published with the frame YouTube picks. */
   youtube?: PostsPostYoutube | null;
@@ -3733,12 +4348,15 @@ export interface PostsPostLinkedin {
   title?: string;
 }
 
-/** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
+/** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
 export interface PostsPostPinterest {
   board_id?: string;
   board_section_id?: string;
   title?: string;
   link?: string;
+  cover_url?: string;
+  /** Declares to Pinterest that the content was generated or modified with AI. */
+  is_ai_generated?: boolean;
 }
 
 /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment` and `text_attachment` go on a text post only, and not together. */
@@ -3870,11 +4488,11 @@ export interface RedeliverWebhookDeliveryResponse {
 export type ReplaceMerchantCredentialParams = ReplaceMerchantCredentialParamsBodyVariant1 | MerchantLlmCredentialInput;
 
 export interface ReplaceMerchantCredentialParamsBodyVariant1 {
-  /** Your Meta app's App ID; for `instagram`, the Instagram app's. */
+  /** Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's). */
   client_id: string;
-  /** Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned. */
+  /** Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned. */
   client_secret: string;
-  /** Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`. */
+  /** Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`. */
   redirect_url?: string | null;
   /** Replaces the entire list of permissions requested at consent, including publishing ones. If blank, the default list applies. */
   scopes?: string[] | null;
@@ -3899,11 +4517,11 @@ export interface RotateWebhookEndpointSecretResponse {
 export interface SearchAdsTargetingParams {
   /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
   customer_integration: string;
-  /** Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`. */
+  /** Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`. ChatGPT Ads: `geo` (regions and markets, for `ad.chatgpt_ads` campaign `location_ids`). LinkedIn Ads: `geo`. Pinterest Ads: `geo` (regions like `US-CA`), `interest`, `language`. */
   type: "interest" | "geo" | "behavior" | "language";
   /** Required for `interest` and `geo`. */
   q?: string;
-  /** Only takes effect on `geo`. */
+  /** Only takes effect on `geo`. LinkedIn Ads has no country filter and refuses it (`422`). */
   country_code?: string;
   limit?: number;
   /** Bypasses the cache and fetches from the integration. */
@@ -3948,6 +4566,22 @@ export interface ShowGoogleAdsVideoResponseData {
   video_id?: string | null;
 }
 
+export interface ShowLinkedInAdsVideoParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+}
+
+export interface ShowLinkedInAdsVideoResponse {
+  data: ShowLinkedInAdsVideoResponseData;
+}
+
+export interface ShowLinkedInAdsVideoResponseData {
+  id: string;
+  video_urn?: string;
+  status: "processing" | "ready" | "failed";
+  thumbnail_url: string | null;
+}
+
 export interface ShowMediaResponse {
   media: MediaMedia;
 }
@@ -3955,6 +4589,21 @@ export interface ShowMediaResponse {
 export interface ShowMediaUploadResponse {
   media: MediaMedia;
   received_parts: number[];
+}
+
+export interface ShowPinterestAdsVideoParams {
+  /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
+  customer_integration: string;
+}
+
+export interface ShowPinterestAdsVideoResponse {
+  data: ShowPinterestAdsVideoResponseData;
+}
+
+export interface ShowPinterestAdsVideoResponseData {
+  id: string;
+  status: "processing" | "ready" | "failed";
+  thumbnail_url: string | null;
 }
 
 export interface ShowPostResponse {
@@ -4235,6 +4884,8 @@ export interface UpdateAdResponse {
 export interface UpdateAdsAdsetParams {
   /** The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored. */
   customer_integration: string;
+  /** ChatGPT Ads only. The bid, in the account's currency per billing event. */
+  chatgpt_ads?: UpdateAdsAdsetParamsChatgptAds;
   name?: string;
   status?: "active" | "paused";
   budget?: AdsBudgetInput | null;
@@ -4242,6 +4893,13 @@ export interface UpdateAdsAdsetParams {
   /** What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. */
   targeting?: UpdateAdsAdsetParamsTargeting;
   facebook_ads?: UpdateAdsAdsetParamsFacebookAds;
+}
+
+/** ChatGPT Ads only. The bid, in the account's currency per billing event. */
+export interface UpdateAdsAdsetParamsChatgptAds {
+  bid_strategy?: "fixed_bid" | "maximize_clicks";
+  /** Not with `maximize_clicks`. */
+  bid_amount?: number;
 }
 
 export interface UpdateAdsAdsetParamsFacebookAds {
@@ -4370,12 +5028,12 @@ export interface ValidateAdsParams {
   name: string;
   /** The tree's final state. Everything is created paused and activated in the last step. */
   status?: "active" | "paused";
-  /** `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. */
+  /** `{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required. */
   campaign?: ValidateAdsParamsCampaignVariant1 | ValidateAdsParamsCampaignVariant2;
   /** `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the ad, `{"name": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless… */
   adset: ValidateAdsParamsAdsetVariant1 | ValidateAdsParamsAdsetVariant2;
-  /** `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads. */
-  ad: AdsAdInput | AdsGoogleAdInput | AdsTikTokAdInput;
+  /** `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads. */
+  ad: AdsAdInput | AdsGoogleAdInput | AdsTikTokAdInput | AdsChatgptAdInput | AdsLinkedInAdInput | AdsPinterestAdInput;
 }
 
 export interface ValidateAdsParamsAdsetVariant1 {
@@ -4390,6 +5048,9 @@ export interface ValidateAdsParamsAdsetVariant2 {
   targeting?: ValidateAdsParamsAdsetVariant2Targeting;
   facebook_ads?: ValidateAdsParamsAdsetVariant2FacebookAds;
   tiktok_ads?: AdsTikTokAdsetInput;
+  chatgpt_ads?: AdsChatgptAdsetInput;
+  linkedin_ads?: AdsLinkedInAdsetInput;
+  pinterest_ads?: AdsPinterestAdsetInput;
 }
 
 export interface ValidateAdsParamsAdsetVariant2FacebookAds {
@@ -4443,11 +5104,14 @@ export interface ValidateAdsParamsCampaignVariant1 {
 }
 
 export interface ValidateAdsParamsCampaignVariant2 {
+  /** On LinkedIn Ads, the name of a campaign group goes up to 200 characters. */
   name?: string;
   budget?: AdsBudgetInput | null;
   facebook_ads?: ValidateAdsParamsCampaignVariant2FacebookAds;
   google_adwords?: AdsGoogleCampaignInput;
   tiktok_ads?: AdsTikTokCampaignInput;
+  chatgpt_ads?: AdsChatgptCampaignInput;
+  pinterest_ads?: AdsPinterestCampaignInput;
 }
 
 export interface ValidateAdsParamsCampaignVariant2FacebookAds {
@@ -4511,7 +5175,7 @@ export interface WebhookEndpoint {
   secret?: string;
 }
 
-/** The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event. */
+/** The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event. On `metrics.completed` and `metrics.failed` it is the answer to an async metrics request (see those events). */
 export interface WebhookEvent {
   /** With the `evt_` prefix. Stable across resends: use it to deduplicate. */
   id: string;
@@ -4530,12 +5194,12 @@ export interface WebhookEventData {
   object: Record<string, unknown> | null;
   /** On `customer_integration.status_updated`: the previous `status`. */
   previous_attributes?: Record<string, unknown>;
-  /** On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform. */
+  /** On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform. On `metrics.failed`: why the collection failed, as `message` and `type`. */
   error?: Record<string, unknown>;
 }
 
 /** An event type. The exact list your account can subscribe to comes in `available_events`, in `GET /webhooks/endpoints`. */
-export type WebhookEventType = "post.published" | "post.partially_published" | "post.failed" | "customer_integration.status_updated" | "customer_integration.deleted" | "integration_session.oauth_started" | "integration_session.oauth_saved" | "integration_session.completed";
+export type WebhookEventType = "post.published" | "post.partially_published" | "post.failed" | "customer_integration.status_updated" | "customer_integration.deleted" | "integration_session.oauth_started" | "integration_session.oauth_saved" | "integration_session.completed" | "metrics.completed" | "metrics.failed";
 
 /** An address in your account that receives events. `merchant_id` and the URL's deduplication key never leave here. */
 export interface WebhookSubscription {
@@ -4548,4 +5212,4 @@ export interface WebhookSubscription {
 }
 
 /** Every webhook event type, as `WebhookEvent.type` carries it. */
-export const WEBHOOK_EVENT_TYPES = ["post.published","post.partially_published","post.failed","customer_integration.status_updated","customer_integration.deleted","integration_session.oauth_started","integration_session.oauth_saved","integration_session.completed"] as const;
+export const WEBHOOK_EVENT_TYPES = ["post.published","post.partially_published","post.failed","customer_integration.status_updated","customer_integration.deleted","integration_session.oauth_started","integration_session.oauth_saved","integration_session.completed","metrics.completed","metrics.failed"] as const;

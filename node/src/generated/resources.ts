@@ -10,6 +10,7 @@ import type {
   AdsAd,
   AdsAdset,
   AdsCampaign,
+  AdsChatgptMediaResponse,
   AdsDeleted,
   AdsOptions,
   AdsValidation,
@@ -38,6 +39,8 @@ import type {
   CreateMerchantCredentialResponse,
   CreatePinterestBoardParams,
   CreatePinterestBoardResponse,
+  CreatePinterestBoardSectionParams,
+  CreatePinterestBoardSectionResponse,
   CreatePostParams,
   CreatePostResponse,
   CreateSharedIntegrationSessionParams,
@@ -57,8 +60,13 @@ import type {
   DeleteWebhookEndpointResponse,
   DeliverAdsMediaParams,
   DeliverAdsMediaResponse,
+  DeliverChatgptAdsMediaParams,
   DeliverGoogleAdsMediaParams,
   DeliverGoogleAdsMediaResponse,
+  DeliverLinkedInAdsMediaParams,
+  DeliverLinkedInAdsMediaResponse,
+  DeliverPinterestAdsMediaParams,
+  DeliverPinterestAdsMediaResponse,
   DeliverTikTokAdsMediaParams,
   DeliverTikTokAdsMediaResponse,
   DuplicateAdParams,
@@ -76,6 +84,8 @@ import type {
   GetAdsCampaignParams,
   GetAdsCampaignResponse,
   GetAdsOptionsParams,
+  GetChatgptAdsAccountParams,
+  GetChatgptAdsAccountResponse,
   GetCustomerIntegrationResponse,
   GetCustomerResponse,
   GetCustomerSettingsResponse,
@@ -85,6 +95,7 @@ import type {
   GetMerchantStatsResponse,
   GetMerchantToolExecutionResponse,
   GetMetricsAsyncParams,
+  GetMetricsAsyncResponse,
   GetMetricsParams,
   GetMetricsResponse,
   GetTikTokCreatorInfoParams,
@@ -132,6 +143,10 @@ import type {
   ListInstagramAudiosResponse,
   ListInstagramAudiosResponseAudiosItem,
   ListIntegrationsResponse,
+  ListLinkedInAdsCreativeLibraryParams,
+  ListLinkedInAdsCreativeLibraryResponse,
+  ListLinkedInAdsOrganizationsParams,
+  ListLinkedInAdsOrganizationsResponse,
   ListMediaParams,
   ListMediaResponse,
   ListMerchantAdsAdsetsParams,
@@ -148,6 +163,8 @@ import type {
   ListMerchantToolExecutionsResponse,
   ListMetricDefinitionsParams,
   ListMetricDefinitionsResponse,
+  ListPinterestAdsCreativeLibraryParams,
+  ListPinterestAdsCreativeLibraryResponse,
   ListPinterestBoardSectionsParams,
   ListPinterestBoardSectionsResponse,
   ListPinterestBoardsParams,
@@ -188,8 +205,12 @@ import type {
   ShowAdsVideoResponse,
   ShowGoogleAdsVideoParams,
   ShowGoogleAdsVideoResponse,
+  ShowLinkedInAdsVideoParams,
+  ShowLinkedInAdsVideoResponse,
   ShowMediaResponse,
   ShowMediaUploadResponse,
+  ShowPinterestAdsVideoParams,
+  ShowPinterestAdsVideoResponse,
   ShowPostResponse,
   ShowTikTokAdsVideoParams,
   ShowTikTokAdsVideoResponse,
@@ -252,12 +273,12 @@ export class Merchant extends APIResource {
   }
 }
 
-/** Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to `facebook_ads`, `facebook` and `instagram_business` (Facebook Login, with the Meta app's App ID and App Secret) and to `instagram` (Instagram Login, with the Instagram app's App ID and App Secret). */
+/** Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to the Meta integrations (`facebook_ads`, `facebook` and `instagram_business` with Facebook Login and the Meta app's App ID and App Secret; `instagram` with Instagram Login and the Instagram app's), to the other native integrations whose login is OAuth with a client id and secret (LinkedIn, Google, Ti… */
 export class MerchantCredentials extends APIResource {
   /**
    * Shows the credential of an integration or toolkit
    *
-   * The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
+   * The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
    *
    * GET /merchants/credentials/{integration_slug}
    */
@@ -266,9 +287,9 @@ export class MerchantCredentials extends APIResource {
   }
 
   /**
-   * Registers your app for a Meta integration or an OAuth toolkit
+   * Registers your app for a native integration or an OAuth toolkit
    *
-   * From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connectio…
+   * From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business login settings"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list…
    *
    * POST /merchants/credentials/{integration_slug}
    */
@@ -279,7 +300,7 @@ export class MerchantCredentials extends APIResource {
   /**
    * Replaces the credential of an integration or toolkit
    *
-   * Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
+   * Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
    *
    * PUT /merchants/credentials/{integration_slug}
    */
@@ -375,7 +396,7 @@ export class Customers extends APIResource {
   /**
    * Removes a customer and their connections
    *
-   * Irreversible, and cascades to the connections. That customer's token stops working.
+   * Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.
    *
    * DELETE /customers/{uuid}
    */
@@ -531,12 +552,12 @@ export class Metrics extends APIResource {
   /**
    * Requests metrics and receives them by webhook
    *
-   * Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.
+   * Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.
    *
    * POST /metrics/get-data-async
    */
-  getMetricsAsync(params: GetMetricsAsyncParams, options?: RequestOptions): APIPromise<SuccessMessage> {
-    return this._client.request<SuccessMessage>({ method: "POST", path: "/metrics/get-data-async", query: [], body: "json", idempotency: null, auth: true, customerToken: true }, {}, params, options);
+  getMetricsAsync(params: GetMetricsAsyncParams, options?: RequestOptions): APIPromise<GetMetricsAsyncResponse> {
+    return this._client.request<GetMetricsAsyncResponse>({ method: "POST", path: "/metrics/get-data-async", query: [], body: "json", idempotency: null, auth: true, customerToken: true }, {}, params, options);
   }
 }
 
@@ -1023,6 +1044,93 @@ export class Ads extends APIResource {
   }
 
   /**
+   * Delivers an image or a video to the Pinterest Ads account
+   *
+   * Pinterest ads promote a Pin.
+   *
+   * POST /ads/pinterest_ads/media
+   */
+  deliverPinterestAdsMedia(params: DeliverPinterestAdsMediaParams, options?: RequestOptions): APIPromise<DeliverPinterestAdsMediaResponse> {
+    return this._client.request<DeliverPinterestAdsMediaResponse>({ method: "POST", path: "/ads/pinterest_ads/media", query: ["customer_integration"], body: "json", idempotency: "required", auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /**
+   * The Pins of the Pinterest Ads account
+   *
+   * The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.
+   *
+   * GET /ads/pinterest_ads/library
+   */
+  listPinterestAdsCreativeLibrary(params: ListPinterestAdsCreativeLibraryParams, options?: RequestOptions): APIPromise<ListPinterestAdsCreativeLibraryResponse> {
+    return this._client.request<ListPinterestAdsCreativeLibraryResponse>({ method: "GET", path: "/ads/pinterest_ads/library", query: ["customer_integration", "type", "after", "limit", "refresh"], body: null, idempotency: null, auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /** Every item of {@link listPinterestAdsCreativeLibrary}, fetching the next page as you iterate. */
+  listPinterestAdsCreativeLibraryAll(params: ListPinterestAdsCreativeLibraryParams, options?: RequestOptions): AsyncIterable<CreativeLibraryItem> {
+    return paginate<CreativeLibraryItem>({"style":"cursor","param":"after","items":"data","next":["paging","after"]}, (page) => this.listPinterestAdsCreativeLibrary({ ...params, ...page } as ListPinterestAdsCreativeLibraryParams, options), params);
+  }
+
+  /**
+   * The processing of a video delivered to Pinterest Ads
+   *
+   * Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.
+   *
+   * GET /ads/pinterest_ads/videos/{id}
+   */
+  showPinterestAdsVideo(id: string | number, params: ShowPinterestAdsVideoParams, options?: RequestOptions): APIPromise<ShowPinterestAdsVideoResponse> {
+    return this._client.request<ShowPinterestAdsVideoResponse>({ method: "GET", path: "/ads/pinterest_ads/videos/{id}", query: ["customer_integration"], body: null, idempotency: null, auth: true, customerToken: true }, { "id": id }, params, options);
+  }
+
+  /**
+   * Delivers an image or a video to the LinkedIn Ads account
+   *
+   * Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.
+   *
+   * POST /ads/linkedin_ads/media
+   */
+  deliverLinkedInAdsMedia(params: DeliverLinkedInAdsMediaParams, options?: RequestOptions): APIPromise<DeliverLinkedInAdsMediaResponse> {
+    return this._client.request<DeliverLinkedInAdsMediaResponse>({ method: "POST", path: "/ads/linkedin_ads/media", query: ["customer_integration"], body: "json", idempotency: "required", auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /**
+   * The processing of a video delivered to LinkedIn Ads
+   *
+   * Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+   *
+   * GET /ads/linkedin_ads/videos/{id}
+   */
+  showLinkedInAdsVideo(id: string | number, params: ShowLinkedInAdsVideoParams, options?: RequestOptions): APIPromise<ShowLinkedInAdsVideoResponse> {
+    return this._client.request<ShowLinkedInAdsVideoResponse>({ method: "GET", path: "/ads/linkedin_ads/videos/{id}", query: ["customer_integration"], body: null, idempotency: null, auth: true, customerToken: true }, { "id": id }, params, options);
+  }
+
+  /**
+   * The LinkedIn Ads account's image or video library
+   *
+   * The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+   *
+   * GET /ads/linkedin_ads/library
+   */
+  listLinkedInAdsCreativeLibrary(params: ListLinkedInAdsCreativeLibraryParams, options?: RequestOptions): APIPromise<ListLinkedInAdsCreativeLibraryResponse> {
+    return this._client.request<ListLinkedInAdsCreativeLibraryResponse>({ method: "GET", path: "/ads/linkedin_ads/library", query: ["customer_integration", "type", "after", "limit", "refresh"], body: null, idempotency: null, auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /** Every item of {@link listLinkedInAdsCreativeLibrary}, fetching the next page as you iterate. */
+  listLinkedInAdsCreativeLibraryAll(params: ListLinkedInAdsCreativeLibraryParams, options?: RequestOptions): AsyncIterable<CreativeLibraryItem> {
+    return paginate<CreativeLibraryItem>({"style":"cursor","param":"after","items":"data","next":["paging","after"]}, (page) => this.listLinkedInAdsCreativeLibrary({ ...params, ...page } as ListLinkedInAdsCreativeLibraryParams, options), params);
+  }
+
+  /**
+   * The organizations the LinkedIn Ads connection can publish ads as
+   *
+   * The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+   *
+   * GET /ads/linkedin_ads/organizations
+   */
+  listLinkedInAdsOrganizations(params: ListLinkedInAdsOrganizationsParams, options?: RequestOptions): APIPromise<ListLinkedInAdsOrganizationsResponse> {
+    return this._client.request<ListLinkedInAdsOrganizationsResponse>({ method: "GET", path: "/ads/linkedin_ads/organizations", query: ["customer_integration", "refresh"], body: null, idempotency: null, auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /**
    * Delivers a file to the TikTok Ads account
    *
    * Delivers an image or a video to the TikTok Ads account, which fetches it from the address. An image answers its `image_id` at once, for `ad.tiktok_ads.cover_image_id`. A video answers its `id`, which is the `video_id` ads name it by once `GET /ads/tiktok_ads/videos/{id}` says `ready`; TikTok usually takes from 30 seconds to 5 minutes.
@@ -1069,6 +1177,28 @@ export class Ads extends APIResource {
    */
   listTikTokAdsIdentities(params: ListTikTokAdsIdentitiesParams, options?: RequestOptions): APIPromise<ListTikTokAdsIdentitiesResponse> {
     return this._client.request<ListTikTokAdsIdentitiesResponse>({ method: "GET", path: "/ads/tiktok_ads/identities", query: ["customer_integration", "refresh"], body: null, idempotency: null, auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /**
+   * Delivers an image to the ChatGPT Ads account
+   *
+   * Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.
+   *
+   * POST /ads/chatgpt_ads/media
+   */
+  deliverChatgptAdsMedia(params: DeliverChatgptAdsMediaParams, options?: RequestOptions): APIPromise<AdsChatgptMediaResponse> {
+    return this._client.request<AdsChatgptMediaResponse>({ method: "POST", path: "/ads/chatgpt_ads/media", query: ["customer_integration"], body: "json", idempotency: "required", auth: true, customerToken: true }, {}, params, options);
+  }
+
+  /**
+   * The ChatGPT Ads ad account
+   *
+   * The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.
+   *
+   * GET /ads/chatgpt_ads/account
+   */
+  getChatgptAdsAccount(params: GetChatgptAdsAccountParams, options?: RequestOptions): APIPromise<GetChatgptAdsAccountResponse> {
+    return this._client.request<GetChatgptAdsAccountResponse>({ method: "GET", path: "/ads/chatgpt_ads/account", query: ["customer_integration", "refresh"], body: null, idempotency: null, auth: true, customerToken: true }, {}, params, options);
   }
 }
 
@@ -1159,6 +1289,17 @@ export class Posts extends APIResource {
    */
   listPinterestBoardSections(boardId: string | number, params?: ListPinterestBoardSectionsParams, options?: RequestOptions): APIPromise<ListPinterestBoardSectionsResponse> {
     return this._client.request<ListPinterestBoardSectionsResponse>({ method: "GET", path: "/posts/pinterest/boards/{board_id}/sections", query: ["customer_integration", "source_name"], body: null, idempotency: null, auth: true, customerToken: true }, { "board_id": boardId }, params, options);
+  }
+
+  /**
+   * Creates a section in a board
+   *
+   * Creates it on the network and returns the section, without storing anything in Connect.
+   *
+   * POST /posts/pinterest/boards/{board_id}/sections
+   */
+  createPinterestBoardSection(boardId: string | number, params: CreatePinterestBoardSectionParams, options?: RequestOptions): APIPromise<CreatePinterestBoardSectionResponse> {
+    return this._client.request<CreatePinterestBoardSectionResponse>({ method: "POST", path: "/posts/pinterest/boards/{board_id}/sections", query: ["customer_integration"], body: "json", idempotency: null, auth: true, customerToken: true }, { "board_id": boardId }, params, options);
   }
 
   /**
@@ -1647,7 +1788,7 @@ export class Toolkits extends APIResource {
 export abstract class ConnectResources extends BaseClient {
   /** The account that integrates */
   readonly merchant: Merchant = new Merchant(this);
-  /** Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to… */
+  /** Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to… */
   readonly merchantCredentials: MerchantCredentials = new MerchantCredentials(this);
   /** The merchant's customers */
   readonly customers: Customers = new Customers(this);

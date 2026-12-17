@@ -17,6 +17,8 @@ final class WebhookEventType
     public const INTEGRATION_SESSION_OAUTH_STARTED = 'integration_session.oauth_started';
     public const INTEGRATION_SESSION_OAUTH_SAVED = 'integration_session.oauth_saved';
     public const INTEGRATION_SESSION_COMPLETED = 'integration_session.completed';
+    public const METRICS_COMPLETED = 'metrics.completed';
+    public const METRICS_FAILED = 'metrics.failed';
 
     /** @var list<string> */
     public const ALL = [
@@ -28,6 +30,8 @@ final class WebhookEventType
         self::INTEGRATION_SESSION_OAUTH_STARTED,
         self::INTEGRATION_SESSION_OAUTH_SAVED,
         self::INTEGRATION_SESSION_COMPLETED,
+        self::METRICS_COMPLETED,
+        self::METRICS_FAILED,
     ];
 
     private function __construct()

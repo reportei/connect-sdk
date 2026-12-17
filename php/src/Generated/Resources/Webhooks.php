@@ -70,7 +70,7 @@ final class Webhooks extends WebhookHelpers
      *
      * @param array{
      *     url: string,
-     *     events: list<'post.published'|'post.partially_published'|'post.failed'|'customer_integration.status_updated'|'customer_integration.deleted'|'integration_session.oauth_started'|'integration_session.oauth_saved'|'integration_session.completed'>,
+     *     events: list<'post.published'|'post.partially_published'|'post.failed'|'customer_integration.status_updated'|'customer_integration.deleted'|'integration_session.oauth_started'|'integration_session.oauth_saved'|'integration_session.completed'|'metrics.completed'|'metrics.failed'>,
      *     description?: string|null
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
@@ -157,7 +157,7 @@ final class Webhooks extends WebhookHelpers
      *
      * @param array{
      *     url?: string,
-     *     events?: list<'post.published'|'post.partially_published'|'post.failed'|'customer_integration.status_updated'|'customer_integration.deleted'|'integration_session.oauth_started'|'integration_session.oauth_saved'|'integration_session.completed'>,
+     *     events?: list<'post.published'|'post.partially_published'|'post.failed'|'customer_integration.status_updated'|'customer_integration.deleted'|'integration_session.oauth_started'|'integration_session.oauth_saved'|'integration_session.completed'|'metrics.completed'|'metrics.failed'>,
      *     description?: string|null,
      *     active?: bool
      * } $params

@@ -279,7 +279,8 @@ final class Customers extends ApiResource
     /**
      * Removes a customer and their connections
      *
-     * Irreversible, and cascades to the connections. That customer's token stops working.
+     * Irreversible, and cascades to the connections. That customer's token stops working. A customer
+     * with posts, media or ads is not removed.
      *
      * DELETE /customers/{uuid}
      *

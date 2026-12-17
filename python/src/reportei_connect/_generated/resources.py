@@ -17,6 +17,7 @@ from .types import (
     AdsAd,
     AdsAdset,
     AdsCampaign,
+    AdsChatgptMediaResponse,
     AdsDeleted,
     AdsOptions,
     AdsValidation,
@@ -44,6 +45,8 @@ from .types import (
     CreateMerchantCredentialResponse,
     CreatePinterestBoardParams,
     CreatePinterestBoardResponse,
+    CreatePinterestBoardSectionParams,
+    CreatePinterestBoardSectionResponse,
     CreatePostParams,
     CreatePostResponse,
     CreateSharedIntegrationSessionParams,
@@ -63,8 +66,13 @@ from .types import (
     DeleteWebhookEndpointResponse,
     DeliverAdsMediaParams,
     DeliverAdsMediaResponse,
+    DeliverChatgptAdsMediaParams,
     DeliverGoogleAdsMediaParams,
     DeliverGoogleAdsMediaResponse,
+    DeliverLinkedInAdsMediaParams,
+    DeliverLinkedInAdsMediaResponse,
+    DeliverPinterestAdsMediaParams,
+    DeliverPinterestAdsMediaResponse,
     DeliverTikTokAdsMediaParams,
     DeliverTikTokAdsMediaResponse,
     DuplicateAdParams,
@@ -82,6 +90,8 @@ from .types import (
     GetAdsCampaignParams,
     GetAdsCampaignResponse,
     GetAdsOptionsParams,
+    GetChatgptAdsAccountParams,
+    GetChatgptAdsAccountResponse,
     GetCustomerIntegrationResponse,
     GetCustomerResponse,
     GetCustomerSettingsResponse,
@@ -91,6 +101,7 @@ from .types import (
     GetMerchantStatsResponse,
     GetMerchantToolExecutionResponse,
     GetMetricsAsyncParams,
+    GetMetricsAsyncResponse,
     GetMetricsParams,
     GetMetricsResponse,
     GetTikTokCreatorInfoParams,
@@ -138,6 +149,10 @@ from .types import (
     ListInstagramAudiosResponse,
     ListInstagramAudiosResponseAudiosItem,
     ListIntegrationsResponse,
+    ListLinkedInAdsCreativeLibraryParams,
+    ListLinkedInAdsCreativeLibraryResponse,
+    ListLinkedInAdsOrganizationsParams,
+    ListLinkedInAdsOrganizationsResponse,
     ListMediaParams,
     ListMediaResponse,
     ListMerchantAdsAdsetsParams,
@@ -154,6 +169,8 @@ from .types import (
     ListMerchantToolExecutionsResponse,
     ListMetricDefinitionsParams,
     ListMetricDefinitionsResponse,
+    ListPinterestAdsCreativeLibraryParams,
+    ListPinterestAdsCreativeLibraryResponse,
     ListPinterestBoardSectionsParams,
     ListPinterestBoardSectionsResponse,
     ListPinterestBoardsParams,
@@ -193,8 +210,12 @@ from .types import (
     ShowAdsVideoResponse,
     ShowGoogleAdsVideoParams,
     ShowGoogleAdsVideoResponse,
+    ShowLinkedInAdsVideoParams,
+    ShowLinkedInAdsVideoResponse,
     ShowMediaResponse,
     ShowMediaUploadResponse,
+    ShowPinterestAdsVideoParams,
+    ShowPinterestAdsVideoResponse,
     ShowPostResponse,
     ShowTikTokAdsVideoParams,
     ShowTikTokAdsVideoResponse,
@@ -298,11 +319,22 @@ _OP_SEARCH_ADS_TARGETING = OperationSpec("GET", "/ads/targeting/search", query=(
 _OP_LIST_GOOGLE_ADS_CREATIVE_LIBRARY = OperationSpec("GET", "/ads/google_adwords/library", query=("customer_integration", "type", "after", "limit", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
 _PAGES_LIST_GOOGLE_ADS_CREATIVE_LIBRARY = Pagination("cursor", param="after", items="data", next=("paging", "after"))
 _OP_LIST_GOOGLE_ADS_CONVERSION_ACTIONS = OperationSpec("GET", "/ads/google_adwords/conversion-actions", query=("customer_integration", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
+_OP_DELIVER_PINTEREST_ADS_MEDIA = OperationSpec("POST", "/ads/pinterest_ads/media", query=("customer_integration",), body="json", idempotency="required", auth=True, customer_token=True)
+_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY = OperationSpec("GET", "/ads/pinterest_ads/library", query=("customer_integration", "type", "after", "limit", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
+_PAGES_LIST_PINTEREST_ADS_CREATIVE_LIBRARY = Pagination("cursor", param="after", items="data", next=("paging", "after"))
+_OP_SHOW_PINTEREST_ADS_VIDEO = OperationSpec("GET", "/ads/pinterest_ads/videos/{id}", query=("customer_integration",), body=None, idempotency=None, auth=True, customer_token=True)
+_OP_DELIVER_LINKED_IN_ADS_MEDIA = OperationSpec("POST", "/ads/linkedin_ads/media", query=("customer_integration",), body="json", idempotency="required", auth=True, customer_token=True)
+_OP_SHOW_LINKED_IN_ADS_VIDEO = OperationSpec("GET", "/ads/linkedin_ads/videos/{id}", query=("customer_integration",), body=None, idempotency=None, auth=True, customer_token=True)
+_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY = OperationSpec("GET", "/ads/linkedin_ads/library", query=("customer_integration", "type", "after", "limit", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
+_PAGES_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY = Pagination("cursor", param="after", items="data", next=("paging", "after"))
+_OP_LIST_LINKED_IN_ADS_ORGANIZATIONS = OperationSpec("GET", "/ads/linkedin_ads/organizations", query=("customer_integration", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
 _OP_DELIVER_TIK_TOK_ADS_MEDIA = OperationSpec("POST", "/ads/tiktok_ads/media", query=("customer_integration",), body="json", idempotency="required", auth=True, customer_token=True)
 _OP_SHOW_TIK_TOK_ADS_VIDEO = OperationSpec("GET", "/ads/tiktok_ads/videos/{id}", query=("customer_integration",), body=None, idempotency=None, auth=True, customer_token=True)
 _OP_LIST_TIK_TOK_ADS_CREATIVE_LIBRARY = OperationSpec("GET", "/ads/tiktok_ads/library", query=("customer_integration", "type", "after", "limit", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
 _PAGES_LIST_TIK_TOK_ADS_CREATIVE_LIBRARY = Pagination("cursor", param="after", items="data", next=("paging", "after"))
 _OP_LIST_TIK_TOK_ADS_IDENTITIES = OperationSpec("GET", "/ads/tiktok_ads/identities", query=("customer_integration", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
+_OP_DELIVER_CHATGPT_ADS_MEDIA = OperationSpec("POST", "/ads/chatgpt_ads/media", query=("customer_integration",), body="json", idempotency="required", auth=True, customer_token=True)
+_OP_GET_CHATGPT_ADS_ACCOUNT = OperationSpec("GET", "/ads/chatgpt_ads/account", query=("customer_integration", "refresh"), body=None, idempotency=None, auth=True, customer_token=True)
 _OP_LIST_MERCHANT_POSTS = OperationSpec("GET", "/merchants/posts", query=("customer", "customer_integration", "external_reference", "status", "per_page", "page"), body=None, idempotency=None, auth=True, customer_token=False)
 _PAGES_LIST_MERCHANT_POSTS = Pagination("page")
 _OP_LIST_POSTS = OperationSpec("GET", "/posts", query=("customer_integration", "external_reference", "status", "per_page", "page"), body=None, idempotency=None, auth=True, customer_token=True)
@@ -312,6 +344,7 @@ _OP_SHOW_POST = OperationSpec("GET", "/posts/{uuid}", query=(), body=None, idemp
 _OP_LIST_PINTEREST_BOARDS = OperationSpec("GET", "/posts/pinterest/boards", query=("customer_integration", "source_name"), body=None, idempotency=None, auth=True, customer_token=True)
 _OP_CREATE_PINTEREST_BOARD = OperationSpec("POST", "/posts/pinterest/boards", query=("customer_integration",), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_LIST_PINTEREST_BOARD_SECTIONS = OperationSpec("GET", "/posts/pinterest/boards/{board_id}/sections", query=("customer_integration", "source_name"), body=None, idempotency=None, auth=True, customer_token=True)
+_OP_CREATE_PINTEREST_BOARD_SECTION = OperationSpec("POST", "/posts/pinterest/boards/{board_id}/sections", query=("customer_integration",), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_LIST_INSTAGRAM_AUDIOS = OperationSpec("GET", "/posts/instagram/audios", query=("customer_integration", "source_name", "search", "after"), body=None, idempotency=None, auth=True, customer_token=True)
 _PAGES_LIST_INSTAGRAM_AUDIOS = Pagination("cursor", param="after", items="audios", next=("next_cursor",))
 _OP_LIST_YOU_TUBE_CATEGORIES = OperationSpec("GET", "/posts/youtube/categories", query=("customer_integration", "source_name", "region_code", "hl"), body=None, idempotency=None, auth=True, customer_token=True)
@@ -413,7 +446,7 @@ class MerchantCredentialsResourceWithResponse(SyncAPIResource):
     ) -> APIResponse[GetMerchantCredentialResponse]:
         """Shows the credential of an integration or toolkit
 
-        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
+        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
 
         GET /merchants/credentials/{integration_slug}
         """
@@ -427,9 +460,9 @@ class MerchantCredentialsResourceWithResponse(SyncAPIResource):
         request_options: Optional[RequestOptions] = None,
         **params: Any,
     ) -> APIResponse[CreateMerchantCredentialResponse]:
-        """Registers your app for a Meta integration or an OAuth toolkit
+        """Registers your app for a native integration or an OAuth toolkit
 
-        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connectio…
+        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business login settings"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list…
 
         POST /merchants/credentials/{integration_slug}
         """
@@ -445,7 +478,7 @@ class MerchantCredentialsResourceWithResponse(SyncAPIResource):
     ) -> APIResponse[ReplaceMerchantCredentialResponse]:
         """Replaces the credential of an integration or toolkit
 
-        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
+        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
 
         PUT /merchants/credentials/{integration_slug}
         """
@@ -567,7 +600,7 @@ class CustomersResourceWithResponse(SyncAPIResource):
     ) -> APIResponse[SuccessMessage]:
         """Removes a customer and their connections
 
-        Irreversible, and cascades to the connections. That customer's token stops working.
+        Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.
 
         DELETE /customers/{uuid}
         """
@@ -768,10 +801,10 @@ class MetricsResourceWithResponse(SyncAPIResource):
         *,
         request_options: Optional[RequestOptions] = None,
         **params: Unpack[GetMetricsAsyncParams],
-    ) -> APIResponse[SuccessMessage]:
+    ) -> APIResponse[GetMetricsAsyncResponse]:
         """Requests metrics and receives them by webhook
 
-        Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.
+        Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.
 
         POST /metrics/get-data-async
         """
@@ -1371,6 +1404,108 @@ class AdsResourceWithResponse(SyncAPIResource):
         """
         return self._client._request(_OP_LIST_GOOGLE_ADS_CONVERSION_ACTIONS, {}, params, request_options)
 
+    def deliver_pinterest_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverPinterestAdsMediaParams],
+    ) -> APIResponse[DeliverPinterestAdsMediaResponse]:
+        """Delivers an image or a video to the Pinterest Ads account
+
+        Pinterest ads promote a Pin.
+
+        POST /ads/pinterest_ads/media
+        """
+        return self._client._request(_OP_DELIVER_PINTEREST_ADS_MEDIA, {}, params, request_options)
+
+    def list_pinterest_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListPinterestAdsCreativeLibraryParams],
+    ) -> APIResponse[ListPinterestAdsCreativeLibraryResponse]:
+        """The Pins of the Pinterest Ads account
+
+        The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.
+
+        GET /ads/pinterest_ads/library
+        """
+        return self._client._request(_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, {}, params, request_options)
+
+    def show_pinterest_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowPinterestAdsVideoParams],
+    ) -> APIResponse[ShowPinterestAdsVideoResponse]:
+        """The processing of a video delivered to Pinterest Ads
+
+        Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.
+
+        GET /ads/pinterest_ads/videos/{id}
+        """
+        return self._client._request(_OP_SHOW_PINTEREST_ADS_VIDEO, {"id": id}, params, request_options)
+
+    def deliver_linked_in_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverLinkedInAdsMediaParams],
+    ) -> APIResponse[DeliverLinkedInAdsMediaResponse]:
+        """Delivers an image or a video to the LinkedIn Ads account
+
+        Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.
+
+        POST /ads/linkedin_ads/media
+        """
+        return self._client._request(_OP_DELIVER_LINKED_IN_ADS_MEDIA, {}, params, request_options)
+
+    def show_linked_in_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowLinkedInAdsVideoParams],
+    ) -> APIResponse[ShowLinkedInAdsVideoResponse]:
+        """The processing of a video delivered to LinkedIn Ads
+
+        Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+
+        GET /ads/linkedin_ads/videos/{id}
+        """
+        return self._client._request(_OP_SHOW_LINKED_IN_ADS_VIDEO, {"id": id}, params, request_options)
+
+    def list_linked_in_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsCreativeLibraryParams],
+    ) -> APIResponse[ListLinkedInAdsCreativeLibraryResponse]:
+        """The LinkedIn Ads account's image or video library
+
+        The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+
+        GET /ads/linkedin_ads/library
+        """
+        return self._client._request(_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, {}, params, request_options)
+
+    def list_linked_in_ads_organizations(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsOrganizationsParams],
+    ) -> APIResponse[ListLinkedInAdsOrganizationsResponse]:
+        """The organizations the LinkedIn Ads connection can publish ads as
+
+        The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+
+        GET /ads/linkedin_ads/organizations
+        """
+        return self._client._request(_OP_LIST_LINKED_IN_ADS_ORGANIZATIONS, {}, params, request_options)
+
     def deliver_tik_tok_ads_media(
         self,
         *,
@@ -1428,6 +1563,34 @@ class AdsResourceWithResponse(SyncAPIResource):
         GET /ads/tiktok_ads/identities
         """
         return self._client._request(_OP_LIST_TIK_TOK_ADS_IDENTITIES, {}, params, request_options)
+
+    def deliver_chatgpt_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverChatgptAdsMediaParams],
+    ) -> APIResponse[AdsChatgptMediaResponse]:
+        """Delivers an image to the ChatGPT Ads account
+
+        Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.
+
+        POST /ads/chatgpt_ads/media
+        """
+        return self._client._request(_OP_DELIVER_CHATGPT_ADS_MEDIA, {}, params, request_options)
+
+    def get_chatgpt_ads_account(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[GetChatgptAdsAccountParams],
+    ) -> APIResponse[GetChatgptAdsAccountResponse]:
+        """The ChatGPT Ads ad account
+
+        The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.
+
+        GET /ads/chatgpt_ads/account
+        """
+        return self._client._request(_OP_GET_CHATGPT_ADS_ACCOUNT, {}, params, request_options)
 
 
 class PostsResourceWithResponse(SyncAPIResource):
@@ -1533,6 +1696,22 @@ class PostsResourceWithResponse(SyncAPIResource):
         GET /posts/pinterest/boards/{board_id}/sections
         """
         return self._client._request(_OP_LIST_PINTEREST_BOARD_SECTIONS, {"board_id": board_id}, params, request_options)
+
+    def create_pinterest_board_section(
+        self,
+        board_id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[CreatePinterestBoardSectionParams],
+    ) -> APIResponse[CreatePinterestBoardSectionResponse]:
+        """Creates a section in a board
+
+        Creates it on the network and returns the section, without storing anything in Connect.
+
+        POST /posts/pinterest/boards/{board_id}/sections
+        """
+        return self._client._request(_OP_CREATE_PINTEREST_BOARD_SECTION, {"board_id": board_id}, params, request_options)
 
     def list_instagram_audios(
         self,
@@ -2201,7 +2380,7 @@ class MerchantResource(SyncAPIResource):
 
 
 class MerchantCredentialsResource(SyncAPIResource):
-    """Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to `facebook_ads`, `facebook` and `instagram_business` (Facebook Login, with the Meta app's App ID and App Secret) and to `instagram` (Instagram Login, with the Instagram app's App ID and App Secret)."""
+    """Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to the Meta integrations (`facebook_ads`, `facebook` and `instagram_business` with Facebook Login and the Meta app's App ID and App Secret; `instagram` with Instagram Login and the Instagram app's), to the other native integrations whose login is OAuth with a client id and secret (LinkedIn, Google, Ti…"""
 
     @cached_property
     def with_response(self) -> MerchantCredentialsResourceWithResponse:
@@ -2217,7 +2396,7 @@ class MerchantCredentialsResource(SyncAPIResource):
     ) -> GetMerchantCredentialResponse:
         """Shows the credential of an integration or toolkit
 
-        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
+        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
 
         GET /merchants/credentials/{integration_slug}
         """
@@ -2231,9 +2410,9 @@ class MerchantCredentialsResource(SyncAPIResource):
         request_options: Optional[RequestOptions] = None,
         **params: Any,
     ) -> CreateMerchantCredentialResponse:
-        """Registers your app for a Meta integration or an OAuth toolkit
+        """Registers your app for a native integration or an OAuth toolkit
 
-        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connectio…
+        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business login settings"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list…
 
         POST /merchants/credentials/{integration_slug}
         """
@@ -2249,7 +2428,7 @@ class MerchantCredentialsResource(SyncAPIResource):
     ) -> ReplaceMerchantCredentialResponse:
         """Replaces the credential of an integration or toolkit
 
-        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
+        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
 
         PUT /merchants/credentials/{integration_slug}
         """
@@ -2388,7 +2567,7 @@ class CustomersResource(SyncAPIResource):
     ) -> SuccessMessage:
         """Removes a customer and their connections
 
-        Irreversible, and cascades to the connections. That customer's token stops working.
+        Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.
 
         DELETE /customers/{uuid}
         """
@@ -2611,14 +2790,14 @@ class MetricsResource(SyncAPIResource):
         *,
         request_options: Optional[RequestOptions] = None,
         **params: Unpack[GetMetricsAsyncParams],
-    ) -> SuccessMessage:
+    ) -> GetMetricsAsyncResponse:
         """Requests metrics and receives them by webhook
 
-        Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.
+        Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.
 
         POST /metrics/get-data-async
         """
-        return cast(SuccessMessage, self._client._request(_OP_GET_METRICS_ASYNC, {}, params, request_options).data)
+        return cast(GetMetricsAsyncResponse, self._client._request(_OP_GET_METRICS_ASYNC, {}, params, request_options).data)
 
 
 class AdsResource(SyncAPIResource):
@@ -3315,6 +3494,132 @@ class AdsResource(SyncAPIResource):
         """
         return cast(ListGoogleAdsConversionActionsResponse, self._client._request(_OP_LIST_GOOGLE_ADS_CONVERSION_ACTIONS, {}, params, request_options).data)
 
+    def deliver_pinterest_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverPinterestAdsMediaParams],
+    ) -> DeliverPinterestAdsMediaResponse:
+        """Delivers an image or a video to the Pinterest Ads account
+
+        Pinterest ads promote a Pin.
+
+        POST /ads/pinterest_ads/media
+        """
+        return cast(DeliverPinterestAdsMediaResponse, self._client._request(_OP_DELIVER_PINTEREST_ADS_MEDIA, {}, params, request_options).data)
+
+    def list_pinterest_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListPinterestAdsCreativeLibraryParams],
+    ) -> ListPinterestAdsCreativeLibraryResponse:
+        """The Pins of the Pinterest Ads account
+
+        The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.
+
+        GET /ads/pinterest_ads/library
+        """
+        return cast(ListPinterestAdsCreativeLibraryResponse, self._client._request(_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, {}, params, request_options).data)
+
+    def list_pinterest_ads_creative_library_all(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListPinterestAdsCreativeLibraryParams],
+    ) -> Iterator[CreativeLibraryItem]:
+        """Every item of `list_pinterest_ads_creative_library`, fetching the next page as you iterate."""
+        def fetch(page: Dict[str, Any]) -> Any:
+            return self._client._request(_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, {}, {**params, **page}, request_options).data
+
+        return paginate(_PAGES_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, fetch, params)
+
+    def show_pinterest_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowPinterestAdsVideoParams],
+    ) -> ShowPinterestAdsVideoResponse:
+        """The processing of a video delivered to Pinterest Ads
+
+        Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.
+
+        GET /ads/pinterest_ads/videos/{id}
+        """
+        return cast(ShowPinterestAdsVideoResponse, self._client._request(_OP_SHOW_PINTEREST_ADS_VIDEO, {"id": id}, params, request_options).data)
+
+    def deliver_linked_in_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverLinkedInAdsMediaParams],
+    ) -> DeliverLinkedInAdsMediaResponse:
+        """Delivers an image or a video to the LinkedIn Ads account
+
+        Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.
+
+        POST /ads/linkedin_ads/media
+        """
+        return cast(DeliverLinkedInAdsMediaResponse, self._client._request(_OP_DELIVER_LINKED_IN_ADS_MEDIA, {}, params, request_options).data)
+
+    def show_linked_in_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowLinkedInAdsVideoParams],
+    ) -> ShowLinkedInAdsVideoResponse:
+        """The processing of a video delivered to LinkedIn Ads
+
+        Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+
+        GET /ads/linkedin_ads/videos/{id}
+        """
+        return cast(ShowLinkedInAdsVideoResponse, self._client._request(_OP_SHOW_LINKED_IN_ADS_VIDEO, {"id": id}, params, request_options).data)
+
+    def list_linked_in_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsCreativeLibraryParams],
+    ) -> ListLinkedInAdsCreativeLibraryResponse:
+        """The LinkedIn Ads account's image or video library
+
+        The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+
+        GET /ads/linkedin_ads/library
+        """
+        return cast(ListLinkedInAdsCreativeLibraryResponse, self._client._request(_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, {}, params, request_options).data)
+
+    def list_linked_in_ads_creative_library_all(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsCreativeLibraryParams],
+    ) -> Iterator[CreativeLibraryItem]:
+        """Every item of `list_linked_in_ads_creative_library`, fetching the next page as you iterate."""
+        def fetch(page: Dict[str, Any]) -> Any:
+            return self._client._request(_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, {}, {**params, **page}, request_options).data
+
+        return paginate(_PAGES_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, fetch, params)
+
+    def list_linked_in_ads_organizations(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsOrganizationsParams],
+    ) -> ListLinkedInAdsOrganizationsResponse:
+        """The organizations the LinkedIn Ads connection can publish ads as
+
+        The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+
+        GET /ads/linkedin_ads/organizations
+        """
+        return cast(ListLinkedInAdsOrganizationsResponse, self._client._request(_OP_LIST_LINKED_IN_ADS_ORGANIZATIONS, {}, params, request_options).data)
+
     def deliver_tik_tok_ads_media(
         self,
         *,
@@ -3384,6 +3689,34 @@ class AdsResource(SyncAPIResource):
         GET /ads/tiktok_ads/identities
         """
         return cast(ListTikTokAdsIdentitiesResponse, self._client._request(_OP_LIST_TIK_TOK_ADS_IDENTITIES, {}, params, request_options).data)
+
+    def deliver_chatgpt_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverChatgptAdsMediaParams],
+    ) -> AdsChatgptMediaResponse:
+        """Delivers an image to the ChatGPT Ads account
+
+        Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.
+
+        POST /ads/chatgpt_ads/media
+        """
+        return cast(AdsChatgptMediaResponse, self._client._request(_OP_DELIVER_CHATGPT_ADS_MEDIA, {}, params, request_options).data)
+
+    def get_chatgpt_ads_account(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[GetChatgptAdsAccountParams],
+    ) -> GetChatgptAdsAccountResponse:
+        """The ChatGPT Ads ad account
+
+        The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.
+
+        GET /ads/chatgpt_ads/account
+        """
+        return cast(GetChatgptAdsAccountResponse, self._client._request(_OP_GET_CHATGPT_ADS_ACCOUNT, {}, params, request_options).data)
 
 
 class PostsResource(SyncAPIResource):
@@ -3518,6 +3851,22 @@ class PostsResource(SyncAPIResource):
         GET /posts/pinterest/boards/{board_id}/sections
         """
         return cast(ListPinterestBoardSectionsResponse, self._client._request(_OP_LIST_PINTEREST_BOARD_SECTIONS, {"board_id": board_id}, params, request_options).data)
+
+    def create_pinterest_board_section(
+        self,
+        board_id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[CreatePinterestBoardSectionParams],
+    ) -> CreatePinterestBoardSectionResponse:
+        """Creates a section in a board
+
+        Creates it on the network and returns the section, without storing anything in Connect.
+
+        POST /posts/pinterest/boards/{board_id}/sections
+        """
+        return cast(CreatePinterestBoardSectionResponse, self._client._request(_OP_CREATE_PINTEREST_BOARD_SECTION, {"board_id": board_id}, params, request_options).data)
 
     def list_instagram_audios(
         self,
@@ -4255,7 +4604,7 @@ class AsyncMerchantCredentialsResourceWithResponse(AsyncAPIResource):
     ) -> APIResponse[GetMerchantCredentialResponse]:
         """Shows the credential of an integration or toolkit
 
-        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
+        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
 
         GET /merchants/credentials/{integration_slug}
         """
@@ -4269,9 +4618,9 @@ class AsyncMerchantCredentialsResourceWithResponse(AsyncAPIResource):
         request_options: Optional[RequestOptions] = None,
         **params: Any,
     ) -> APIResponse[CreateMerchantCredentialResponse]:
-        """Registers your app for a Meta integration or an OAuth toolkit
+        """Registers your app for a native integration or an OAuth toolkit
 
-        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connectio…
+        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business login settings"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list…
 
         POST /merchants/credentials/{integration_slug}
         """
@@ -4287,7 +4636,7 @@ class AsyncMerchantCredentialsResourceWithResponse(AsyncAPIResource):
     ) -> APIResponse[ReplaceMerchantCredentialResponse]:
         """Replaces the credential of an integration or toolkit
 
-        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
+        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
 
         PUT /merchants/credentials/{integration_slug}
         """
@@ -4409,7 +4758,7 @@ class AsyncCustomersResourceWithResponse(AsyncAPIResource):
     ) -> APIResponse[SuccessMessage]:
         """Removes a customer and their connections
 
-        Irreversible, and cascades to the connections. That customer's token stops working.
+        Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.
 
         DELETE /customers/{uuid}
         """
@@ -4610,10 +4959,10 @@ class AsyncMetricsResourceWithResponse(AsyncAPIResource):
         *,
         request_options: Optional[RequestOptions] = None,
         **params: Unpack[GetMetricsAsyncParams],
-    ) -> APIResponse[SuccessMessage]:
+    ) -> APIResponse[GetMetricsAsyncResponse]:
         """Requests metrics and receives them by webhook
 
-        Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.
+        Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.
 
         POST /metrics/get-data-async
         """
@@ -5213,6 +5562,108 @@ class AsyncAdsResourceWithResponse(AsyncAPIResource):
         """
         return await self._client._request(_OP_LIST_GOOGLE_ADS_CONVERSION_ACTIONS, {}, params, request_options)
 
+    async def deliver_pinterest_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverPinterestAdsMediaParams],
+    ) -> APIResponse[DeliverPinterestAdsMediaResponse]:
+        """Delivers an image or a video to the Pinterest Ads account
+
+        Pinterest ads promote a Pin.
+
+        POST /ads/pinterest_ads/media
+        """
+        return await self._client._request(_OP_DELIVER_PINTEREST_ADS_MEDIA, {}, params, request_options)
+
+    async def list_pinterest_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListPinterestAdsCreativeLibraryParams],
+    ) -> APIResponse[ListPinterestAdsCreativeLibraryResponse]:
+        """The Pins of the Pinterest Ads account
+
+        The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.
+
+        GET /ads/pinterest_ads/library
+        """
+        return await self._client._request(_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, {}, params, request_options)
+
+    async def show_pinterest_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowPinterestAdsVideoParams],
+    ) -> APIResponse[ShowPinterestAdsVideoResponse]:
+        """The processing of a video delivered to Pinterest Ads
+
+        Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.
+
+        GET /ads/pinterest_ads/videos/{id}
+        """
+        return await self._client._request(_OP_SHOW_PINTEREST_ADS_VIDEO, {"id": id}, params, request_options)
+
+    async def deliver_linked_in_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverLinkedInAdsMediaParams],
+    ) -> APIResponse[DeliverLinkedInAdsMediaResponse]:
+        """Delivers an image or a video to the LinkedIn Ads account
+
+        Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.
+
+        POST /ads/linkedin_ads/media
+        """
+        return await self._client._request(_OP_DELIVER_LINKED_IN_ADS_MEDIA, {}, params, request_options)
+
+    async def show_linked_in_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowLinkedInAdsVideoParams],
+    ) -> APIResponse[ShowLinkedInAdsVideoResponse]:
+        """The processing of a video delivered to LinkedIn Ads
+
+        Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+
+        GET /ads/linkedin_ads/videos/{id}
+        """
+        return await self._client._request(_OP_SHOW_LINKED_IN_ADS_VIDEO, {"id": id}, params, request_options)
+
+    async def list_linked_in_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsCreativeLibraryParams],
+    ) -> APIResponse[ListLinkedInAdsCreativeLibraryResponse]:
+        """The LinkedIn Ads account's image or video library
+
+        The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+
+        GET /ads/linkedin_ads/library
+        """
+        return await self._client._request(_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, {}, params, request_options)
+
+    async def list_linked_in_ads_organizations(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsOrganizationsParams],
+    ) -> APIResponse[ListLinkedInAdsOrganizationsResponse]:
+        """The organizations the LinkedIn Ads connection can publish ads as
+
+        The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+
+        GET /ads/linkedin_ads/organizations
+        """
+        return await self._client._request(_OP_LIST_LINKED_IN_ADS_ORGANIZATIONS, {}, params, request_options)
+
     async def deliver_tik_tok_ads_media(
         self,
         *,
@@ -5270,6 +5721,34 @@ class AsyncAdsResourceWithResponse(AsyncAPIResource):
         GET /ads/tiktok_ads/identities
         """
         return await self._client._request(_OP_LIST_TIK_TOK_ADS_IDENTITIES, {}, params, request_options)
+
+    async def deliver_chatgpt_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverChatgptAdsMediaParams],
+    ) -> APIResponse[AdsChatgptMediaResponse]:
+        """Delivers an image to the ChatGPT Ads account
+
+        Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.
+
+        POST /ads/chatgpt_ads/media
+        """
+        return await self._client._request(_OP_DELIVER_CHATGPT_ADS_MEDIA, {}, params, request_options)
+
+    async def get_chatgpt_ads_account(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[GetChatgptAdsAccountParams],
+    ) -> APIResponse[GetChatgptAdsAccountResponse]:
+        """The ChatGPT Ads ad account
+
+        The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.
+
+        GET /ads/chatgpt_ads/account
+        """
+        return await self._client._request(_OP_GET_CHATGPT_ADS_ACCOUNT, {}, params, request_options)
 
 
 class AsyncPostsResourceWithResponse(AsyncAPIResource):
@@ -5375,6 +5854,22 @@ class AsyncPostsResourceWithResponse(AsyncAPIResource):
         GET /posts/pinterest/boards/{board_id}/sections
         """
         return await self._client._request(_OP_LIST_PINTEREST_BOARD_SECTIONS, {"board_id": board_id}, params, request_options)
+
+    async def create_pinterest_board_section(
+        self,
+        board_id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[CreatePinterestBoardSectionParams],
+    ) -> APIResponse[CreatePinterestBoardSectionResponse]:
+        """Creates a section in a board
+
+        Creates it on the network and returns the section, without storing anything in Connect.
+
+        POST /posts/pinterest/boards/{board_id}/sections
+        """
+        return await self._client._request(_OP_CREATE_PINTEREST_BOARD_SECTION, {"board_id": board_id}, params, request_options)
 
     async def list_instagram_audios(
         self,
@@ -6043,7 +6538,7 @@ class AsyncMerchantResource(AsyncAPIResource):
 
 
 class AsyncMerchantCredentialsResource(AsyncAPIResource):
-    """Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to `facebook_ads`, `facebook` and `instagram_business` (Facebook Login, with the Meta app's App ID and App Secret) and to `instagram` (Instagram Login, with the Instagram app's App ID and App Secret)."""
+    """Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to the Meta integrations (`facebook_ads`, `facebook` and `instagram_business` with Facebook Login and the Meta app's App ID and App Secret; `instagram` with Instagram Login and the Instagram app's), to the other native integrations whose login is OAuth with a client id and secret (LinkedIn, Google, Ti…"""
 
     @cached_property
     def with_response(self) -> AsyncMerchantCredentialsResourceWithResponse:
@@ -6059,7 +6554,7 @@ class AsyncMerchantCredentialsResource(AsyncAPIResource):
     ) -> GetMerchantCredentialResponse:
         """Shows the credential of an integration or toolkit
 
-        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
+        The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
 
         GET /merchants/credentials/{integration_slug}
         """
@@ -6073,9 +6568,9 @@ class AsyncMerchantCredentialsResource(AsyncAPIResource):
         request_options: Optional[RequestOptions] = None,
         **params: Any,
     ) -> CreateMerchantCredentialResponse:
-        """Registers your app for a Meta integration or an OAuth toolkit
+        """Registers your app for a native integration or an OAuth toolkit
 
-        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connectio…
+        From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business login settings"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list…
 
         POST /merchants/credentials/{integration_slug}
         """
@@ -6091,7 +6586,7 @@ class AsyncMerchantCredentialsResource(AsyncAPIResource):
     ) -> ReplaceMerchantCredentialResponse:
         """Replaces the credential of an integration or toolkit
 
-        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
+        Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
 
         PUT /merchants/credentials/{integration_slug}
         """
@@ -6230,7 +6725,7 @@ class AsyncCustomersResource(AsyncAPIResource):
     ) -> SuccessMessage:
         """Removes a customer and their connections
 
-        Irreversible, and cascades to the connections. That customer's token stops working.
+        Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.
 
         DELETE /customers/{uuid}
         """
@@ -6453,14 +6948,14 @@ class AsyncMetricsResource(AsyncAPIResource):
         *,
         request_options: Optional[RequestOptions] = None,
         **params: Unpack[GetMetricsAsyncParams],
-    ) -> SuccessMessage:
+    ) -> GetMetricsAsyncResponse:
         """Requests metrics and receives them by webhook
 
-        Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.
+        Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.
 
         POST /metrics/get-data-async
         """
-        return cast(SuccessMessage, (await self._client._request(_OP_GET_METRICS_ASYNC, {}, params, request_options)).data)
+        return cast(GetMetricsAsyncResponse, (await self._client._request(_OP_GET_METRICS_ASYNC, {}, params, request_options)).data)
 
 
 class AsyncAdsResource(AsyncAPIResource):
@@ -7157,6 +7652,132 @@ class AsyncAdsResource(AsyncAPIResource):
         """
         return cast(ListGoogleAdsConversionActionsResponse, (await self._client._request(_OP_LIST_GOOGLE_ADS_CONVERSION_ACTIONS, {}, params, request_options)).data)
 
+    async def deliver_pinterest_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverPinterestAdsMediaParams],
+    ) -> DeliverPinterestAdsMediaResponse:
+        """Delivers an image or a video to the Pinterest Ads account
+
+        Pinterest ads promote a Pin.
+
+        POST /ads/pinterest_ads/media
+        """
+        return cast(DeliverPinterestAdsMediaResponse, (await self._client._request(_OP_DELIVER_PINTEREST_ADS_MEDIA, {}, params, request_options)).data)
+
+    async def list_pinterest_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListPinterestAdsCreativeLibraryParams],
+    ) -> ListPinterestAdsCreativeLibraryResponse:
+        """The Pins of the Pinterest Ads account
+
+        The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.
+
+        GET /ads/pinterest_ads/library
+        """
+        return cast(ListPinterestAdsCreativeLibraryResponse, (await self._client._request(_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, {}, params, request_options)).data)
+
+    def list_pinterest_ads_creative_library_all(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListPinterestAdsCreativeLibraryParams],
+    ) -> AsyncIterator[CreativeLibraryItem]:
+        """Every item of `list_pinterest_ads_creative_library`, fetching the next page as you iterate."""
+        async def fetch(page: Dict[str, Any]) -> Any:
+            return (await self._client._request(_OP_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, {}, {**params, **page}, request_options)).data
+
+        return apaginate(_PAGES_LIST_PINTEREST_ADS_CREATIVE_LIBRARY, fetch, params)
+
+    async def show_pinterest_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowPinterestAdsVideoParams],
+    ) -> ShowPinterestAdsVideoResponse:
+        """The processing of a video delivered to Pinterest Ads
+
+        Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.
+
+        GET /ads/pinterest_ads/videos/{id}
+        """
+        return cast(ShowPinterestAdsVideoResponse, (await self._client._request(_OP_SHOW_PINTEREST_ADS_VIDEO, {"id": id}, params, request_options)).data)
+
+    async def deliver_linked_in_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverLinkedInAdsMediaParams],
+    ) -> DeliverLinkedInAdsMediaResponse:
+        """Delivers an image or a video to the LinkedIn Ads account
+
+        Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.
+
+        POST /ads/linkedin_ads/media
+        """
+        return cast(DeliverLinkedInAdsMediaResponse, (await self._client._request(_OP_DELIVER_LINKED_IN_ADS_MEDIA, {}, params, request_options)).data)
+
+    async def show_linked_in_ads_video(
+        self,
+        id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ShowLinkedInAdsVideoParams],
+    ) -> ShowLinkedInAdsVideoResponse:
+        """The processing of a video delivered to LinkedIn Ads
+
+        Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+
+        GET /ads/linkedin_ads/videos/{id}
+        """
+        return cast(ShowLinkedInAdsVideoResponse, (await self._client._request(_OP_SHOW_LINKED_IN_ADS_VIDEO, {"id": id}, params, request_options)).data)
+
+    async def list_linked_in_ads_creative_library(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsCreativeLibraryParams],
+    ) -> ListLinkedInAdsCreativeLibraryResponse:
+        """The LinkedIn Ads account's image or video library
+
+        The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+
+        GET /ads/linkedin_ads/library
+        """
+        return cast(ListLinkedInAdsCreativeLibraryResponse, (await self._client._request(_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, {}, params, request_options)).data)
+
+    def list_linked_in_ads_creative_library_all(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsCreativeLibraryParams],
+    ) -> AsyncIterator[CreativeLibraryItem]:
+        """Every item of `list_linked_in_ads_creative_library`, fetching the next page as you iterate."""
+        async def fetch(page: Dict[str, Any]) -> Any:
+            return (await self._client._request(_OP_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, {}, {**params, **page}, request_options)).data
+
+        return apaginate(_PAGES_LIST_LINKED_IN_ADS_CREATIVE_LIBRARY, fetch, params)
+
+    async def list_linked_in_ads_organizations(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[ListLinkedInAdsOrganizationsParams],
+    ) -> ListLinkedInAdsOrganizationsResponse:
+        """The organizations the LinkedIn Ads connection can publish ads as
+
+        The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+
+        GET /ads/linkedin_ads/organizations
+        """
+        return cast(ListLinkedInAdsOrganizationsResponse, (await self._client._request(_OP_LIST_LINKED_IN_ADS_ORGANIZATIONS, {}, params, request_options)).data)
+
     async def deliver_tik_tok_ads_media(
         self,
         *,
@@ -7226,6 +7847,34 @@ class AsyncAdsResource(AsyncAPIResource):
         GET /ads/tiktok_ads/identities
         """
         return cast(ListTikTokAdsIdentitiesResponse, (await self._client._request(_OP_LIST_TIK_TOK_ADS_IDENTITIES, {}, params, request_options)).data)
+
+    async def deliver_chatgpt_ads_media(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[DeliverChatgptAdsMediaParams],
+    ) -> AdsChatgptMediaResponse:
+        """Delivers an image to the ChatGPT Ads account
+
+        Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.
+
+        POST /ads/chatgpt_ads/media
+        """
+        return cast(AdsChatgptMediaResponse, (await self._client._request(_OP_DELIVER_CHATGPT_ADS_MEDIA, {}, params, request_options)).data)
+
+    async def get_chatgpt_ads_account(
+        self,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[GetChatgptAdsAccountParams],
+    ) -> GetChatgptAdsAccountResponse:
+        """The ChatGPT Ads ad account
+
+        The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.
+
+        GET /ads/chatgpt_ads/account
+        """
+        return cast(GetChatgptAdsAccountResponse, (await self._client._request(_OP_GET_CHATGPT_ADS_ACCOUNT, {}, params, request_options)).data)
 
 
 class AsyncPostsResource(AsyncAPIResource):
@@ -7360,6 +8009,22 @@ class AsyncPostsResource(AsyncAPIResource):
         GET /posts/pinterest/boards/{board_id}/sections
         """
         return cast(ListPinterestBoardSectionsResponse, (await self._client._request(_OP_LIST_PINTEREST_BOARD_SECTIONS, {"board_id": board_id}, params, request_options)).data)
+
+    async def create_pinterest_board_section(
+        self,
+        board_id: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+        **params: Unpack[CreatePinterestBoardSectionParams],
+    ) -> CreatePinterestBoardSectionResponse:
+        """Creates a section in a board
+
+        Creates it on the network and returns the section, without storing anything in Connect.
+
+        POST /posts/pinterest/boards/{board_id}/sections
+        """
+        return cast(CreatePinterestBoardSectionResponse, (await self._client._request(_OP_CREATE_PINTEREST_BOARD_SECTION, {"board_id": board_id}, params, request_options)).data)
 
     async def list_instagram_audios(
         self,
@@ -8052,7 +8717,7 @@ class ConnectResources(SyncAPIClient):
 
     @cached_property
     def merchant_credentials(self) -> MerchantCredentialsResource:
-        """Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to…"""
+        """Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to…"""
         return MerchantCredentialsResource(self)
 
     @cached_property
@@ -8106,7 +8771,7 @@ class AsyncConnectResources(AsyncAPIClient):
 
     @cached_property
     def merchant_credentials(self) -> AsyncMerchantCredentialsResource:
-        """Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to…"""
+        """Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to…"""
         return AsyncMerchantCredentialsResource(self)
 
     @cached_property
