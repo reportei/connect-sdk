@@ -9,7 +9,6 @@
     "url": "git+https://github.com/reportei/connect-sdk.git",
     "directory": "node"
   },
-  "bugs": "https://github.com/reportei/connect-sdk/issues",
   "keywords": ["reportei", "connect", "oauth", "social media", "metrics", "ads", "api"],
   "type": "module",
   "main": "./dist/cjs/index.js",

@@ -27,7 +27,6 @@ dev = ["pytest", "respx", "mypy"]
 [project.urls]
 Homepage = "https://developers.reportei.com/connect/sdks/python"
 Source = "https://github.com/reportei/connect-sdk/tree/main/python"
-Issues = "https://github.com/reportei/connect-sdk/issues"
 Documentation = "https://developers.reportei.com/connect/sdks/python"
 
 [tool.hatch.version]
