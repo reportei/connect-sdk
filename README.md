@@ -13,7 +13,7 @@ Each folder has its own README with a first call, and runnable snippets in `exam
 
 ## Contributing
 
-Bug reports and questions are welcome as [issues](https://github.com/reportei/connect-sdk/issues). How the code is generated, tested and released is in [CONTRIBUTING.md](./CONTRIBUTING.md).
+How the code is generated, tested and released is in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
