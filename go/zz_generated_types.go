@@ -40,6 +40,12 @@ type AdsAd struct {
 	GoogleAdwords *AdsAdGoogleAdwords `json:"google_adwords,omitempty"`
 	// TikTok Ads ads only, in place of `facebook_ads`.
 	TiktokAds *AdsAdTiktokAds `json:"tiktok_ads,omitempty"`
+	// ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver.
+	ChatgptAds *AdsAdChatgptAds `json:"chatgpt_ads,omitempty"`
+	// LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post.
+	LinkedinAds *AdsAdLinkedinAds `json:"linkedin_ads,omitempty"`
+	// Pinterest Ads ads only, in place of `facebook_ads`.
+	PinterestAds *AdsAdPinterestAds `json:"pinterest_ads,omitempty"`
 }
 
 // AdsAdOrigin: `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
@@ -84,6 +90,21 @@ const (
 	AdsAdFormatPost  AdsAdFormat = "post"
 )
 
+// AdsAdChatgptAds: ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver.
+type AdsAdChatgptAds struct {
+	// The image, as `POST /ads/chatgpt_ads/media` named it.
+	FileID       *string                      `json:"file_id,omitempty"`
+	ReviewStatus *AdsAdChatgptAdsReviewStatus `json:"review_status,omitempty"`
+}
+
+type AdsAdChatgptAdsReviewStatus string
+
+const (
+	AdsAdChatgptAdsReviewStatusInReview AdsAdChatgptAdsReviewStatus = "in_review"
+	AdsAdChatgptAdsReviewStatusRejected AdsAdChatgptAdsReviewStatus = "rejected"
+	AdsAdChatgptAdsReviewStatusApproved AdsAdChatgptAdsReviewStatus = "approved"
+)
+
 type AdsAdFacebookAds struct {
 	CreativeID         *string `json:"creative_id,omitempty"`
 	PageID             *string `json:"page_id,omitempty"`
@@ -98,10 +119,10 @@ type AdsAdGoogleAdwords struct {
 }
 
 type AdsAdInput struct {
-	Format      AdsAdInputFormat `json:"format"`
-	Headline    *string          `json:"headline,omitempty"`
-	Body        *string          `json:"body,omitempty"`
-	Description *string          `json:"description,omitempty"`
+	Format      AdsAdInputFormat  `json:"format"`
+	Headline    *Nullable[string] `json:"headline,omitempty"`
+	Body        *Nullable[string] `json:"body,omitempty"`
+	Description *Nullable[string] `json:"description,omitempty"`
 	// Primary text variations Meta rotates per person (up to 5). With more than one variation of any text, send a single media item named by `hash` or `id` from `POST /ads/facebook_ads/media`: a feed and story pair takes one text of each kind. `body` comes first when both are sent.
 	Bodies []string `json:"bodies,omitempty"`
 	// Headline variations (up to 5). `headline` comes first when both are sent.
@@ -159,6 +180,29 @@ const (
 	AdsAdInputMediaItemPlacementsStory AdsAdInputMediaItemPlacements = "story"
 )
 
+// AdsAdLinkedinAds: LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post.
+type AdsAdLinkedinAds struct {
+	// LinkedIn's own status, lowercase: `draft` reads as `paused`.
+	NativeStatus *string `json:"native_status,omitempty"`
+	// LinkedIn's review of the ad, lowercase: `pending`, `approved`, `rejected` or `needs_review`. Absent while the ad is a draft. A creative under review cannot be paused (`422 creative_under_review`).
+	ReviewStatus *string `json:"review_status,omitempty"`
+	IsServing    *bool   `json:"is_serving,omitempty"`
+	// Why the ad is not serving, lowercase, e.g. `under_review`, `campaign_stopped`.
+	ServingHoldReasons []string `json:"serving_hold_reasons,omitempty"`
+	// The image of an image ad. Only on a read of one ad.
+	ImageUrn *string `json:"image_urn,omitempty"`
+	// The video of a video ad. Only on a read of one ad.
+	VideoUrn *string `json:"video_urn,omitempty"`
+}
+
+// AdsAdPinterestAds: Pinterest Ads ads only, in place of `facebook_ads`.
+type AdsAdPinterestAds struct {
+	// The Pin the ad promotes.
+	PinID *string `json:"pin_id,omitempty"`
+	// Pinterest's summary status, lowercase.
+	SecondaryStatus *string `json:"secondary_status,omitempty"`
+}
+
 type AdsAdset struct {
 	// The object's id on the ad platform (on Meta, the same as in Ads Manager).
 	ID *string `json:"id,omitempty"`
@@ -191,6 +235,12 @@ type AdsAdset struct {
 	GoogleAdwords *AdsAdsetGoogleAdwords `json:"google_adwords,omitempty"`
 	// TikTok Ads ad groups only, in place of `facebook_ads`. Places come back as TikTok location ids, countries included.
 	TiktokAds *AdsAdsetTiktokAds `json:"tiktok_ads,omitempty"`
+	// ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's.
+	ChatgptAds *AdsAdsetChatgptAds `json:"chatgpt_ads,omitempty"`
+	// LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids.
+	LinkedinAds *AdsAdsetLinkedinAds `json:"linkedin_ads,omitempty"`
+	// Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`.
+	PinterestAds *AdsAdsetPinterestAds `json:"pinterest_ads,omitempty"`
 }
 
 // AdsAdsetOrigin: `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
@@ -225,6 +275,17 @@ const (
 	AdsAdsetEffectiveStatusPreapproved        AdsAdsetEffectiveStatus = "preapproved"
 	AdsAdsetEffectiveStatusPendingBillingInfo AdsAdsetEffectiveStatus = "pending_billing_info"
 )
+
+// AdsAdsetChatgptAds: ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's.
+type AdsAdsetChatgptAds struct {
+	// `fixed_bid` or `maximize_clicks`.
+	BidStrategy *string `json:"bid_strategy,omitempty"`
+	// The most it pays per billing event (a click, or an impression), in the account's currency. `null` with `maximize_clicks`.
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// `click` or `impression`, from the campaign's objective.
+	BillingEvent *string  `json:"billing_event,omitempty"`
+	ContextHints []string `json:"context_hints,omitempty"`
+}
 
 type AdsAdsetDuplicateRequest struct {
 	Name string `json:"name"`
@@ -287,9 +348,12 @@ type AdsAdsetInput struct {
 	Budget     *AdsBudgetInput        `json:"budget,omitempty"`
 	Schedule   *AdsAdsetInputSchedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
-	Targeting   *AdsAdsetInputTargeting   `json:"targeting,omitempty"`
-	FacebookAds *AdsAdsetInputFacebookAds `json:"facebook_ads,omitempty"`
-	TiktokAds   *AdsTikTokAdsetInput      `json:"tiktok_ads,omitempty"`
+	Targeting    *AdsAdsetInputTargeting   `json:"targeting,omitempty"`
+	FacebookAds  *AdsAdsetInputFacebookAds `json:"facebook_ads,omitempty"`
+	TiktokAds    *AdsTikTokAdsetInput      `json:"tiktok_ads,omitempty"`
+	ChatgptAds   *AdsChatgptAdsetInput     `json:"chatgpt_ads,omitempty"`
+	LinkedinAds  *AdsLinkedInAdsetInput    `json:"linkedin_ads,omitempty"`
+	PinterestAds *AdsPinterestAdsetInput   `json:"pinterest_ads,omitempty"`
 }
 
 type AdsAdsetInputStatus string
@@ -361,6 +425,69 @@ const (
 	AdsAdsetInputTargetingGendersFemale AdsAdsetInputTargetingGenders = "female"
 )
 
+// AdsAdsetLinkedinAds: LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids.
+type AdsAdsetLinkedinAds struct {
+	// The organization the ads are published as.
+	OrganizationID *string `json:"organization_id,omitempty"`
+	// In the networks' common vocabulary: `traffic` (Website visit), `reach` (Brand awareness), `engagement` or `video_views`. Any other objective reads back as LinkedIn names it, in lowercase (e.g. `lead_generation`), and takes no ads here.
+	Objective *string `json:"objective,omitempty"`
+	// Lowercase, e.g. `sponsored_updates`. Only `sponsored_updates` takes ads here.
+	CampaignType *string `json:"campaign_type,omitempty"`
+	// The ads the campaign runs: `image` or `video`. LinkedIn fixes it when the campaign is created, so an ad of the other format is refused. Another format reads back as LinkedIn names it, in lowercase; `null` when LinkedIn has not set one yet.
+	AdFormat *string `json:"ad_format,omitempty"`
+	// LinkedIn's own status, lowercase: `draft` reads as `paused`.
+	NativeStatus *string `json:"native_status,omitempty"`
+	// `cpc`, `cpm`, `cpv`, or LinkedIn's own value, lowercase, for a cost type Connect does not create.
+	CostType *string `json:"cost_type,omitempty"`
+	// `manual`, `max_clicks`, `max_impressions`, `max_video_views`, or LinkedIn's own value, lowercase, for a goal Connect does not create.
+	OptimizationGoal *string `json:"optimization_goal,omitempty"`
+	// The manual bid, in the account's currency.
+	BidAmount           *float64                   `json:"bid_amount,omitempty"`
+	LocationIds         []string                   `json:"location_ids,omitempty"`
+	ExcludedLocationIds []string                   `json:"excluded_location_ids,omitempty"`
+	Locale              *AdsAdsetLinkedinAdsLocale `json:"locale,omitempty"`
+	// `not_political`, `political` or `not_declared`.
+	PoliticalIntent   *string  `json:"political_intent,omitempty"`
+	AudienceExpansion *bool    `json:"audience_expansion,omitempty"`
+	AudienceNetwork   *bool    `json:"audience_network,omitempty"`
+	ServingStatuses   []string `json:"serving_statuses,omitempty"`
+}
+
+type AdsAdsetLinkedinAdsLocale struct {
+	Country  *string `json:"country,omitempty"`
+	Language *string `json:"language,omitempty"`
+}
+
+// AdsAdsetPinterestAds: Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`.
+type AdsAdsetPinterestAds struct {
+	BidStrategy         *AdsAdsetPinterestAdsBidStrategy    `json:"bid_strategy,omitempty"`
+	BidAmount           *float64                            `json:"bid_amount,omitempty"`
+	PlacementGroup      *AdsAdsetPinterestAdsPlacementGroup `json:"placement_group,omitempty"`
+	Regions             []string                            `json:"regions,omitempty"`
+	Locales             []string                            `json:"locales,omitempty"`
+	InterestIds         []string                            `json:"interest_ids,omitempty"`
+	AudienceIds         []string                            `json:"audience_ids,omitempty"`
+	ExcludedAudienceIds []string                            `json:"excluded_audience_ids,omitempty"`
+	// Pinterest's summary status, lowercase.
+	SecondaryStatus *string `json:"secondary_status,omitempty"`
+}
+
+type AdsAdsetPinterestAdsBidStrategy string
+
+const (
+	AdsAdsetPinterestAdsBidStrategyAutomatic AdsAdsetPinterestAdsBidStrategy = "automatic"
+	AdsAdsetPinterestAdsBidStrategyMaxBid    AdsAdsetPinterestAdsBidStrategy = "max_bid"
+)
+
+type AdsAdsetPinterestAdsPlacementGroup string
+
+const (
+	AdsAdsetPinterestAdsPlacementGroupAll    AdsAdsetPinterestAdsPlacementGroup = "all"
+	AdsAdsetPinterestAdsPlacementGroupSearch AdsAdsetPinterestAdsPlacementGroup = "search"
+	AdsAdsetPinterestAdsPlacementGroupBrowse AdsAdsetPinterestAdsPlacementGroup = "browse"
+	AdsAdsetPinterestAdsPlacementGroupOther  AdsAdsetPinterestAdsPlacementGroup = "other"
+)
+
 type AdsAdsetSchedule struct {
 	Start *string `json:"start,omitempty"`
 	End   *string `json:"end,omitempty"`
@@ -399,12 +526,14 @@ type AdsAdsetTiktokAdsFrequency struct {
 	Days        *int `json:"days,omitempty"`
 }
 
-// AdsAdsetUpdate: Only what is sent changes. A partial targeting is merged with the current one.
+// AdsAdsetUpdate: Only what is sent changes. A partial targeting is merged with the current one. On ChatGPT Ads an ad group takes `name`, `status` and `chatgpt_ads` (its bid); the budget, schedule and targeting are the campaign's.
 type AdsAdsetUpdate struct {
-	Name     *string                 `json:"name,omitempty"`
-	Status   *AdsAdsetUpdateStatus   `json:"status,omitempty"`
-	Budget   *AdsBudgetInput         `json:"budget,omitempty"`
-	Schedule *AdsAdsetUpdateSchedule `json:"schedule,omitempty"`
+	// ChatGPT Ads only. The bid, in the account's currency per billing event.
+	ChatgptAds *AdsAdsetUpdateChatgptAds `json:"chatgpt_ads,omitempty"`
+	Name       *string                   `json:"name,omitempty"`
+	Status     *AdsAdsetUpdateStatus     `json:"status,omitempty"`
+	Budget     *AdsBudgetInput           `json:"budget,omitempty"`
+	Schedule   *AdsAdsetUpdateSchedule   `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
 	Targeting   *AdsAdsetUpdateTargeting   `json:"targeting,omitempty"`
 	FacebookAds *AdsAdsetUpdateFacebookAds `json:"facebook_ads,omitempty"`
@@ -415,6 +544,20 @@ type AdsAdsetUpdateStatus string
 const (
 	AdsAdsetUpdateStatusActive AdsAdsetUpdateStatus = "active"
 	AdsAdsetUpdateStatusPaused AdsAdsetUpdateStatus = "paused"
+)
+
+// AdsAdsetUpdateChatgptAds: ChatGPT Ads only. The bid, in the account's currency per billing event.
+type AdsAdsetUpdateChatgptAds struct {
+	BidStrategy *AdsAdsetUpdateChatgptAdsBidStrategy `json:"bid_strategy,omitempty"`
+	// Not with `maximize_clicks`.
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+}
+
+type AdsAdsetUpdateChatgptAdsBidStrategy string
+
+const (
+	AdsAdsetUpdateChatgptAdsBidStrategyFixedBid       AdsAdsetUpdateChatgptAdsBidStrategy = "fixed_bid"
+	AdsAdsetUpdateChatgptAdsBidStrategyMaximizeClicks AdsAdsetUpdateChatgptAdsBidStrategy = "maximize_clicks"
 )
 
 type AdsAdsetUpdateFacebookAds struct {
@@ -714,6 +857,12 @@ type AdsCampaign struct {
 	GoogleAdwords *AdsCampaignGoogleAdwords `json:"google_adwords,omitempty"`
 	// TikTok Ads objects only, in place of `facebook_ads`.
 	TiktokAds *AdsCampaignTiktokAds `json:"tiktok_ads,omitempty"`
+	// ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`.
+	ChatgptAds *AdsCampaignChatgptAds `json:"chatgpt_ads,omitempty"`
+	// LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group.
+	LinkedinAds *AdsCampaignLinkedinAds `json:"linkedin_ads,omitempty"`
+	// Pinterest Ads objects only, in place of `facebook_ads`.
+	PinterestAds *AdsCampaignPinterestAds `json:"pinterest_ads,omitempty"`
 }
 
 // AdsCampaignOrigin: `created`: Connect created it. `imported`: it was created elsewhere and entered the database on the first write through Connect.
@@ -749,6 +898,22 @@ const (
 	AdsCampaignEffectiveStatusPendingBillingInfo AdsCampaignEffectiveStatus = "pending_billing_info"
 )
 
+// AdsCampaignChatgptAds: ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`.
+type AdsCampaignChatgptAds struct {
+	// Lowercase: `traffic`, `reach`, or `conversions` for a campaign created outside Connect.
+	Objective *string                        `json:"objective,omitempty"`
+	Schedule  *AdsCampaignChatgptAdsSchedule `json:"schedule,omitempty"`
+	// Every place the campaign runs in, by id. A country sent in `countries` is stored by ChatGPT Ads as its location id and comes back here (`BR` is `1000030`). Empty when the campaign runs everywhere.
+	LocationIds []string `json:"location_ids,omitempty"`
+	// Empty when the campaign has no platform restriction.
+	Platforms []string `json:"platforms,omitempty"`
+}
+
+type AdsCampaignChatgptAdsSchedule struct {
+	Start *string `json:"start,omitempty"`
+	End   *string `json:"end,omitempty"`
+}
+
 type AdsCampaignDuplicateRequest struct {
 	Name string `json:"name"`
 	// Default `paused`.
@@ -782,7 +947,7 @@ const (
 	AdsCampaignGoogleAdwordsTypePerformanceMax AdsCampaignGoogleAdwordsType = "performance_max"
 )
 
-// AdsCampaignInput: A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO.
+// AdsCampaignInput: A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO. On ChatGPT Ads, `chatgpt_ads` and a `budget` (daily or lifetime, in the account's currency), always the campaign's. ChatGPT Ads sets the min…
 type AdsCampaignInput struct {
 	Name          string                       `json:"name"`
 	Status        *AdsCampaignInputStatus      `json:"status,omitempty"`
@@ -790,6 +955,8 @@ type AdsCampaignInput struct {
 	FacebookAds   *AdsCampaignInputFacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords *AdsGoogleCampaignInput      `json:"google_adwords,omitempty"`
 	TiktokAds     *AdsTikTokCampaignInput      `json:"tiktok_ads,omitempty"`
+	ChatgptAds    *AdsChatgptCampaignInput     `json:"chatgpt_ads,omitempty"`
+	PinterestAds  *AdsPinterestCampaignInput   `json:"pinterest_ads,omitempty"`
 }
 
 type AdsCampaignInputStatus string
@@ -820,6 +987,38 @@ const (
 	AdsCampaignInputFacebookAdsObjectiveSales        AdsCampaignInputFacebookAdsObjective = "sales"
 )
 
+// AdsCampaignLinkedinAds: LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group.
+type AdsCampaignLinkedinAds struct {
+	// A total budget given to the group outside Connect: a cap on what its ad sets spend, in the account's currency. The ad sets keep their own daily budgets, so `budget` is `null`.
+	SpendCap *float64 `json:"spend_cap,omitempty"`
+	// LinkedIn's own status, lowercase: `draft`, `active`, `paused`, `archived`, `completed`, `canceled`, `pending_deletion` or `removed`.
+	NativeStatus  *string `json:"native_status,omitempty"`
+	ScheduleStart *string `json:"schedule_start,omitempty"`
+	ScheduleEnd   *string `json:"schedule_end,omitempty"`
+	// Why the group is or is not serving, lowercase, e.g. `billing_hold`.
+	ServingStatuses []string `json:"serving_statuses,omitempty"`
+}
+
+// AdsCampaignPinterestAds: Pinterest Ads objects only, in place of `facebook_ads`.
+type AdsCampaignPinterestAds struct {
+	// Pinterest's objective, lowercase: `traffic`, `reach` or `video_views`. A campaign of another objective answers it lowercase, as Pinterest names it (e.g. `web_conversion`, or `video_view` for one made before Pinterest retired it).
+	Objective *string `json:"objective,omitempty"`
+	// Whether the campaign shares its budget among its ad groups (CBO). Always `true` on what Connect creates.
+	CampaignBudgetOptimization *bool `json:"campaign_budget_optimization,omitempty"`
+	// A budget set on Pinterest without CBO: a cap on the campaign's spending, in the account's currency. The ad groups keep their own budgets, so `budget` is `null`.
+	SpendCap *float64 `json:"spend_cap,omitempty"`
+	// Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none.
+	Schedule *AdsCampaignPinterestAdsSchedule `json:"schedule,omitempty"`
+	// Pinterest's summary status, lowercase, e.g. `running`, `not_started`, `completed`.
+	SecondaryStatus *string `json:"secondary_status,omitempty"`
+}
+
+// AdsCampaignPinterestAdsSchedule: Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none.
+type AdsCampaignPinterestAdsSchedule struct {
+	Start *string `json:"start,omitempty"`
+	End   *string `json:"end,omitempty"`
+}
+
 // AdsCampaignTiktokAds: TikTok Ads objects only, in place of `facebook_ads`.
 type AdsCampaignTiktokAds struct {
 	// TikTok's objective, lowercase: `traffic`, `reach`, `video_views`…
@@ -849,6 +1048,135 @@ type AdsCampaignUpdateFacebookAds struct {
 	// The campaign's spending limit, in the account's currency. `null` removes it.
 	SpendCap *float64 `json:"spend_cap,omitempty"`
 }
+
+// AdsChatgptAccount: A ChatGPT Ads ad account.
+type AdsChatgptAccount struct {
+	ID   *string `json:"id,omitempty"`
+	Name *string `json:"name,omitempty"`
+	// The currency of every amount in this account (budgets and bids).
+	Currency *string `json:"currency,omitempty"`
+	Timezone *string `json:"timezone,omitempty"`
+	// Lowercase: `active` or `paused`.
+	Status *string `json:"status,omitempty"`
+	// The review of the account's brand.
+	Review *AdsChatgptAccountReview `json:"review,omitempty"`
+}
+
+// AdsChatgptAccountReview: The review of the account's brand.
+type AdsChatgptAccountReview struct {
+	Status *AdsChatgptAccountReviewStatus `json:"status,omitempty"`
+	// Why, when ChatGPT Ads says, e.g. `missing_favicon`.
+	Reason *string `json:"reason,omitempty"`
+}
+
+type AdsChatgptAccountReviewStatus string
+
+const (
+	AdsChatgptAccountReviewStatusInReview AdsChatgptAccountReviewStatus = "in_review"
+	AdsChatgptAccountReviewStatusRejected AdsChatgptAccountReviewStatus = "rejected"
+	AdsChatgptAccountReviewStatusApproved AdsChatgptAccountReviewStatus = "approved"
+)
+
+// AdsChatgptAdInput: The ad on a ChatGPT Ads connection: a chat card with one image. It is reviewed before it can deliver (`chatgpt_ads.review_status`).
+type AdsChatgptAdInput struct {
+	Format   AdsChatgptAdInputFormat `json:"format"`
+	Headline string                  `json:"headline"`
+	Body     string                  `json:"body"`
+	// Landing page. It has to be reachable: ChatGPT Ads crawls it.
+	LinkURL    string                      `json:"link_url"`
+	ChatgptAds AdsChatgptAdInputChatgptAds `json:"chatgpt_ads"`
+}
+
+type AdsChatgptAdInputFormat string
+
+const (
+	AdsChatgptAdInputFormatImage AdsChatgptAdInputFormat = "image"
+)
+
+type AdsChatgptAdInputChatgptAds struct {
+	// `file_id` of an image from `POST /ads/chatgpt_ads/media`.
+	FileID string `json:"file_id"`
+}
+
+// AdsChatgptAdsetInput: ChatGPT Ads ad groups only: the bid and the context hints. Optional: a Traffic campaign with a daily budget maximizes clicks by default.
+type AdsChatgptAdsetInput struct {
+	// `fixed_bid` takes `bid_amount`. `maximize_clicks` lets ChatGPT Ads adjust the bid, and needs a Traffic campaign with a daily budget. Without it: `fixed_bid` when there is a `bid_amount`, otherwise `maximize_clicks`.
+	BidStrategy *AdsChatgptAdsetInputBidStrategy `json:"bid_strategy,omitempty"`
+	// In the account's currency per billing event: per click on Traffic, **per impression** on Reach (a CPM of 60 is 0.06). Required on Reach and with `fixed_bid`.
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Free-form keywords or descriptions of when the ad is useful, which guide when it shows.
+	ContextHints []string `json:"context_hints,omitempty"`
+}
+
+// AdsChatgptAdsetInputBidStrategy: `fixed_bid` takes `bid_amount`. `maximize_clicks` lets ChatGPT Ads adjust the bid, and needs a Traffic campaign with a daily budget. Without it: `fixed_bid` when there is a `bid_amount`, otherwise `maximize_clicks`.
+type AdsChatgptAdsetInputBidStrategy string
+
+const (
+	AdsChatgptAdsetInputBidStrategyFixedBid       AdsChatgptAdsetInputBidStrategy = "fixed_bid"
+	AdsChatgptAdsetInputBidStrategyMaximizeClicks AdsChatgptAdsetInputBidStrategy = "maximize_clicks"
+)
+
+// AdsChatgptCampaignInput: A new ChatGPT Ads campaign. The budget (in `budget`), the schedule and the places are the campaign's, and every ad group under it shares them. Without a place, it runs everywhere ChatGPT Ads does. Created paused.
+type AdsChatgptCampaignInput struct {
+	// `traffic` (optimizes for clicks, billed per click) or `reach` (billed per impression, with a fixed bid). It does not change afterwards.
+	Objective AdsChatgptCampaignInputObjective `json:"objective"`
+	Schedule  *AdsChatgptCampaignInputSchedule `json:"schedule,omitempty"`
+	// Countries by ISO code, a shortcut on create: ChatGPT Ads stores each one as its location id, and reads answer it in `location_ids`, never here. To know the id beforehand, `GET /ads/targeting/search?type=geo` answers it with `type` and `country_code`.
+	Countries []string `json:"countries,omitempty"`
+	// Regions and markets by id, from `GET /ads/targeting/search?type=geo`. Summed with `countries`.
+	LocationIds []string `json:"location_ids,omitempty"`
+	// Where in ChatGPT the ads show. Without it, everywhere.
+	Platforms []AdsChatgptCampaignInputPlatforms `json:"platforms,omitempty"`
+}
+
+// AdsChatgptCampaignInputObjective: `traffic` (optimizes for clicks, billed per click) or `reach` (billed per impression, with a fixed bid). It does not change afterwards.
+type AdsChatgptCampaignInputObjective string
+
+const (
+	AdsChatgptCampaignInputObjectiveTraffic AdsChatgptCampaignInputObjective = "traffic"
+	AdsChatgptCampaignInputObjectiveReach   AdsChatgptCampaignInputObjective = "reach"
+)
+
+// AdsChatgptCampaignInputPlatforms: Where in ChatGPT the ads show. Without it, everywhere.
+type AdsChatgptCampaignInputPlatforms string
+
+const (
+	AdsChatgptCampaignInputPlatformsIosApp     AdsChatgptCampaignInputPlatforms = "ios_app"
+	AdsChatgptCampaignInputPlatformsAndroidApp AdsChatgptCampaignInputPlatforms = "android_app"
+	AdsChatgptCampaignInputPlatformsWeb        AdsChatgptCampaignInputPlatforms = "web"
+	AdsChatgptCampaignInputPlatformsDesktopWeb AdsChatgptCampaignInputPlatforms = "desktop_web"
+	AdsChatgptCampaignInputPlatformsIosWeb     AdsChatgptCampaignInputPlatforms = "ios_web"
+	AdsChatgptCampaignInputPlatformsAndroidWeb AdsChatgptCampaignInputPlatforms = "android_web"
+)
+
+type AdsChatgptCampaignInputSchedule struct {
+	Start *Nullable[string] `json:"start,omitempty"`
+	// In the future, after `start`.
+	End *Nullable[string] `json:"end,omitempty"`
+}
+
+type AdsChatgptMediaResponse struct {
+	Data AdsChatgptMediaResponseData `json:"data"`
+}
+
+type AdsChatgptMediaResponseData struct {
+	Type   AdsChatgptMediaResponseDataType   `json:"type"`
+	Status AdsChatgptMediaResponseDataStatus `json:"status"`
+	// What `ad.chatgpt_ads.file_id` names the image by.
+	FileID string `json:"file_id"`
+}
+
+type AdsChatgptMediaResponseDataType string
+
+const (
+	AdsChatgptMediaResponseDataTypeImage AdsChatgptMediaResponseDataType = "image"
+)
+
+type AdsChatgptMediaResponseDataStatus string
+
+const (
+	AdsChatgptMediaResponseDataStatusReady AdsChatgptMediaResponseDataStatus = "ready"
+)
 
 type AdsDeleted struct {
 	Data AdsDeletedData `json:"data"`
@@ -883,6 +1211,8 @@ type AdsError struct {
 	VideoID *string `json:"video_id,omitempty"`
 	// In `budget_level_mismatch`: where this campaign's budget lives.
 	BudgetLevel *AdsErrorBudgetLevel `json:"budget_level,omitempty"`
+	// In `ad_format_mismatch`: the format of the ads the existing ad set runs.
+	AdFormat *string `json:"ad_format,omitempty"`
 	// In `operation_in_progress`: seconds until you can retry.
 	RetryAfter *int `json:"retry_after,omitempty"`
 }
@@ -911,7 +1241,8 @@ const (
 // AdsErrorIntegrationError: The integration's raw error, when the refusal came from it.
 type AdsErrorIntegrationError struct {
 	Integration *string `json:"integration,omitempty"`
-	Code        *int    `json:"code,omitempty"`
+	// The integration's own error code: a number on Meta, Google Ads and TikTok Ads, a word (`invalid_request`) on ChatGPT Ads.
+	Code        any     `json:"code,omitempty"`
 	Subcode     *int    `json:"subcode,omitempty"`
 	UserMessage *string `json:"user_message,omitempty"`
 }
@@ -1004,6 +1335,136 @@ type AdsIssue struct {
 	Message *string `json:"message"`
 }
 
+// AdsLinkedInAdInput: The ad on a LinkedIn Ads connection: one image or one video in a dark post of the campaign's organization. The organization comes from the ad set, and the format has to be the ad set's (`adset.linkedin_ads.ad_format`).
+type AdsLinkedInAdInput struct {
+	Format AdsLinkedInAdInputFormat `json:"format"`
+	// The text above the image or video.
+	Body string `json:"body"`
+	// Landing page. Required in a `traffic` ad set; optional in the others.
+	LinkURL *string `json:"link_url,omitempty"`
+	// The button. Required with `link_url`, and refused without it.
+	CallToAction *AdsLinkedInAdInputCallToAction `json:"call_to_action,omitempty"`
+	LinkedinAds  AdsLinkedInAdInputLinkedinAds   `json:"linkedin_ads"`
+}
+
+type AdsLinkedInAdInputFormat string
+
+const (
+	AdsLinkedInAdInputFormatImage AdsLinkedInAdInputFormat = "image"
+	AdsLinkedInAdInputFormatVideo AdsLinkedInAdInputFormat = "video"
+)
+
+// AdsLinkedInAdInputCallToAction: The button. Required with `link_url`, and refused without it.
+type AdsLinkedInAdInputCallToAction string
+
+const (
+	AdsLinkedInAdInputCallToActionLearnMore   AdsLinkedInAdInputCallToAction = "learn_more"
+	AdsLinkedInAdInputCallToActionSignUp      AdsLinkedInAdInputCallToAction = "sign_up"
+	AdsLinkedInAdInputCallToActionDownload    AdsLinkedInAdInputCallToAction = "download"
+	AdsLinkedInAdInputCallToActionRegister    AdsLinkedInAdInputCallToAction = "register"
+	AdsLinkedInAdInputCallToActionRequestDemo AdsLinkedInAdInputCallToAction = "request_demo"
+	AdsLinkedInAdInputCallToActionApply       AdsLinkedInAdInputCallToAction = "apply"
+	AdsLinkedInAdInputCallToActionSubscribe   AdsLinkedInAdInputCallToAction = "subscribe"
+	AdsLinkedInAdInputCallToActionShopNow     AdsLinkedInAdInputCallToAction = "shop_now"
+	AdsLinkedInAdInputCallToActionBuyNow      AdsLinkedInAdInputCallToAction = "buy_now"
+	AdsLinkedInAdInputCallToActionSeeMore     AdsLinkedInAdInputCallToAction = "see_more"
+	AdsLinkedInAdInputCallToActionJoin        AdsLinkedInAdInputCallToAction = "join"
+	AdsLinkedInAdInputCallToActionAttend      AdsLinkedInAdInputCallToAction = "attend"
+	AdsLinkedInAdInputCallToActionGetQuote    AdsLinkedInAdInputCallToAction = "get_quote"
+)
+
+type AdsLinkedInAdInputLinkedinAds struct {
+	// Required with `format: image`, refused otherwise. `image_urn` of an image from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`. LinkedIn only takes an image the ad set's organization owns.
+	ImageUrn *string `json:"image_urn,omitempty"`
+	// Required with `format: video`, refused otherwise. `video_urn` of a video from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`, once `GET /ads/linkedin_ads/videos/{id}` says `ready` (else `409 ads_video_not_ready`). LinkedIn only takes a video the ad set's organization owns.
+	VideoUrn *string `json:"video_urn,omitempty"`
+	// Image ads only.
+	AltText *string `json:"alt_text,omitempty"`
+}
+
+// AdsLinkedInAdsetInput: LinkedIn Ads ad sets only (a LinkedIn campaign of sponsored content): the objective, the format of its ads, the organization, the places, the language, the political declaration, the cost type and the bid. Values in `GET /ads/options`.
+type AdsLinkedInAdsetInput struct {
+	// `traffic` is LinkedIn's Website visit, `reach` its Brand awareness, `engagement` its Engagement and `video_views` its Video views.
+	Objective *AdsLinkedInAdsetInputObjective `json:"objective,omitempty"`
+	// The ads the campaign runs. LinkedIn fixes it when the campaign is created. `video_views` takes `video` only; the others take either, `image` by default. Inside `POST /ads` it is the format of `ad`, and a different one is refused.
+	AdFormat *AdsLinkedInAdsetInputAdFormat `json:"ad_format,omitempty"`
+	// The organization the ads are published as, from `GET /ads/linkedin_ads/organizations`. LinkedIn only takes one the connected member administers or posts sponsored content for.
+	OrganizationID string `json:"organization_id"`
+	// Where the ads run, by LinkedIn geo id, from `GET /ads/targeting/search?type=geo`.
+	LocationIds []string `json:"location_ids"`
+	// Places to leave out, by geo id.
+	ExcludedLocationIds []string `json:"excluded_location_ids,omitempty"`
+	// The locale of the campaign. LinkedIn only takes the combinations it supports.
+	Locale AdsLinkedInAdsetInputLocale `json:"locale"`
+	// The interface languages of the members reached, like `pt_BR`. Without it, the one of `locale`.
+	InterfaceLocales []string `json:"interface_locales,omitempty"`
+	// How LinkedIn charges, by objective and goal (default first): `traffic` and `engagement`: `max_clicks` takes `cpm`, `manual` takes `cpc` or `cpm`; `reach`: `max_impressions` and `manual` take `cpm`; `video_views`: `max_video_views` takes `cpv`, `manual` takes `cpv` or `cpm`. Anything else is refused…
+	CostType *AdsLinkedInAdsetInputCostType `json:"cost_type,omitempty"`
+	// By objective (default first): `traffic` and `engagement`: `max_clicks` or `manual`; `reach`: `max_impressions` or `manual`; `video_views`: `max_video_views` or `manual`. `manual` bids `bid_amount` per event; the others let LinkedIn bid for the goal.
+	OptimizationGoal *AdsLinkedInAdsetInputOptimizationGoal `json:"optimization_goal,omitempty"`
+	// Required with `manual`, and refused otherwise, in the account's currency.
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// The political declaration LinkedIn requires. It is the merchant's to make: Connect never fills it in.
+	PoliticalIntent   AdsLinkedInAdsetInputPoliticalIntent `json:"political_intent"`
+	AudienceExpansion *bool                                `json:"audience_expansion,omitempty"`
+	// Delivery on LinkedIn's Audience Network.
+	AudienceNetwork *bool `json:"audience_network,omitempty"`
+}
+
+// AdsLinkedInAdsetInputObjective: `traffic` is LinkedIn's Website visit, `reach` its Brand awareness, `engagement` its Engagement and `video_views` its Video views.
+type AdsLinkedInAdsetInputObjective string
+
+const (
+	AdsLinkedInAdsetInputObjectiveTraffic    AdsLinkedInAdsetInputObjective = "traffic"
+	AdsLinkedInAdsetInputObjectiveReach      AdsLinkedInAdsetInputObjective = "reach"
+	AdsLinkedInAdsetInputObjectiveEngagement AdsLinkedInAdsetInputObjective = "engagement"
+	AdsLinkedInAdsetInputObjectiveVideoViews AdsLinkedInAdsetInputObjective = "video_views"
+)
+
+// AdsLinkedInAdsetInputAdFormat: The ads the campaign runs. LinkedIn fixes it when the campaign is created. `video_views` takes `video` only; the others take either, `image` by default. Inside `POST /ads` it is the format of `ad`, and a different one is refused.
+type AdsLinkedInAdsetInputAdFormat string
+
+const (
+	AdsLinkedInAdsetInputAdFormatImage AdsLinkedInAdsetInputAdFormat = "image"
+	AdsLinkedInAdsetInputAdFormatVideo AdsLinkedInAdsetInputAdFormat = "video"
+)
+
+// AdsLinkedInAdsetInputCostType: How LinkedIn charges, by objective and goal (default first): `traffic` and `engagement`: `max_clicks` takes `cpm`, `manual` takes `cpc` or `cpm`; `reach`: `max_impressions` and `manual` take `cpm`; `video_views`: `max_video_views` takes `cpv`, `manual` takes `cpv` or `cpm`. Anything else is refused…
+type AdsLinkedInAdsetInputCostType string
+
+const (
+	AdsLinkedInAdsetInputCostTypeCpc AdsLinkedInAdsetInputCostType = "cpc"
+	AdsLinkedInAdsetInputCostTypeCpm AdsLinkedInAdsetInputCostType = "cpm"
+	AdsLinkedInAdsetInputCostTypeCpv AdsLinkedInAdsetInputCostType = "cpv"
+)
+
+// AdsLinkedInAdsetInputOptimizationGoal: By objective (default first): `traffic` and `engagement`: `max_clicks` or `manual`; `reach`: `max_impressions` or `manual`; `video_views`: `max_video_views` or `manual`. `manual` bids `bid_amount` per event; the others let LinkedIn bid for the goal.
+type AdsLinkedInAdsetInputOptimizationGoal string
+
+const (
+	AdsLinkedInAdsetInputOptimizationGoalManual         AdsLinkedInAdsetInputOptimizationGoal = "manual"
+	AdsLinkedInAdsetInputOptimizationGoalMaxClicks      AdsLinkedInAdsetInputOptimizationGoal = "max_clicks"
+	AdsLinkedInAdsetInputOptimizationGoalMaxImpressions AdsLinkedInAdsetInputOptimizationGoal = "max_impressions"
+	AdsLinkedInAdsetInputOptimizationGoalMaxVideoViews  AdsLinkedInAdsetInputOptimizationGoal = "max_video_views"
+)
+
+// AdsLinkedInAdsetInputPoliticalIntent: The political declaration LinkedIn requires. It is the merchant's to make: Connect never fills it in.
+type AdsLinkedInAdsetInputPoliticalIntent string
+
+const (
+	AdsLinkedInAdsetInputPoliticalIntentNotPolitical AdsLinkedInAdsetInputPoliticalIntent = "not_political"
+	AdsLinkedInAdsetInputPoliticalIntentPolitical    AdsLinkedInAdsetInputPoliticalIntent = "political"
+	AdsLinkedInAdsetInputPoliticalIntentNotDeclared  AdsLinkedInAdsetInputPoliticalIntent = "not_declared"
+)
+
+// AdsLinkedInAdsetInputLocale: The locale of the campaign. LinkedIn only takes the combinations it supports.
+type AdsLinkedInAdsetInputLocale struct {
+	// ISO 3166 country, e.g. `BR`.
+	Country string `json:"country"`
+	// ISO 639 language, e.g. `pt`.
+	Language string `json:"language"`
+}
+
 type AdsOptions struct {
 	Data AdsOptionsData `json:"data"`
 }
@@ -1020,6 +1481,12 @@ type AdsOptionsData struct {
 	GoogleAdwords *AdsOptionsDataGoogleAdwords `json:"google_adwords,omitempty"`
 	// TikTok Ads' block: the objectives a campaign takes, the optimization goals of each, the bid strategies, the age edges and genders of `targeting`, the identity types and the fields of `ad.tiktok_ads`.
 	TiktokAds *AdsOptionsDataTiktokAds `json:"tiktok_ads,omitempty"`
+	// ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`.
+	ChatgptAds *AdsOptionsDataChatgptAds `json:"chatgpt_ads,omitempty"`
+	// LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`.
+	LinkedinAds *AdsOptionsDataLinkedinAds `json:"linkedin_ads,omitempty"`
+	// Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`.
+	PinterestAds *AdsOptionsDataPinterestAds `json:"pinterest_ads,omitempty"`
 }
 
 type AdsOptionsDataIntegrationSlug string
@@ -1028,7 +1495,23 @@ const (
 	AdsOptionsDataIntegrationSlugFacebookAds   AdsOptionsDataIntegrationSlug = "facebook_ads"
 	AdsOptionsDataIntegrationSlugGoogleAdwords AdsOptionsDataIntegrationSlug = "google_adwords"
 	AdsOptionsDataIntegrationSlugTiktokAds     AdsOptionsDataIntegrationSlug = "tiktok_ads"
+	AdsOptionsDataIntegrationSlugChatgptAds    AdsOptionsDataIntegrationSlug = "chatgpt_ads"
+	AdsOptionsDataIntegrationSlugLinkedinAds   AdsOptionsDataIntegrationSlug = "linkedin_ads"
+	AdsOptionsDataIntegrationSlugPinterestAds  AdsOptionsDataIntegrationSlug = "pinterest_ads"
 )
+
+// AdsOptionsDataChatgptAds: ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`.
+type AdsOptionsDataChatgptAds struct {
+	Objectives    []string                    `json:"objectives,omitempty"`
+	BidStrategies []string                    `json:"bid_strategies,omitempty"`
+	Platforms     []string                    `json:"platforms,omitempty"`
+	Ad            *AdsOptionsDataChatgptAdsAd `json:"ad,omitempty"`
+}
+
+type AdsOptionsDataChatgptAdsAd struct {
+	// The keys `ad.chatgpt_ads` takes.
+	Fields []string `json:"fields,omitempty"`
+}
 
 // AdsOptionsDataGoogleAdwords: Google Ads' block: the campaign types an ad goes into and the fields of its `ad.google_adwords`.
 type AdsOptionsDataGoogleAdwords struct {
@@ -1061,6 +1544,50 @@ const (
 	AdsOptionsDataGoogleAdwordsAdImageFieldsLandscapeLogo AdsOptionsDataGoogleAdwordsAdImageFields = "landscape_logo"
 )
 
+// AdsOptionsDataLinkedinAds: LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`.
+type AdsOptionsDataLinkedinAds struct {
+	Objectives []string `json:"objectives,omitempty"`
+	// The ad formats each objective takes, its default first.
+	AdFormats map[string][]string `json:"ad_formats,omitempty"`
+	// The goals each objective takes, its default first.
+	OptimizationGoals map[string][]string `json:"optimization_goals,omitempty"`
+	// By objective and goal, the cost types LinkedIn charges it with, the default first.
+	CostTypes        map[string]map[string][]string  `json:"cost_types,omitempty"`
+	PoliticalIntents []string                        `json:"political_intents,omitempty"`
+	Adset            *AdsOptionsDataLinkedinAdsAdset `json:"adset,omitempty"`
+	Ad               *AdsOptionsDataLinkedinAdsAd    `json:"ad,omitempty"`
+}
+
+type AdsOptionsDataLinkedinAdsAd struct {
+	// The keys `ad.linkedin_ads` takes.
+	Fields []string `json:"fields,omitempty"`
+}
+
+type AdsOptionsDataLinkedinAdsAdset struct {
+	// The keys `adset.linkedin_ads` takes.
+	Fields []string `json:"fields,omitempty"`
+}
+
+// AdsOptionsDataPinterestAds: Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`.
+type AdsOptionsDataPinterestAds struct {
+	Objectives    []string `json:"objectives,omitempty"`
+	BidStrategies []string `json:"bid_strategies,omitempty"`
+	// The bid strategies each objective takes: `video_views` bids automatically only.
+	BidStrategiesByObjective map[string][]string `json:"bid_strategies_by_objective,omitempty"`
+	// The `ad.format` each objective promotes: `video_views` takes video only.
+	FormatsByObjective map[string][]string           `json:"formats_by_objective,omitempty"`
+	PlacementGroups    []string                      `json:"placement_groups,omitempty"`
+	AgeMin             *int                          `json:"age_min,omitempty"`
+	AgeMax             *int                          `json:"age_max,omitempty"`
+	Genders            []string                      `json:"genders,omitempty"`
+	Ad                 *AdsOptionsDataPinterestAdsAd `json:"ad,omitempty"`
+}
+
+type AdsOptionsDataPinterestAdsAd struct {
+	// The keys `ad.pinterest_ads` takes.
+	Fields []string `json:"fields,omitempty"`
+}
+
 // AdsOptionsDataTiktokAds: TikTok Ads' block: the objectives a campaign takes, the optimization goals of each, the bid strategies, the age edges and genders of `targeting`, the identity types and the fields of `ad.tiktok_ads`.
 type AdsOptionsDataTiktokAds struct {
 	Objectives []string `json:"objectives,omitempty"`
@@ -1077,6 +1604,15 @@ type AdsOptionsDataTiktokAds struct {
 type AdsOptionsDataTiktokAdsAd struct {
 	// The keys `ad.tiktok_ads` takes.
 	Fields []string `json:"fields,omitempty"`
+}
+
+// AdsOrganization: A LinkedIn organization (company page) an ad can be published as.
+type AdsOrganization struct {
+	// What `adset.linkedin_ads.organization_id` names it by.
+	ID      *string `json:"id,omitempty"`
+	Urn     *string `json:"urn,omitempty"`
+	Name    *string `json:"name,omitempty"`
+	LogoURL *string `json:"logo_url,omitempty"`
 }
 
 type AdsPageLinks struct {
@@ -1102,6 +1638,122 @@ type AdsPageMetaLinksItem struct {
 	URL    *string `json:"url,omitempty"`
 	Label  *string `json:"label,omitempty"`
 	Active *bool   `json:"active,omitempty"`
+}
+
+// AdsPinterestAdInput: The ad on a Pinterest Ads connection: a standard image or video Pin of the account, promoted. The text of the ad is the Pin's own title and description, so there is no `body`. The Pin is one of the account (`pin_id`, from the library or an image delivered by `POST /ads/pinterest_ads/media`) or a vi…
+type AdsPinterestAdInput struct {
+	// The Pin's media: `image` or `video`.
+	Format AdsPinterestAdInputFormat `json:"format"`
+	// Destination of the ad.
+	LinkURL      string                           `json:"link_url"`
+	CallToAction *AdsPinterestAdInputCallToAction `json:"call_to_action,omitempty"`
+	// One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`.
+	PinterestAds AdsPinterestAdInputPinterestAds `json:"pinterest_ads"`
+}
+
+// AdsPinterestAdInputFormat: The Pin's media: `image` or `video`.
+type AdsPinterestAdInputFormat string
+
+const (
+	AdsPinterestAdInputFormatImage AdsPinterestAdInputFormat = "image"
+	AdsPinterestAdInputFormatVideo AdsPinterestAdInputFormat = "video"
+)
+
+type AdsPinterestAdInputCallToAction string
+
+const (
+	AdsPinterestAdInputCallToActionLearnMore   AdsPinterestAdInputCallToAction = "learn_more"
+	AdsPinterestAdInputCallToActionShopNow     AdsPinterestAdInputCallToAction = "shop_now"
+	AdsPinterestAdInputCallToActionSignUp      AdsPinterestAdInputCallToAction = "sign_up"
+	AdsPinterestAdInputCallToActionSubscribe   AdsPinterestAdInputCallToAction = "subscribe"
+	AdsPinterestAdInputCallToActionDownload    AdsPinterestAdInputCallToAction = "download"
+	AdsPinterestAdInputCallToActionBookNow     AdsPinterestAdInputCallToAction = "book_now"
+	AdsPinterestAdInputCallToActionContactUs   AdsPinterestAdInputCallToAction = "contact_us"
+	AdsPinterestAdInputCallToActionGetQuote    AdsPinterestAdInputCallToAction = "get_quote"
+	AdsPinterestAdInputCallToActionApplyNow    AdsPinterestAdInputCallToAction = "apply_now"
+	AdsPinterestAdInputCallToActionOrderNow    AdsPinterestAdInputCallToAction = "order_now"
+	AdsPinterestAdInputCallToActionBuyNow      AdsPinterestAdInputCallToAction = "buy_now"
+	AdsPinterestAdInputCallToActionGetOffer    AdsPinterestAdInputCallToAction = "get_offer"
+	AdsPinterestAdInputCallToActionVisitSite   AdsPinterestAdInputCallToAction = "visit_site"
+	AdsPinterestAdInputCallToActionRequestDemo AdsPinterestAdInputCallToAction = "request_demo"
+	AdsPinterestAdInputCallToActionRegisterNow AdsPinterestAdInputCallToAction = "register_now"
+	AdsPinterestAdInputCallToActionWatchNow    AdsPinterestAdInputCallToAction = "watch_now"
+	AdsPinterestAdInputCallToActionReadMore    AdsPinterestAdInputCallToAction = "read_more"
+)
+
+// AdsPinterestAdInputPinterestAds: One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`.
+type AdsPinterestAdInputPinterestAds struct {
+	// An image or video Pin of the account's owner, from `POST /ads/pinterest_ads/media` (image) or `GET /ads/pinterest_ads/library`.
+	PinID *string `json:"pin_id,omitempty"`
+	// `format: video` only: a video from `POST /ads/pinterest_ads/media`, once `GET /ads/pinterest_ads/videos/{id}` says `ready`. Only a video this account delivered: any other id answers `404 ads_object_not_found`, on the create and on the validation.
+	VideoID *string `json:"video_id,omitempty"`
+	// The cover of the new video Pin: a public JPEG or PNG address.
+	CoverImageURL *string `json:"cover_image_url,omitempty"`
+	// The cover of the new video Pin: the frame at these seconds into the video (past the end, the last frame).
+	CoverFrameTime *int `json:"cover_frame_time,omitempty"`
+	// The new video Pin's title, shown with the ad.
+	Title *string `json:"title,omitempty"`
+	// The new video Pin's description.
+	Description *string `json:"description,omitempty"`
+}
+
+// AdsPinterestAdsetInput: Pinterest Ads ad groups only: the audience, the placement and the bid. The place is `targeting.countries` or `pinterest_ads.regions`, at least one. The budget and the schedule are the campaign's. Values in `GET /ads/options`.
+type AdsPinterestAdsetInput struct {
+	// Regions by Pinterest code (`US-CA`), from `GET /ads/targeting/search?type=geo`. Summed with `targeting.countries`.
+	Regions []string `json:"regions,omitempty"`
+	// Languages by two-letter code, from `GET /ads/targeting/search?type=language`.
+	Locales []string `json:"locales,omitempty"`
+	// Interests, from `GET /ads/targeting/search?type=interest`.
+	InterestIds []string `json:"interest_ids,omitempty"`
+	// Audiences of the account to reach, from `GET /ads/audiences`. One that is not the account's answers `404 ads_object_not_found`.
+	AudienceIds []string `json:"audience_ids,omitempty"`
+	// Audiences to leave out, from `GET /ads/audiences`.
+	ExcludedAudienceIds []string `json:"excluded_audience_ids,omitempty"`
+	// `automatic` (default) or `max_bid`, which needs `bid_amount`. `video_views` campaigns take `automatic` only, and no `bid_amount`: anything else answers `422`.
+	BidStrategy *AdsPinterestAdsetInputBidStrategy `json:"bid_strategy,omitempty"`
+	// The maximum bid in the account's currency: for a click on `traffic`, for a thousand impressions on `reach`.
+	BidAmount      *float64                              `json:"bid_amount,omitempty"`
+	PlacementGroup *AdsPinterestAdsetInputPlacementGroup `json:"placement_group,omitempty"`
+}
+
+// AdsPinterestAdsetInputBidStrategy: `automatic` (default) or `max_bid`, which needs `bid_amount`. `video_views` campaigns take `automatic` only, and no `bid_amount`: anything else answers `422`.
+type AdsPinterestAdsetInputBidStrategy string
+
+const (
+	AdsPinterestAdsetInputBidStrategyAutomatic AdsPinterestAdsetInputBidStrategy = "automatic"
+	AdsPinterestAdsetInputBidStrategyMaxBid    AdsPinterestAdsetInputBidStrategy = "max_bid"
+)
+
+type AdsPinterestAdsetInputPlacementGroup string
+
+const (
+	AdsPinterestAdsetInputPlacementGroupAll    AdsPinterestAdsetInputPlacementGroup = "all"
+	AdsPinterestAdsetInputPlacementGroupSearch AdsPinterestAdsetInputPlacementGroup = "search"
+	AdsPinterestAdsetInputPlacementGroupBrowse AdsPinterestAdsetInputPlacementGroup = "browse"
+	AdsPinterestAdsetInputPlacementGroupOther  AdsPinterestAdsetInputPlacementGroup = "other"
+)
+
+// AdsPinterestCampaignInput: A new Pinterest Ads campaign. It always carries the budget and the schedule its ad groups share (CBO), so the ad groups take none: an ad group that brings a `budget` or `schedule` answers `409 budget_level_mismatch`. The budget is `budget` on the level above; a lifetime budget needs `schedule.end`.
+type AdsPinterestCampaignInput struct {
+	// `traffic` (clicks to a site): Pinterest's CONSIDERATION objective. `reach` (impressions): AWARENESS. `video_views` (completed views of a video): VIDEO_COMPLETION, which Pinterest offers in place of VIDEO_VIEW, retired on 2025-05-27; it promotes video Pins only and bids automatically only. All three…
+	Objective AdsPinterestCampaignInputObjective `json:"objective"`
+	// When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget).
+	Schedule *AdsPinterestCampaignInputSchedule `json:"schedule,omitempty"`
+}
+
+// AdsPinterestCampaignInputObjective: `traffic` (clicks to a site): Pinterest's CONSIDERATION objective. `reach` (impressions): AWARENESS. `video_views` (completed views of a video): VIDEO_COMPLETION, which Pinterest offers in place of VIDEO_VIEW, retired on 2025-05-27; it promotes video Pins only and bids automatically only. All three…
+type AdsPinterestCampaignInputObjective string
+
+const (
+	AdsPinterestCampaignInputObjectiveTraffic    AdsPinterestCampaignInputObjective = "traffic"
+	AdsPinterestCampaignInputObjectiveReach      AdsPinterestCampaignInputObjective = "reach"
+	AdsPinterestCampaignInputObjectiveVideoViews AdsPinterestCampaignInputObjective = "video_views"
+)
+
+// AdsPinterestCampaignInputSchedule: When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget).
+type AdsPinterestCampaignInputSchedule struct {
+	Start *Nullable[string] `json:"start,omitempty"`
+	End   *Nullable[string] `json:"end,omitempty"`
 }
 
 // AdsTikTokAdInput: The ad on a TikTok Ads connection: one video with its cover image, running as one of the account's identities. TikTok has no image ads on its own placement.
@@ -1227,7 +1879,7 @@ type AdsTreeRequest struct {
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the…
 	Adset any `json:"adset"`
-	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads.
+	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads.
 	Ad any `json:"ad"`
 }
 
@@ -1248,9 +1900,12 @@ type AdsTreeRequestAdsetVariant2 struct {
 	Budget   *AdsBudgetInput                      `json:"budget,omitempty"`
 	Schedule *AdsTreeRequestAdsetVariant2Schedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
-	Targeting   *AdsTreeRequestAdsetVariant2Targeting   `json:"targeting,omitempty"`
-	FacebookAds *AdsTreeRequestAdsetVariant2FacebookAds `json:"facebook_ads,omitempty"`
-	TiktokAds   *AdsTikTokAdsetInput                    `json:"tiktok_ads,omitempty"`
+	Targeting    *AdsTreeRequestAdsetVariant2Targeting   `json:"targeting,omitempty"`
+	FacebookAds  *AdsTreeRequestAdsetVariant2FacebookAds `json:"facebook_ads,omitempty"`
+	TiktokAds    *AdsTikTokAdsetInput                    `json:"tiktok_ads,omitempty"`
+	ChatgptAds   *AdsChatgptAdsetInput                   `json:"chatgpt_ads,omitempty"`
+	LinkedinAds  *AdsLinkedInAdsetInput                  `json:"linkedin_ads,omitempty"`
+	PinterestAds *AdsPinterestAdsetInput                 `json:"pinterest_ads,omitempty"`
 }
 
 type AdsTreeRequestAdsetVariant2FacebookAds struct {
@@ -1320,11 +1975,14 @@ type AdsTreeRequestCampaignVariant1 struct {
 }
 
 type AdsTreeRequestCampaignVariant2 struct {
+	// On LinkedIn Ads, the name of a campaign group goes up to 200 characters.
 	Name          *string                                    `json:"name,omitempty"`
 	Budget        *AdsBudgetInput                            `json:"budget,omitempty"`
 	FacebookAds   *AdsTreeRequestCampaignVariant2FacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords *AdsGoogleCampaignInput                    `json:"google_adwords,omitempty"`
 	TiktokAds     *AdsTikTokCampaignInput                    `json:"tiktok_ads,omitempty"`
+	ChatgptAds    *AdsChatgptCampaignInput                   `json:"chatgpt_ads,omitempty"`
+	PinterestAds  *AdsPinterestCampaignInput                 `json:"pinterest_ads,omitempty"`
 }
 
 type AdsTreeRequestCampaignVariant2FacebookAds struct {
@@ -1354,7 +2012,7 @@ type AdsValidation struct {
 
 type AdsValidationData struct {
 	Results []AdsValidationDataResultsItem `json:"results,omitempty"`
-	// `false` on TikTok Ads, which has no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run.
+	// `false` on TikTok Ads and LinkedIn Ads and Pinterest Ads, which have no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run.
 	IntegrationDryRun *bool `json:"integration_dry_run,omitempty"`
 }
 
@@ -1580,9 +2238,12 @@ type CreateAdsAdsetParams struct {
 	Budget     *Nullable[AdsBudgetInput]     `json:"budget,omitempty"`
 	Schedule   *CreateAdsAdsetParamsSchedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
-	Targeting   *CreateAdsAdsetParamsTargeting   `json:"targeting,omitempty"`
-	FacebookAds *CreateAdsAdsetParamsFacebookAds `json:"facebook_ads,omitempty"`
-	TiktokAds   *AdsTikTokAdsetInput             `json:"tiktok_ads,omitempty"`
+	Targeting    *CreateAdsAdsetParamsTargeting   `json:"targeting,omitempty"`
+	FacebookAds  *CreateAdsAdsetParamsFacebookAds `json:"facebook_ads,omitempty"`
+	TiktokAds    *AdsTikTokAdsetInput             `json:"tiktok_ads,omitempty"`
+	ChatgptAds   *AdsChatgptAdsetInput            `json:"chatgpt_ads,omitempty"`
+	LinkedinAds  *AdsLinkedInAdsetInput           `json:"linkedin_ads,omitempty"`
+	PinterestAds *AdsPinterestAdsetInput          `json:"pinterest_ads,omitempty"`
 }
 
 type CreateAdsAdsetParamsStatus string
@@ -1667,6 +2328,8 @@ type CreateAdsCampaignParams struct {
 	FacebookAds         *CreateAdsCampaignParamsFacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords       *AdsGoogleCampaignInput             `json:"google_adwords,omitempty"`
 	TiktokAds           *AdsTikTokCampaignInput             `json:"tiktok_ads,omitempty"`
+	ChatgptAds          *AdsChatgptCampaignInput            `json:"chatgpt_ads,omitempty"`
+	PinterestAds        *AdsPinterestCampaignInput          `json:"pinterest_ads,omitempty"`
 }
 
 type CreateAdsCampaignParamsStatus string
@@ -1752,7 +2415,7 @@ type CreateAdsParams struct {
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the…
 	Adset any `json:"adset"`
-	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads.
+	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads.
 	Ad any `json:"ad"`
 }
 
@@ -1773,9 +2436,12 @@ type CreateAdsParamsAdsetVariant2 struct {
 	Budget   *Nullable[AdsBudgetInput]             `json:"budget,omitempty"`
 	Schedule *CreateAdsParamsAdsetVariant2Schedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
-	Targeting   *CreateAdsParamsAdsetVariant2Targeting   `json:"targeting,omitempty"`
-	FacebookAds *CreateAdsParamsAdsetVariant2FacebookAds `json:"facebook_ads,omitempty"`
-	TiktokAds   *AdsTikTokAdsetInput                     `json:"tiktok_ads,omitempty"`
+	Targeting    *CreateAdsParamsAdsetVariant2Targeting   `json:"targeting,omitempty"`
+	FacebookAds  *CreateAdsParamsAdsetVariant2FacebookAds `json:"facebook_ads,omitempty"`
+	TiktokAds    *AdsTikTokAdsetInput                     `json:"tiktok_ads,omitempty"`
+	ChatgptAds   *AdsChatgptAdsetInput                    `json:"chatgpt_ads,omitempty"`
+	LinkedinAds  *AdsLinkedInAdsetInput                   `json:"linkedin_ads,omitempty"`
+	PinterestAds *AdsPinterestAdsetInput                  `json:"pinterest_ads,omitempty"`
 }
 
 type CreateAdsParamsAdsetVariant2FacebookAds struct {
@@ -1845,11 +2511,14 @@ type CreateAdsParamsCampaignVariant1 struct {
 }
 
 type CreateAdsParamsCampaignVariant2 struct {
+	// On LinkedIn Ads, the name of a campaign group goes up to 200 characters.
 	Name          *string                                     `json:"name,omitempty"`
 	Budget        *Nullable[AdsBudgetInput]                   `json:"budget,omitempty"`
 	FacebookAds   *CreateAdsParamsCampaignVariant2FacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords *AdsGoogleCampaignInput                     `json:"google_adwords,omitempty"`
 	TiktokAds     *AdsTikTokCampaignInput                     `json:"tiktok_ads,omitempty"`
+	ChatgptAds    *AdsChatgptCampaignInput                    `json:"chatgpt_ads,omitempty"`
+	PinterestAds  *AdsPinterestCampaignInput                  `json:"pinterest_ads,omitempty"`
 }
 
 type CreateAdsParamsCampaignVariant2FacebookAds struct {
@@ -1962,11 +2631,11 @@ type CreateMediaResponse struct {
 type CreateMerchantCredentialParams = any
 
 type CreateMerchantCredentialParamsBodyVariant1 struct {
-	// Your Meta app's App ID; for `instagram`, the Instagram app's.
+	// Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's).
 	ClientID string `json:"client_id"`
-	// Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned.
+	// Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned.
 	ClientSecret string `json:"client_secret"`
-	// Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`.
+	// Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`.
 	RedirectURL *Nullable[string] `json:"redirect_url,omitempty"`
 	// Replaces the entire list of permissions requested at consent, including publishing ones. If blank, the default list applies.
 	Scopes *Nullable[[]string] `json:"scopes,omitempty"`
@@ -1998,6 +2667,23 @@ type CreatePinterestBoardResponse struct {
 	Board PostsPinterestBoard `json:"board"`
 }
 
+type CreatePinterestBoardSectionParams struct {
+	// The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`.
+	CustomerIntegration *string `query:"customer_integration" json:"-"`
+	// Required without `customer_integration`.
+	SourceName *string `json:"source_name,omitempty"`
+	Name       string  `json:"name"`
+}
+
+type CreatePinterestBoardSectionResponse struct {
+	Section CreatePinterestBoardSectionResponseSection `json:"section"`
+}
+
+type CreatePinterestBoardSectionResponseSection struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type CreatePostParams struct {
 	// The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`.
 	CustomerIntegration *string                          `query:"customer_integration" json:"-"`
@@ -2020,7 +2706,7 @@ type CreatePostParams struct {
 	Threads *CreatePostParamsThreads `json:"threads,omitempty"`
 	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
 	Linkedin *CreatePostParamsLinkedin `json:"linkedin,omitempty"`
-	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.
+	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 	Pinterest *CreatePostParamsPinterest `json:"pinterest,omitempty"`
 	// YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refus…
 	Youtube *CreatePostParamsYoutube `json:"youtube,omitempty"`
@@ -2166,12 +2852,15 @@ type CreatePostParamsMediaItemUserTagsItem struct {
 	Y        *float64 `json:"y,omitempty"`
 }
 
-// CreatePostParamsPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.
+// CreatePostParamsPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 type CreatePostParamsPinterest struct {
 	BoardID        *string `json:"board_id,omitempty"`
 	BoardSectionID *string `json:"board_section_id,omitempty"`
 	Title          *string `json:"title,omitempty"`
 	Link           *string `json:"link,omitempty"`
+	CoverURL       *string `json:"cover_url,omitempty"`
+	// Declares to Pinterest that the content was generated or modified with AI.
+	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
 }
 
 // CreatePostParamsThreads: Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
@@ -2381,8 +3070,16 @@ type CreativeLibraryItem struct {
 	AssetID *string `json:"asset_id,omitempty"`
 	// TikTok Ads: the image id, for `ad.tiktok_ads.cover_image_id`.
 	ImageID *string `json:"image_id,omitempty"`
+	// LinkedIn Ads: the image urn, for `ad.linkedin_ads.image_urn`.
+	ImageUrn *string `json:"image_urn,omitempty"`
+	// LinkedIn Ads: the video urn, for `ad.linkedin_ads.video_urn`.
+	VideoUrn *string `json:"video_urn,omitempty"`
 	// Google Ads: the YouTube video id. TikTok Ads: the video id, for `ad.tiktok_ads.video_id`.
 	VideoID *string `json:"video_id,omitempty"`
+	// Pinterest Ads: the Pin id, for `ad.pinterest_ads.pin_id`.
+	PinID *string `json:"pin_id,omitempty"`
+	// Pinterest Ads: the Pin was made for ads and is on no board.
+	IsAdOnly *bool `json:"is_ad_only,omitempty"`
 }
 
 type CreativeLibraryItemType string
@@ -2694,6 +3391,24 @@ const (
 	DeliverAdsMediaResponseDataStatusProcessing DeliverAdsMediaResponseDataStatus = "processing"
 )
 
+type DeliverChatgptAdsMediaParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+	// Only `image` is delivered; `video` is accepted by the request and refused with `422 ads_unsupported_operation`.
+	Type DeliverChatgptAdsMediaParamsType `json:"type"`
+	// Public https address.
+	URL  string  `json:"url"`
+	Name *string `json:"name,omitempty"`
+}
+
+// DeliverChatgptAdsMediaParamsType: Only `image` is delivered; `video` is accepted by the request and refused with `422 ads_unsupported_operation`.
+type DeliverChatgptAdsMediaParamsType string
+
+const (
+	DeliverChatgptAdsMediaParamsTypeImage DeliverChatgptAdsMediaParamsType = "image"
+	DeliverChatgptAdsMediaParamsTypeVideo DeliverChatgptAdsMediaParamsType = "video"
+)
+
 type DeliverGoogleAdsMediaParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string                          `query:"customer_integration" json:"-"`
@@ -2738,6 +3453,98 @@ type DeliverGoogleAdsMediaResponseDataStatus string
 const (
 	DeliverGoogleAdsMediaResponseDataStatusReady      DeliverGoogleAdsMediaResponseDataStatus = "ready"
 	DeliverGoogleAdsMediaResponseDataStatusProcessing DeliverGoogleAdsMediaResponseDataStatus = "processing"
+)
+
+type DeliverLinkedInAdsMediaParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string                            `query:"customer_integration" json:"-"`
+	Type                DeliverLinkedInAdsMediaParamsType `json:"type"`
+	// Public https address of a JPEG or PNG image, or of an MP4 video.
+	URL string `json:"url"`
+	// Name in the account's library. Without it, the file name in the URL.
+	Name *string `json:"name,omitempty"`
+}
+
+type DeliverLinkedInAdsMediaParamsType string
+
+const (
+	DeliverLinkedInAdsMediaParamsTypeImage DeliverLinkedInAdsMediaParamsType = "image"
+	DeliverLinkedInAdsMediaParamsTypeVideo DeliverLinkedInAdsMediaParamsType = "video"
+)
+
+type DeliverLinkedInAdsMediaResponse struct {
+	Data DeliverLinkedInAdsMediaResponseData `json:"data"`
+}
+
+type DeliverLinkedInAdsMediaResponseData struct {
+	Type DeliverLinkedInAdsMediaResponseDataType `json:"type"`
+	// `ready` for an image; `processing` for a video, until `GET /ads/linkedin_ads/videos/{id}` says otherwise.
+	Status DeliverLinkedInAdsMediaResponseDataStatus `json:"status"`
+	// What `ad.linkedin_ads.image_urn` names the image by.
+	ImageUrn *string `json:"image_urn,omitempty"`
+	// What `ad.linkedin_ads.video_urn` and `GET /ads/linkedin_ads/videos/{id}` name the video by.
+	VideoUrn *string `json:"video_urn,omitempty"`
+}
+
+type DeliverLinkedInAdsMediaResponseDataType string
+
+const (
+	DeliverLinkedInAdsMediaResponseDataTypeImage DeliverLinkedInAdsMediaResponseDataType = "image"
+	DeliverLinkedInAdsMediaResponseDataTypeVideo DeliverLinkedInAdsMediaResponseDataType = "video"
+)
+
+// DeliverLinkedInAdsMediaResponseDataStatus: `ready` for an image; `processing` for a video, until `GET /ads/linkedin_ads/videos/{id}` says otherwise.
+type DeliverLinkedInAdsMediaResponseDataStatus string
+
+const (
+	DeliverLinkedInAdsMediaResponseDataStatusReady      DeliverLinkedInAdsMediaResponseDataStatus = "ready"
+	DeliverLinkedInAdsMediaResponseDataStatusProcessing DeliverLinkedInAdsMediaResponseDataStatus = "processing"
+)
+
+type DeliverPinterestAdsMediaParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+	// `image` becomes a Pin now; `video` is processed by Pinterest before an ad can name it.
+	Type DeliverPinterestAdsMediaParamsType `json:"type"`
+	// Public https address. Image: JPEG or PNG. Video: MP4, MOV or M4V, up to 2 GB, 4 s to 15 min (Pinterest's ad video specs), and the host must send its size.
+	URL string `json:"url"`
+	// Image: the Pin's title (100 characters at most are kept). Without it, the file name in the URL. Video: kept on the operation only; the Pin's title comes with the ad.
+	Name *string `json:"name,omitempty"`
+}
+
+// DeliverPinterestAdsMediaParamsType: `image` becomes a Pin now; `video` is processed by Pinterest before an ad can name it.
+type DeliverPinterestAdsMediaParamsType string
+
+const (
+	DeliverPinterestAdsMediaParamsTypeImage DeliverPinterestAdsMediaParamsType = "image"
+	DeliverPinterestAdsMediaParamsTypeVideo DeliverPinterestAdsMediaParamsType = "video"
+)
+
+type DeliverPinterestAdsMediaResponse struct {
+	Data DeliverPinterestAdsMediaResponseData `json:"data"`
+}
+
+type DeliverPinterestAdsMediaResponseData struct {
+	Type   DeliverPinterestAdsMediaResponseDataType   `json:"type"`
+	Status DeliverPinterestAdsMediaResponseDataStatus `json:"status"`
+	// Image: what `ad.pinterest_ads.pin_id` names it by, the ad-only Pin made from it.
+	PinID *string `json:"pin_id,omitempty"`
+	// Video: Pinterest's media id, for `GET /ads/pinterest_ads/videos/{id}` and `ad.pinterest_ads.video_id`.
+	ID *string `json:"id,omitempty"`
+}
+
+type DeliverPinterestAdsMediaResponseDataType string
+
+const (
+	DeliverPinterestAdsMediaResponseDataTypeImage DeliverPinterestAdsMediaResponseDataType = "image"
+	DeliverPinterestAdsMediaResponseDataTypeVideo DeliverPinterestAdsMediaResponseDataType = "video"
+)
+
+type DeliverPinterestAdsMediaResponseDataStatus string
+
+const (
+	DeliverPinterestAdsMediaResponseDataStatusReady      DeliverPinterestAdsMediaResponseDataStatus = "ready"
+	DeliverPinterestAdsMediaResponseDataStatusProcessing DeliverPinterestAdsMediaResponseDataStatus = "processing"
 )
 
 type DeliverTikTokAdsMediaParams struct {
@@ -2966,7 +3773,22 @@ const (
 	GetAdsOptionsParamsIntegrationSlugFacebookAds   GetAdsOptionsParamsIntegrationSlug = "facebook_ads"
 	GetAdsOptionsParamsIntegrationSlugGoogleAdwords GetAdsOptionsParamsIntegrationSlug = "google_adwords"
 	GetAdsOptionsParamsIntegrationSlugTiktokAds     GetAdsOptionsParamsIntegrationSlug = "tiktok_ads"
+	GetAdsOptionsParamsIntegrationSlugChatgptAds    GetAdsOptionsParamsIntegrationSlug = "chatgpt_ads"
+	GetAdsOptionsParamsIntegrationSlugLinkedinAds   GetAdsOptionsParamsIntegrationSlug = "linkedin_ads"
+	GetAdsOptionsParamsIntegrationSlugPinterestAds  GetAdsOptionsParamsIntegrationSlug = "pinterest_ads"
 )
+
+type GetChatgptAdsAccountParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+	// Bypasses the cache and fetches from the integration.
+	Refresh *bool `query:"refresh" json:"-"`
+}
+
+type GetChatgptAdsAccountResponse struct {
+	Data AdsChatgptAccount `json:"data"`
+	Meta DiscoveryListMeta `json:"meta"`
+}
 
 type GetCustomerIntegrationResponse struct {
 	CustomerIntegration CustomerIntegration `json:"customer_integration"`
@@ -3017,8 +3839,15 @@ type GetMetricsAsyncParams struct {
 	ClientTimezone *string `json:"client_timezone,omitempty"`
 	// Up to 50 items per request (15 on trial), unless the account has its own limit. The 422 states the limit in effect. Split larger reads into several requests.
 	Metrics []MetricRequestItem `json:"metrics"`
-	// Must be http or https and point to a public address. Private IPs, loopback, and link-local are refused.
-	MetricsWebhookURL string `json:"metrics_webhook_url"`
+	// Deprecated: leave it out. When sent, it must be the URL of an active webhook endpoint of the account that listens to `metrics.completed`.
+	MetricsWebhookURL *string `json:"metrics_webhook_url,omitempty"`
+}
+
+type GetMetricsAsyncResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+	// Identifies this request. It comes back as `data.object.request_id` in `metrics.completed` or `metrics.failed`.
+	RequestID string `json:"request_id"`
 }
 
 type GetMetricsParams struct {
@@ -3646,6 +4475,46 @@ type ListIntegrationsResponse struct {
 	Data []Integration `json:"data"`
 }
 
+type ListLinkedInAdsCreativeLibraryParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string                                   `query:"customer_integration" json:"-"`
+	Type                ListLinkedInAdsCreativeLibraryParamsType `query:"type" json:"-"`
+	// Cursor from the previous page.
+	After *string `query:"after" json:"-"`
+	Limit *int    `query:"limit" json:"-"`
+	// Bypasses the cache and fetches from the integration.
+	Refresh *bool `query:"refresh" json:"-"`
+}
+
+type ListLinkedInAdsCreativeLibraryParamsType string
+
+const (
+	ListLinkedInAdsCreativeLibraryParamsTypeImage ListLinkedInAdsCreativeLibraryParamsType = "image"
+	ListLinkedInAdsCreativeLibraryParamsTypeVideo ListLinkedInAdsCreativeLibraryParamsType = "video"
+)
+
+type ListLinkedInAdsCreativeLibraryResponse struct {
+	Data   []CreativeLibraryItem                        `json:"data"`
+	Paging ListLinkedInAdsCreativeLibraryResponsePaging `json:"paging"`
+	Meta   DiscoveryListMeta                            `json:"meta"`
+}
+
+type ListLinkedInAdsCreativeLibraryResponsePaging struct {
+	After *string `json:"after,omitempty"`
+}
+
+type ListLinkedInAdsOrganizationsParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+	// Bypasses the cache and fetches from the integration.
+	Refresh *bool `query:"refresh" json:"-"`
+}
+
+type ListLinkedInAdsOrganizationsResponse struct {
+	Data []AdsOrganization `json:"data"`
+	Meta DiscoveryListMeta `json:"meta"`
+}
+
 type ListMediaParams struct {
 	Status  *ListMediaParamsStatus `query:"status" json:"-"`
 	PerPage *int                   `query:"per_page" json:"-"`
@@ -3905,6 +4774,34 @@ type ListMetricDefinitionsResponseMeta struct {
 	IntegrationSlug string                 `json:"integration_slug"`
 	Language        string                 `json:"language"`
 	Setup           MetricDefinitionsSetup `json:"setup"`
+}
+
+type ListPinterestAdsCreativeLibraryParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string                                    `query:"customer_integration" json:"-"`
+	Type                ListPinterestAdsCreativeLibraryParamsType `query:"type" json:"-"`
+	// Cursor from the previous page.
+	After *string `query:"after" json:"-"`
+	Limit *int    `query:"limit" json:"-"`
+	// Bypasses the cache and fetches from the integration.
+	Refresh *bool `query:"refresh" json:"-"`
+}
+
+type ListPinterestAdsCreativeLibraryParamsType string
+
+const (
+	ListPinterestAdsCreativeLibraryParamsTypeImage ListPinterestAdsCreativeLibraryParamsType = "image"
+	ListPinterestAdsCreativeLibraryParamsTypeVideo ListPinterestAdsCreativeLibraryParamsType = "video"
+)
+
+type ListPinterestAdsCreativeLibraryResponse struct {
+	Data   []CreativeLibraryItem                         `json:"data"`
+	Paging ListPinterestAdsCreativeLibraryResponsePaging `json:"paging"`
+	Meta   DiscoveryListMeta                             `json:"meta"`
+}
+
+type ListPinterestAdsCreativeLibraryResponsePaging struct {
+	After *string `json:"after,omitempty"`
 }
 
 type ListPinterestBoardSectionsParams struct {
@@ -4415,7 +5312,7 @@ type MediaMediaUpload struct {
 	ExpiresAt string `json:"expires_at"`
 }
 
-// MerchantCredential: The merchant's Meta app for an integration. The `client_secret` never leaves here.
+// MerchantCredential: The merchant's own OAuth app for an integration. The `client_secret` never leaves here.
 type MerchantCredential struct {
 	// The integration slug: `facebook_ads`, `facebook`, `instagram_business`, `instagram`, or that of an OAuth toolkit.
 	Integration string `json:"integration"`
@@ -4424,7 +5321,7 @@ type MerchantCredential struct {
 	RedirectURL *string `json:"redirect_url,omitempty"`
 	// The permission list that replaces the default one. Null: the default applies.
 	Scopes []string `json:"scopes,omitempty"`
-	// The address that must be in the Meta app's "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings".
+	// The address to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings").
 	CallbackURL string `json:"callback_url"`
 	// Active connections issued by this app.
 	ActiveConnections int     `json:"active_connections"`
@@ -4657,7 +5554,7 @@ type MetricsRequest struct {
 // MetricsValidationError: The other 422 envelope, used by the metrics endpoints' refusals.
 type MetricsValidationError struct {
 	Message string `json:"message"`
-	// Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit` or `trial_metrics_limit`.
+	// Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`.
 	ErrorCode string `json:"error_code"`
 	// Context of the refusal. For an expired connection, carries `integration_status`.
 	Extra map[string]any `json:"extra,omitempty"`
@@ -4810,7 +5707,7 @@ type PostsCreateRequest struct {
 	Threads *PostsCreateRequestThreads `json:"threads,omitempty"`
 	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
 	Linkedin *PostsCreateRequestLinkedin `json:"linkedin,omitempty"`
-	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.
+	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 	Pinterest *PostsCreateRequestPinterest `json:"pinterest,omitempty"`
 	// YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refus…
 	Youtube *PostsCreateRequestYoutube `json:"youtube,omitempty"`
@@ -4956,12 +5853,15 @@ type PostsCreateRequestMediaItemUserTagsItem struct {
 	Y        *float64 `json:"y,omitempty"`
 }
 
-// PostsCreateRequestPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.
+// PostsCreateRequestPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 type PostsCreateRequestPinterest struct {
 	BoardID        *string `json:"board_id,omitempty"`
 	BoardSectionID *string `json:"board_section_id,omitempty"`
 	Title          *string `json:"title,omitempty"`
 	Link           *string `json:"link,omitempty"`
+	CoverURL       *string `json:"cover_url,omitempty"`
+	// Declares to Pinterest that the content was generated or modified with AI.
+	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
 }
 
 // PostsCreateRequestThreads: Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
@@ -5158,7 +6058,7 @@ type PostsPost struct {
 	Threads *PostsPostThreads `json:"threads,omitempty"`
 	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
 	Linkedin *PostsPostLinkedin `json:"linkedin,omitempty"`
-	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.
+	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 	Pinterest *PostsPostPinterest `json:"pinterest,omitempty"`
 	// YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refus…
 	Youtube *PostsPostYoutube `json:"youtube,omitempty"`
@@ -5275,12 +6175,15 @@ type PostsPostLinkedin struct {
 	Title *string `json:"title,omitempty"`
 }
 
-// PostsPostPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.
+// PostsPostPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 type PostsPostPinterest struct {
 	BoardID        *string `json:"board_id,omitempty"`
 	BoardSectionID *string `json:"board_section_id,omitempty"`
 	Title          *string `json:"title,omitempty"`
 	Link           *string `json:"link,omitempty"`
+	CoverURL       *string `json:"cover_url,omitempty"`
+	// Declares to Pinterest that the content was generated or modified with AI.
+	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
 }
 
 // PostsPostThreads: Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
@@ -5473,11 +6376,11 @@ type RedeliverWebhookDeliveryResponse struct {
 type ReplaceMerchantCredentialParams = any
 
 type ReplaceMerchantCredentialParamsBodyVariant1 struct {
-	// Your Meta app's App ID; for `instagram`, the Instagram app's.
+	// Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's).
 	ClientID string `json:"client_id"`
-	// Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned.
+	// Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned.
 	ClientSecret string `json:"client_secret"`
-	// Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`.
+	// Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`.
 	RedirectURL *Nullable[string] `json:"redirect_url,omitempty"`
 	// Replaces the entire list of permissions requested at consent, including publishing ones. If blank, the default list applies.
 	Scopes *Nullable[[]string] `json:"scopes,omitempty"`
@@ -5511,18 +6414,18 @@ type RotateWebhookEndpointSecretResponse struct {
 type SearchAdsTargetingParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
 	CustomerIntegration string `query:"customer_integration" json:"-"`
-	// Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`.
+	// Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`. ChatGPT Ads: `geo` (regions and markets, for `ad.chatgpt_ads` campaign `location_ids`). LinkedIn Ads: `geo`. Pinterest Ads: `geo` (regions like `US-CA`), `interest`, `language`.
 	Type SearchAdsTargetingParamsType `query:"type" json:"-"`
 	// Required for `interest` and `geo`.
 	Q *string `query:"q" json:"-"`
-	// Only takes effect on `geo`.
+	// Only takes effect on `geo`. LinkedIn Ads has no country filter and refuses it (`422`).
 	CountryCode *string `query:"country_code" json:"-"`
 	Limit       *int    `query:"limit" json:"-"`
 	// Bypasses the cache and fetches from the integration.
 	Refresh *bool `query:"refresh" json:"-"`
 }
 
-// SearchAdsTargetingParamsType: Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`.
+// SearchAdsTargetingParamsType: Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`. ChatGPT Ads: `geo` (regions and markets, for `ad.chatgpt_ads` campaign `location_ids`). LinkedIn Ads: `geo`. Pinterest Ads: `geo` (regions like `US-CA`), `interest`, `language`.
 type SearchAdsTargetingParamsType string
 
 const (
@@ -5586,6 +6489,30 @@ const (
 	ShowGoogleAdsVideoResponseDataStatusFailed     ShowGoogleAdsVideoResponseDataStatus = "failed"
 )
 
+type ShowLinkedInAdsVideoParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+}
+
+type ShowLinkedInAdsVideoResponse struct {
+	Data ShowLinkedInAdsVideoResponseData `json:"data"`
+}
+
+type ShowLinkedInAdsVideoResponseData struct {
+	ID           string                                 `json:"id"`
+	VideoUrn     *string                                `json:"video_urn,omitempty"`
+	Status       ShowLinkedInAdsVideoResponseDataStatus `json:"status"`
+	ThumbnailURL *string                                `json:"thumbnail_url"`
+}
+
+type ShowLinkedInAdsVideoResponseDataStatus string
+
+const (
+	ShowLinkedInAdsVideoResponseDataStatusProcessing ShowLinkedInAdsVideoResponseDataStatus = "processing"
+	ShowLinkedInAdsVideoResponseDataStatusReady      ShowLinkedInAdsVideoResponseDataStatus = "ready"
+	ShowLinkedInAdsVideoResponseDataStatusFailed     ShowLinkedInAdsVideoResponseDataStatus = "failed"
+)
+
 type ShowMediaResponse struct {
 	Media MediaMedia `json:"media"`
 }
@@ -5594,6 +6521,29 @@ type ShowMediaUploadResponse struct {
 	Media         MediaMedia `json:"media"`
 	ReceivedParts []int      `json:"received_parts"`
 }
+
+type ShowPinterestAdsVideoParams struct {
+	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+}
+
+type ShowPinterestAdsVideoResponse struct {
+	Data ShowPinterestAdsVideoResponseData `json:"data"`
+}
+
+type ShowPinterestAdsVideoResponseData struct {
+	ID           string                                  `json:"id"`
+	Status       ShowPinterestAdsVideoResponseDataStatus `json:"status"`
+	ThumbnailURL *string                                 `json:"thumbnail_url"`
+}
+
+type ShowPinterestAdsVideoResponseDataStatus string
+
+const (
+	ShowPinterestAdsVideoResponseDataStatusProcessing ShowPinterestAdsVideoResponseDataStatus = "processing"
+	ShowPinterestAdsVideoResponseDataStatusReady      ShowPinterestAdsVideoResponseDataStatus = "ready"
+	ShowPinterestAdsVideoResponseDataStatusFailed     ShowPinterestAdsVideoResponseDataStatus = "failed"
+)
 
 type ShowPostResponse struct {
 	Post PostsPost `json:"post"`
@@ -5995,11 +6945,13 @@ type UpdateAdResponse struct {
 
 type UpdateAdsAdsetParams struct {
 	// The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored.
-	CustomerIntegration string                        `query:"customer_integration" json:"-"`
-	Name                *string                       `json:"name,omitempty"`
-	Status              *UpdateAdsAdsetParamsStatus   `json:"status,omitempty"`
-	Budget              *Nullable[AdsBudgetInput]     `json:"budget,omitempty"`
-	Schedule            *UpdateAdsAdsetParamsSchedule `json:"schedule,omitempty"`
+	CustomerIntegration string `query:"customer_integration" json:"-"`
+	// ChatGPT Ads only. The bid, in the account's currency per billing event.
+	ChatgptAds *UpdateAdsAdsetParamsChatgptAds `json:"chatgpt_ads,omitempty"`
+	Name       *string                         `json:"name,omitempty"`
+	Status     *UpdateAdsAdsetParamsStatus     `json:"status,omitempty"`
+	Budget     *Nullable[AdsBudgetInput]       `json:"budget,omitempty"`
+	Schedule   *UpdateAdsAdsetParamsSchedule   `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`.
 	Targeting   *UpdateAdsAdsetParamsTargeting   `json:"targeting,omitempty"`
 	FacebookAds *UpdateAdsAdsetParamsFacebookAds `json:"facebook_ads,omitempty"`
@@ -6010,6 +6962,20 @@ type UpdateAdsAdsetParamsStatus string
 const (
 	UpdateAdsAdsetParamsStatusActive UpdateAdsAdsetParamsStatus = "active"
 	UpdateAdsAdsetParamsStatusPaused UpdateAdsAdsetParamsStatus = "paused"
+)
+
+// UpdateAdsAdsetParamsChatgptAds: ChatGPT Ads only. The bid, in the account's currency per billing event.
+type UpdateAdsAdsetParamsChatgptAds struct {
+	BidStrategy *UpdateAdsAdsetParamsChatgptAdsBidStrategy `json:"bid_strategy,omitempty"`
+	// Not with `maximize_clicks`.
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+}
+
+type UpdateAdsAdsetParamsChatgptAdsBidStrategy string
+
+const (
+	UpdateAdsAdsetParamsChatgptAdsBidStrategyFixedBid       UpdateAdsAdsetParamsChatgptAdsBidStrategy = "fixed_bid"
+	UpdateAdsAdsetParamsChatgptAdsBidStrategyMaximizeClicks UpdateAdsAdsetParamsChatgptAdsBidStrategy = "maximize_clicks"
 )
 
 type UpdateAdsAdsetParamsFacebookAds struct {
@@ -6176,7 +7142,7 @@ type ValidateAdsParams struct {
 	Campaign any `json:"campaign,omitempty"`
 	// `{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the…
 	Adset any `json:"adset"`
-	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads.
+	// `AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads.
 	Ad any `json:"ad"`
 }
 
@@ -6197,9 +7163,12 @@ type ValidateAdsParamsAdsetVariant2 struct {
 	Budget   *Nullable[AdsBudgetInput]               `json:"budget,omitempty"`
 	Schedule *ValidateAdsParamsAdsetVariant2Schedule `json:"schedule,omitempty"`
 	// What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups.
-	Targeting   *ValidateAdsParamsAdsetVariant2Targeting   `json:"targeting,omitempty"`
-	FacebookAds *ValidateAdsParamsAdsetVariant2FacebookAds `json:"facebook_ads,omitempty"`
-	TiktokAds   *AdsTikTokAdsetInput                       `json:"tiktok_ads,omitempty"`
+	Targeting    *ValidateAdsParamsAdsetVariant2Targeting   `json:"targeting,omitempty"`
+	FacebookAds  *ValidateAdsParamsAdsetVariant2FacebookAds `json:"facebook_ads,omitempty"`
+	TiktokAds    *AdsTikTokAdsetInput                       `json:"tiktok_ads,omitempty"`
+	ChatgptAds   *AdsChatgptAdsetInput                      `json:"chatgpt_ads,omitempty"`
+	LinkedinAds  *AdsLinkedInAdsetInput                     `json:"linkedin_ads,omitempty"`
+	PinterestAds *AdsPinterestAdsetInput                    `json:"pinterest_ads,omitempty"`
 }
 
 type ValidateAdsParamsAdsetVariant2FacebookAds struct {
@@ -6269,11 +7238,14 @@ type ValidateAdsParamsCampaignVariant1 struct {
 }
 
 type ValidateAdsParamsCampaignVariant2 struct {
+	// On LinkedIn Ads, the name of a campaign group goes up to 200 characters.
 	Name          *string                                       `json:"name,omitempty"`
 	Budget        *Nullable[AdsBudgetInput]                     `json:"budget,omitempty"`
 	FacebookAds   *ValidateAdsParamsCampaignVariant2FacebookAds `json:"facebook_ads,omitempty"`
 	GoogleAdwords *AdsGoogleCampaignInput                       `json:"google_adwords,omitempty"`
 	TiktokAds     *AdsTikTokCampaignInput                       `json:"tiktok_ads,omitempty"`
+	ChatgptAds    *AdsChatgptCampaignInput                      `json:"chatgpt_ads,omitempty"`
+	PinterestAds  *AdsPinterestCampaignInput                    `json:"pinterest_ads,omitempty"`
 }
 
 type ValidateAdsParamsCampaignVariant2FacebookAds struct {
@@ -6368,7 +7340,7 @@ const (
 	WebhookEndpointDisabledReasonManual   WebhookEndpointDisabledReason = "manual"
 )
 
-// WebhookEvent: The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event.
+// WebhookEvent: The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event. On `metrics.completed` and `metrics.failed` it is the answer to an async metrics request (see those events).
 type WebhookEvent struct {
 	// With the `evt_` prefix. Stable across resends: use it to deduplicate.
 	ID         string                 `json:"id"`
@@ -6399,7 +7371,7 @@ type WebhookEventData struct {
 	Object map[string]any `json:"object"`
 	// On `customer_integration.status_updated`: the previous `status`.
 	PreviousAttributes map[string]any `json:"previous_attributes,omitempty"`
-	// On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform.
+	// On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform. On `metrics.failed`: why the collection failed, as `message` and `type`.
 	Error map[string]any `json:"error,omitempty"`
 }
 
@@ -6415,6 +7387,8 @@ const (
 	WebhookEventTypeIntegrationSessionOauthStarted   WebhookEventType = "integration_session.oauth_started"
 	WebhookEventTypeIntegrationSessionOauthSaved     WebhookEventType = "integration_session.oauth_saved"
 	WebhookEventTypeIntegrationSessionCompleted      WebhookEventType = "integration_session.completed"
+	WebhookEventTypeMetricsCompleted                 WebhookEventType = "metrics.completed"
+	WebhookEventTypeMetricsFailed                    WebhookEventType = "metrics.failed"
 )
 
 // WebhookSubscription: An address in your account that receives events. `merchant_id` and the URL's deduplication key never leave here.
@@ -6428,4 +7402,4 @@ type WebhookSubscription struct {
 }
 
 // WebhookEventTypes lists every value of WebhookEvent.Type.
-var WebhookEventTypes = []string{"post.published", "post.partially_published", "post.failed", "customer_integration.status_updated", "customer_integration.deleted", "integration_session.oauth_started", "integration_session.oauth_saved", "integration_session.completed"}
+var WebhookEventTypes = []string{"post.published", "post.partially_published", "post.failed", "customer_integration.status_updated", "customer_integration.deleted", "integration_session.oauth_started", "integration_session.oauth_saved", "integration_session.completed", "metrics.completed", "metrics.failed"}

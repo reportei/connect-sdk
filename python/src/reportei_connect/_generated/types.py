@@ -10,14 +10,18 @@ from .._files import FileContent
 
 __all__ = [
     "AdsAd",
+    "AdsAdChatgptAds",
     "AdsAdFacebookAds",
     "AdsAdGoogleAdwords",
     "AdsAdInput",
     "AdsAdInputFacebookAds",
     "AdsAdInputMediaItem",
+    "AdsAdLinkedinAds",
+    "AdsAdPinterestAds",
     "AdsAdTiktokAds",
     "AdsAdUpdate",
     "AdsAdset",
+    "AdsAdsetChatgptAds",
     "AdsAdsetDuplicateRequest",
     "AdsAdsetDuplicateRequestSchedule",
     "AdsAdsetFacebookAds",
@@ -29,11 +33,15 @@ __all__ = [
     "AdsAdsetInputFacebookAdsTargeting",
     "AdsAdsetInputSchedule",
     "AdsAdsetInputTargeting",
+    "AdsAdsetLinkedinAds",
+    "AdsAdsetLinkedinAdsLocale",
+    "AdsAdsetPinterestAds",
     "AdsAdsetSchedule",
     "AdsAdsetTargeting",
     "AdsAdsetTiktokAds",
     "AdsAdsetTiktokAdsFrequency",
     "AdsAdsetUpdate",
+    "AdsAdsetUpdateChatgptAds",
     "AdsAdsetUpdateFacebookAds",
     "AdsAdsetUpdateFacebookAdsPlacements",
     "AdsAdsetUpdateFacebookAdsTargeting",
@@ -55,14 +63,28 @@ __all__ = [
     "AdsBudget",
     "AdsBudgetInput",
     "AdsCampaign",
+    "AdsCampaignChatgptAds",
+    "AdsCampaignChatgptAdsSchedule",
     "AdsCampaignDuplicateRequest",
     "AdsCampaignFacebookAds",
     "AdsCampaignGoogleAdwords",
     "AdsCampaignInput",
     "AdsCampaignInputFacebookAds",
+    "AdsCampaignLinkedinAds",
+    "AdsCampaignPinterestAds",
+    "AdsCampaignPinterestAdsSchedule",
     "AdsCampaignTiktokAds",
     "AdsCampaignUpdate",
     "AdsCampaignUpdateFacebookAds",
+    "AdsChatgptAccount",
+    "AdsChatgptAccountReview",
+    "AdsChatgptAdInput",
+    "AdsChatgptAdInputChatgptAds",
+    "AdsChatgptAdsetInput",
+    "AdsChatgptCampaignInput",
+    "AdsChatgptCampaignInputSchedule",
+    "AdsChatgptMediaResponse",
+    "AdsChatgptMediaResponseData",
     "AdsDeleted",
     "AdsDeletedData",
     "AdsDuplicateRequest",
@@ -76,15 +98,32 @@ __all__ = [
     "AdsGoogleCampaignInputBidding",
     "AdsIdentity",
     "AdsIssue",
+    "AdsLinkedInAdInput",
+    "AdsLinkedInAdInputLinkedinAds",
+    "AdsLinkedInAdsetInput",
+    "AdsLinkedInAdsetInputLocale",
     "AdsOptions",
     "AdsOptionsData",
+    "AdsOptionsDataChatgptAds",
+    "AdsOptionsDataChatgptAdsAd",
     "AdsOptionsDataGoogleAdwords",
     "AdsOptionsDataGoogleAdwordsAd",
+    "AdsOptionsDataLinkedinAds",
+    "AdsOptionsDataLinkedinAdsAd",
+    "AdsOptionsDataLinkedinAdsAdset",
+    "AdsOptionsDataPinterestAds",
+    "AdsOptionsDataPinterestAdsAd",
     "AdsOptionsDataTiktokAds",
     "AdsOptionsDataTiktokAdsAd",
+    "AdsOrganization",
     "AdsPageLinks",
     "AdsPageMeta",
     "AdsPageMetaLinksItem",
+    "AdsPinterestAdInput",
+    "AdsPinterestAdInputPinterestAds",
+    "AdsPinterestAdsetInput",
+    "AdsPinterestCampaignInput",
+    "AdsPinterestCampaignInputSchedule",
     "AdsTikTokAdInput",
     "AdsTikTokAdInputTiktokAds",
     "AdsTikTokAdsetInput",
@@ -161,6 +200,9 @@ __all__ = [
     "CreateMerchantCredentialResponse",
     "CreatePinterestBoardParams",
     "CreatePinterestBoardResponse",
+    "CreatePinterestBoardSectionParams",
+    "CreatePinterestBoardSectionResponse",
+    "CreatePinterestBoardSectionResponseSection",
     "CreatePostParams",
     "CreatePostParamsFacebook",
     "CreatePostParamsGoogleMyBusiness",
@@ -209,9 +251,16 @@ __all__ = [
     "DeliverAdsMediaParams",
     "DeliverAdsMediaResponse",
     "DeliverAdsMediaResponseData",
+    "DeliverChatgptAdsMediaParams",
     "DeliverGoogleAdsMediaParams",
     "DeliverGoogleAdsMediaResponse",
     "DeliverGoogleAdsMediaResponseData",
+    "DeliverLinkedInAdsMediaParams",
+    "DeliverLinkedInAdsMediaResponse",
+    "DeliverLinkedInAdsMediaResponseData",
+    "DeliverPinterestAdsMediaParams",
+    "DeliverPinterestAdsMediaResponse",
+    "DeliverPinterestAdsMediaResponseData",
     "DeliverTikTokAdsMediaParams",
     "DeliverTikTokAdsMediaResponse",
     "DeliverTikTokAdsMediaResponseData",
@@ -235,6 +284,8 @@ __all__ = [
     "GetAdsCampaignParams",
     "GetAdsCampaignResponse",
     "GetAdsOptionsParams",
+    "GetChatgptAdsAccountParams",
+    "GetChatgptAdsAccountResponse",
     "GetCustomerIntegrationResponse",
     "GetCustomerResponse",
     "GetCustomerSettingsResponse",
@@ -244,6 +295,7 @@ __all__ = [
     "GetMerchantStatsResponse",
     "GetMerchantToolExecutionResponse",
     "GetMetricsAsyncParams",
+    "GetMetricsAsyncResponse",
     "GetMetricsParams",
     "GetMetricsResponse",
     "GetTikTokCreatorInfoParams",
@@ -303,6 +355,11 @@ __all__ = [
     "ListInstagramAudiosResponse",
     "ListInstagramAudiosResponseAudiosItem",
     "ListIntegrationsResponse",
+    "ListLinkedInAdsCreativeLibraryParams",
+    "ListLinkedInAdsCreativeLibraryResponse",
+    "ListLinkedInAdsCreativeLibraryResponsePaging",
+    "ListLinkedInAdsOrganizationsParams",
+    "ListLinkedInAdsOrganizationsResponse",
     "ListMediaParams",
     "ListMediaResponse",
     "ListMerchantAdsAdsetsParams",
@@ -320,6 +377,9 @@ __all__ = [
     "ListMetricDefinitionsParams",
     "ListMetricDefinitionsResponse",
     "ListMetricDefinitionsResponseMeta",
+    "ListPinterestAdsCreativeLibraryParams",
+    "ListPinterestAdsCreativeLibraryResponse",
+    "ListPinterestAdsCreativeLibraryResponsePaging",
     "ListPinterestBoardSectionsParams",
     "ListPinterestBoardSectionsResponse",
     "ListPinterestBoardSectionsResponseSectionsItem",
@@ -448,8 +508,14 @@ __all__ = [
     "ShowGoogleAdsVideoParams",
     "ShowGoogleAdsVideoResponse",
     "ShowGoogleAdsVideoResponseData",
+    "ShowLinkedInAdsVideoParams",
+    "ShowLinkedInAdsVideoResponse",
+    "ShowLinkedInAdsVideoResponseData",
     "ShowMediaResponse",
     "ShowMediaUploadResponse",
+    "ShowPinterestAdsVideoParams",
+    "ShowPinterestAdsVideoResponse",
+    "ShowPinterestAdsVideoResponseData",
     "ShowPostResponse",
     "ShowTikTokAdsVideoParams",
     "ShowTikTokAdsVideoResponse",
@@ -478,6 +544,7 @@ __all__ = [
     "UpdateAdParams",
     "UpdateAdResponse",
     "UpdateAdsAdsetParams",
+    "UpdateAdsAdsetParamsChatgptAds",
     "UpdateAdsAdsetParamsFacebookAds",
     "UpdateAdsAdsetParamsFacebookAdsPlacements",
     "UpdateAdsAdsetParamsFacebookAdsTargeting",
@@ -557,6 +624,20 @@ class AdsAd(TypedDict):
     """Google Ads ads only, in place of `facebook_ads`."""
     tiktok_ads: NotRequired[AdsAdTiktokAds]
     """TikTok Ads ads only, in place of `facebook_ads`."""
+    chatgpt_ads: NotRequired[AdsAdChatgptAds]
+    """ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver."""
+    linkedin_ads: NotRequired[AdsAdLinkedinAds]
+    """LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post."""
+    pinterest_ads: NotRequired[AdsAdPinterestAds]
+    """Pinterest Ads ads only, in place of `facebook_ads`."""
+
+
+class AdsAdChatgptAds(TypedDict):
+    """ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver."""
+
+    file_id: NotRequired[Optional[str]]
+    """The image, as `POST /ads/chatgpt_ads/media` named it."""
+    review_status: NotRequired[Optional[Literal["in_review", "rejected", "approved"]]]
 
 
 class AdsAdFacebookAds(TypedDict):
@@ -575,9 +656,9 @@ class AdsAdGoogleAdwords(TypedDict):
 
 class AdsAdInput(TypedDict):
     format: Literal["image", "video"]
-    headline: NotRequired[str]
-    body: NotRequired[str]
-    description: NotRequired[str]
+    headline: NotRequired[Optional[str]]
+    body: NotRequired[Optional[str]]
+    description: NotRequired[Optional[str]]
     bodies: NotRequired[List[str]]
     """Primary text variations Meta rotates per person (up to 5). With more than one variation of any text, send a single media item named by `hash` or `id` from `POST /ads/facebook_ads/media`: a feed and story pair takes one text of each kind. `body` comes first when both are sent."""
     titles: NotRequired[List[str]]
@@ -614,6 +695,31 @@ class AdsAdInputMediaItem(TypedDict):
     """Only with two files: `feed` (Facebook and Instagram Feed) or `story` (Stories and Reels)."""
 
 
+class AdsAdLinkedinAds(TypedDict):
+    """LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post."""
+
+    native_status: NotRequired[Optional[str]]
+    """LinkedIn's own status, lowercase: `draft` reads as `paused`."""
+    review_status: NotRequired[Optional[str]]
+    """LinkedIn's review of the ad, lowercase: `pending`, `approved`, `rejected` or `needs_review`. Absent while the ad is a draft. A creative under review cannot be paused (`422 creative_under_review`)."""
+    is_serving: NotRequired[bool]
+    serving_hold_reasons: NotRequired[List[str]]
+    """Why the ad is not serving, lowercase, e.g. `under_review`, `campaign_stopped`."""
+    image_urn: NotRequired[Optional[str]]
+    """The image of an image ad. Only on a read of one ad."""
+    video_urn: NotRequired[Optional[str]]
+    """The video of a video ad. Only on a read of one ad."""
+
+
+class AdsAdPinterestAds(TypedDict):
+    """Pinterest Ads ads only, in place of `facebook_ads`."""
+
+    pin_id: NotRequired[Optional[str]]
+    """The Pin the ad promotes."""
+    secondary_status: NotRequired[Optional[str]]
+    """Pinterest's summary status, lowercase."""
+
+
 class AdsAdset(TypedDict):
     id: NotRequired[str]
     """The object's id on the ad platform (on Meta, the same as in Ads Manager)."""
@@ -646,6 +752,24 @@ class AdsAdset(TypedDict):
     """Google Ads objects only, in place of `facebook_ads`. A `demand_gen` ad set is an ad group; a `performance_max` one is an asset group, which carries the creative itself and has no ads."""
     tiktok_ads: NotRequired[AdsAdsetTiktokAds]
     """TikTok Ads ad groups only, in place of `facebook_ads`. Places come back as TikTok location ids, countries included."""
+    chatgpt_ads: NotRequired[AdsAdsetChatgptAds]
+    """ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's."""
+    linkedin_ads: NotRequired[AdsAdsetLinkedinAds]
+    """LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids."""
+    pinterest_ads: NotRequired[AdsAdsetPinterestAds]
+    """Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`."""
+
+
+class AdsAdsetChatgptAds(TypedDict):
+    """ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's."""
+
+    bid_strategy: NotRequired[Optional[str]]
+    """`fixed_bid` or `maximize_clicks`."""
+    bid_amount: NotRequired[Optional[float]]
+    """The most it pays per billing event (a click, or an impression), in the account's currency. `null` with `maximize_clicks`."""
+    billing_event: NotRequired[Optional[str]]
+    """`click` or `impression`, from the campaign's objective."""
+    context_hints: NotRequired[List[str]]
 
 
 class AdsAdsetDuplicateRequest(TypedDict):
@@ -687,7 +811,7 @@ class AdsAdsetGoogleAdwords(TypedDict):
 
 
 class AdsAdsetInput(TypedDict):
-    """An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign has one (CBO), `schedule` (`end` required with a lifetime budget), `targeting` (countries, age in TikTok's groups, genders) and `tiktok_ads`."""
+    """An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign has one (CBO), `schedule` (`end` required with a lifetime budget), `targeting` (countries, age in TikTok's groups, genders) and `tiktok_ads`. On LinkedIn Ads it is a LinkedIn campaign: `campaign_id`, `name`, `status`, a daily `budget` (required), `schedule` and `linkedin_ads` (the organization, the…"""
 
     campaign_id: str
     """The campaign, by its `id` or by the Connect `uuid`."""
@@ -699,6 +823,9 @@ class AdsAdsetInput(TypedDict):
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups."""
     facebook_ads: NotRequired[AdsAdsetInputFacebookAds]
     tiktok_ads: NotRequired[AdsTikTokAdsetInput]
+    chatgpt_ads: NotRequired[AdsChatgptAdsetInput]
+    linkedin_ads: NotRequired[AdsLinkedInAdsetInput]
+    pinterest_ads: NotRequired[AdsPinterestAdsetInput]
 
 
 class AdsAdsetInputFacebookAds(TypedDict):
@@ -748,6 +875,55 @@ class AdsAdsetInputTargeting(TypedDict):
     genders: NotRequired[List[Literal["all", "male", "female"]]]
 
 
+class AdsAdsetLinkedinAds(TypedDict):
+    """LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids."""
+
+    organization_id: NotRequired[Optional[str]]
+    """The organization the ads are published as."""
+    objective: NotRequired[Optional[str]]
+    """In the networks' common vocabulary: `traffic` (Website visit), `reach` (Brand awareness), `engagement` or `video_views`. Any other objective reads back as LinkedIn names it, in lowercase (e.g. `lead_generation`), and takes no ads here."""
+    campaign_type: NotRequired[Optional[str]]
+    """Lowercase, e.g. `sponsored_updates`. Only `sponsored_updates` takes ads here."""
+    ad_format: NotRequired[Optional[str]]
+    """The ads the campaign runs: `image` or `video`. LinkedIn fixes it when the campaign is created, so an ad of the other format is refused. Another format reads back as LinkedIn names it, in lowercase; `null` when LinkedIn has not set one yet."""
+    native_status: NotRequired[Optional[str]]
+    """LinkedIn's own status, lowercase: `draft` reads as `paused`."""
+    cost_type: NotRequired[Optional[str]]
+    """`cpc`, `cpm`, `cpv`, or LinkedIn's own value, lowercase, for a cost type Connect does not create."""
+    optimization_goal: NotRequired[Optional[str]]
+    """`manual`, `max_clicks`, `max_impressions`, `max_video_views`, or LinkedIn's own value, lowercase, for a goal Connect does not create."""
+    bid_amount: NotRequired[Optional[float]]
+    """The manual bid, in the account's currency."""
+    location_ids: NotRequired[List[str]]
+    excluded_location_ids: NotRequired[List[str]]
+    locale: NotRequired[Optional[AdsAdsetLinkedinAdsLocale]]
+    political_intent: NotRequired[Optional[str]]
+    """`not_political`, `political` or `not_declared`."""
+    audience_expansion: NotRequired[bool]
+    audience_network: NotRequired[bool]
+    serving_statuses: NotRequired[List[str]]
+
+
+class AdsAdsetLinkedinAdsLocale(TypedDict):
+    country: NotRequired[Optional[str]]
+    language: NotRequired[Optional[str]]
+
+
+class AdsAdsetPinterestAds(TypedDict):
+    """Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`."""
+
+    bid_strategy: NotRequired[Optional[Literal["automatic", "max_bid"]]]
+    bid_amount: NotRequired[Optional[float]]
+    placement_group: NotRequired[Optional[Literal["all", "search", "browse", "other"]]]
+    regions: NotRequired[List[str]]
+    locales: NotRequired[List[str]]
+    interest_ids: NotRequired[List[str]]
+    audience_ids: NotRequired[List[str]]
+    excluded_audience_ids: NotRequired[List[str]]
+    secondary_status: NotRequired[Optional[str]]
+    """Pinterest's summary status, lowercase."""
+
+
 class AdsAdsetSchedule(TypedDict):
     start: NotRequired[Optional[str]]
     end: NotRequired[Optional[str]]
@@ -781,8 +957,10 @@ class AdsAdsetTiktokAdsFrequency(TypedDict):
 
 
 class AdsAdsetUpdate(TypedDict):
-    """Only what is sent changes. A partial targeting is merged with the current one."""
+    """Only what is sent changes. A partial targeting is merged with the current one. On ChatGPT Ads an ad group takes `name`, `status` and `chatgpt_ads` (its bid); the budget, schedule and targeting are the campaign's."""
 
+    chatgpt_ads: NotRequired[AdsAdsetUpdateChatgptAds]
+    """ChatGPT Ads only. The bid, in the account's currency per billing event."""
     name: NotRequired[str]
     status: NotRequired[Literal["active", "paused"]]
     budget: NotRequired[Optional[AdsBudgetInput]]
@@ -790,6 +968,14 @@ class AdsAdsetUpdate(TypedDict):
     targeting: NotRequired[AdsAdsetUpdateTargeting]
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`."""
     facebook_ads: NotRequired[AdsAdsetUpdateFacebookAds]
+
+
+class AdsAdsetUpdateChatgptAds(TypedDict):
+    """ChatGPT Ads only. The bid, in the account's currency per billing event."""
+
+    bid_strategy: NotRequired[Literal["fixed_bid", "maximize_clicks"]]
+    bid_amount: NotRequired[float]
+    """Not with `maximize_clicks`."""
 
 
 class AdsAdsetUpdateFacebookAds(TypedDict):
@@ -1014,6 +1200,29 @@ class AdsCampaign(TypedDict):
     """Google Ads objects only, in place of `facebook_ads`."""
     tiktok_ads: NotRequired[AdsCampaignTiktokAds]
     """TikTok Ads objects only, in place of `facebook_ads`."""
+    chatgpt_ads: NotRequired[AdsCampaignChatgptAds]
+    """ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`."""
+    linkedin_ads: NotRequired[AdsCampaignLinkedinAds]
+    """LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group."""
+    pinterest_ads: NotRequired[AdsCampaignPinterestAds]
+    """Pinterest Ads objects only, in place of `facebook_ads`."""
+
+
+class AdsCampaignChatgptAds(TypedDict):
+    """ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`."""
+
+    objective: NotRequired[Optional[str]]
+    """Lowercase: `traffic`, `reach`, or `conversions` for a campaign created outside Connect."""
+    schedule: NotRequired[AdsCampaignChatgptAdsSchedule]
+    location_ids: NotRequired[List[str]]
+    """Every place the campaign runs in, by id. A country sent in `countries` is stored by ChatGPT Ads as its location id and comes back here (`BR` is `1000030`). Empty when the campaign runs everywhere."""
+    platforms: NotRequired[List[str]]
+    """Empty when the campaign has no platform restriction."""
+
+
+class AdsCampaignChatgptAdsSchedule(TypedDict):
+    start: NotRequired[Optional[str]]
+    end: NotRequired[Optional[str]]
 
 
 class AdsCampaignDuplicateRequest(TypedDict):
@@ -1036,7 +1245,7 @@ class AdsCampaignGoogleAdwords(TypedDict):
 
 
 class AdsCampaignInput(TypedDict):
-    """A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO."""
+    """A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO. On ChatGPT Ads, `chatgpt_ads` and a `budget` (daily or lifetime, in the account's currency), always the campaign's. ChatGPT Ads sets the minimum by currency (25 a day in BRL) and says it only when the campaign is written: below it, the create or edit answers `422 budget_below_minimum`, and `POST /ads/validate` does not catch it. On LinkedIn Ads, only `name` and `status`: it is a campaign group, and the budget is the ad set's."""
 
     name: str
     status: NotRequired[Literal["active", "paused"]]
@@ -1044,6 +1253,8 @@ class AdsCampaignInput(TypedDict):
     facebook_ads: NotRequired[AdsCampaignInputFacebookAds]
     google_adwords: NotRequired[AdsGoogleCampaignInput]
     tiktok_ads: NotRequired[AdsTikTokCampaignInput]
+    chatgpt_ads: NotRequired[AdsChatgptCampaignInput]
+    pinterest_ads: NotRequired[AdsPinterestCampaignInput]
 
 
 class AdsCampaignInputFacebookAds(TypedDict):
@@ -1053,6 +1264,41 @@ class AdsCampaignInputFacebookAds(TypedDict):
     """Required for credit, employment, housing, and politics."""
     spend_cap: NotRequired[Optional[float]]
     """The campaign's spending limit, in the account's currency. `null` removes it."""
+
+
+class AdsCampaignLinkedinAds(TypedDict):
+    """LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group."""
+
+    spend_cap: NotRequired[Optional[float]]
+    """A total budget given to the group outside Connect: a cap on what its ad sets spend, in the account's currency. The ad sets keep their own daily budgets, so `budget` is `null`."""
+    native_status: NotRequired[Optional[str]]
+    """LinkedIn's own status, lowercase: `draft`, `active`, `paused`, `archived`, `completed`, `canceled`, `pending_deletion` or `removed`."""
+    schedule_start: NotRequired[Optional[str]]
+    schedule_end: NotRequired[Optional[str]]
+    serving_statuses: NotRequired[List[str]]
+    """Why the group is or is not serving, lowercase, e.g. `billing_hold`."""
+
+
+class AdsCampaignPinterestAds(TypedDict):
+    """Pinterest Ads objects only, in place of `facebook_ads`."""
+
+    objective: NotRequired[Optional[str]]
+    """Pinterest's objective, lowercase: `traffic`, `reach` or `video_views`. A campaign of another objective answers it lowercase, as Pinterest names it (e.g. `web_conversion`, or `video_view` for one made before Pinterest retired it)."""
+    campaign_budget_optimization: NotRequired[bool]
+    """Whether the campaign shares its budget among its ad groups (CBO). Always `true` on what Connect creates."""
+    spend_cap: NotRequired[Optional[float]]
+    """A budget set on Pinterest without CBO: a cap on the campaign's spending, in the account's currency. The ad groups keep their own budgets, so `budget` is `null`."""
+    schedule: NotRequired[AdsCampaignPinterestAdsSchedule]
+    """Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none."""
+    secondary_status: NotRequired[Optional[str]]
+    """Pinterest's summary status, lowercase, e.g. `running`, `not_started`, `completed`."""
+
+
+class AdsCampaignPinterestAdsSchedule(TypedDict):
+    """Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none."""
+
+    start: NotRequired[Optional[str]]
+    end: NotRequired[Optional[str]]
 
 
 class AdsCampaignTiktokAds(TypedDict):
@@ -1078,6 +1324,86 @@ class AdsCampaignUpdate(TypedDict):
 class AdsCampaignUpdateFacebookAds(TypedDict):
     spend_cap: NotRequired[Optional[float]]
     """The campaign's spending limit, in the account's currency. `null` removes it."""
+
+
+class AdsChatgptAccount(TypedDict):
+    """A ChatGPT Ads ad account."""
+
+    id: NotRequired[Optional[str]]
+    name: NotRequired[Optional[str]]
+    currency: NotRequired[Optional[str]]
+    """The currency of every amount in this account (budgets and bids)."""
+    timezone: NotRequired[Optional[str]]
+    status: NotRequired[Optional[str]]
+    """Lowercase: `active` or `paused`."""
+    review: NotRequired[Optional[AdsChatgptAccountReview]]
+    """The review of the account's brand."""
+
+
+class AdsChatgptAccountReview(TypedDict):
+    """The review of the account's brand."""
+
+    status: NotRequired[Optional[Literal["in_review", "rejected", "approved"]]]
+    reason: NotRequired[Optional[str]]
+    """Why, when ChatGPT Ads says, e.g. `missing_favicon`."""
+
+
+class AdsChatgptAdInput(TypedDict):
+    """The ad on a ChatGPT Ads connection: a chat card with one image. It is reviewed before it can deliver (`chatgpt_ads.review_status`)."""
+
+    format: Literal["image"]
+    headline: str
+    body: str
+    link_url: str
+    """Landing page. It has to be reachable: ChatGPT Ads crawls it."""
+    chatgpt_ads: AdsChatgptAdInputChatgptAds
+
+
+class AdsChatgptAdInputChatgptAds(TypedDict):
+    file_id: str
+    """`file_id` of an image from `POST /ads/chatgpt_ads/media`."""
+
+
+class AdsChatgptAdsetInput(TypedDict):
+    """ChatGPT Ads ad groups only: the bid and the context hints. Optional: a Traffic campaign with a daily budget maximizes clicks by default."""
+
+    bid_strategy: NotRequired[Literal["fixed_bid", "maximize_clicks"]]
+    """`fixed_bid` takes `bid_amount`. `maximize_clicks` lets ChatGPT Ads adjust the bid, and needs a Traffic campaign with a daily budget. Without it: `fixed_bid` when there is a `bid_amount`, otherwise `maximize_clicks`."""
+    bid_amount: NotRequired[float]
+    """In the account's currency per billing event: per click on Traffic, **per impression** on Reach (a CPM of 60 is 0.06). Required on Reach and with `fixed_bid`."""
+    context_hints: NotRequired[List[str]]
+    """Free-form keywords or descriptions of when the ad is useful, which guide when it shows."""
+
+
+class AdsChatgptCampaignInput(TypedDict):
+    """A new ChatGPT Ads campaign. The budget (in `budget`), the schedule and the places are the campaign's, and every ad group under it shares them. Without a place, it runs everywhere ChatGPT Ads does. Created paused."""
+
+    objective: Literal["traffic", "reach"]
+    """`traffic` (optimizes for clicks, billed per click) or `reach` (billed per impression, with a fixed bid). It does not change afterwards."""
+    schedule: NotRequired[AdsChatgptCampaignInputSchedule]
+    countries: NotRequired[List[str]]
+    """Countries by ISO code, a shortcut on create: ChatGPT Ads stores each one as its location id, and reads answer it in `location_ids`, never here. To know the id beforehand, `GET /ads/targeting/search?type=geo` answers it with `type` and `country_code`."""
+    location_ids: NotRequired[List[str]]
+    """Regions and markets by id, from `GET /ads/targeting/search?type=geo`. Summed with `countries`."""
+    platforms: NotRequired[List[Literal["ios_app", "android_app", "web", "desktop_web", "ios_web", "android_web"]]]
+    """Where in ChatGPT the ads show. Without it, everywhere."""
+
+
+class AdsChatgptCampaignInputSchedule(TypedDict):
+    start: NotRequired[Optional[str]]
+    end: NotRequired[Optional[str]]
+    """In the future, after `start`."""
+
+
+class AdsChatgptMediaResponse(TypedDict):
+    data: AdsChatgptMediaResponseData
+
+
+class AdsChatgptMediaResponseData(TypedDict):
+    type: Literal["image"]
+    status: Literal["ready"]
+    file_id: str
+    """What `ad.chatgpt_ads.file_id` names the image by."""
 
 
 class AdsDeleted(TypedDict):
@@ -1114,6 +1440,8 @@ class AdsError(TypedDict):
     """In `ads_video_not_ready`: the already uploaded video. Repeat the call with the same `Idempotency-Key`: the video is reused."""
     budget_level: NotRequired[Literal["campaign", "adset"]]
     """In `budget_level_mismatch`: where this campaign's budget lives."""
+    ad_format: NotRequired[str]
+    """In `ad_format_mismatch`: the format of the ads the existing ad set runs."""
     retry_after: NotRequired[int]
     """In `operation_in_progress`: seconds until you can retry."""
 
@@ -1127,7 +1455,8 @@ class AdsErrorIntegrationError(TypedDict):
     """The integration's raw error, when the refusal came from it."""
 
     integration: NotRequired[str]
-    code: NotRequired[Optional[int]]
+    code: NotRequired[Optional[Union[int, str]]]
+    """The integration's own error code: a number on Meta, Google Ads and TikTok Ads, a word (`invalid_request`) on ChatGPT Ads."""
     subcode: NotRequired[Optional[int]]
     user_message: NotRequired[Optional[str]]
 
@@ -1193,12 +1522,73 @@ class AdsIssue(TypedDict):
     message: Optional[str]
 
 
+class AdsLinkedInAdInput(TypedDict):
+    """The ad on a LinkedIn Ads connection: one image or one video in a dark post of the campaign's organization. The organization comes from the ad set, and the format has to be the ad set's (`adset.linkedin_ads.ad_format`)."""
+
+    format: Literal["image", "video"]
+    body: str
+    """The text above the image or video."""
+    link_url: NotRequired[str]
+    """Landing page. Required in a `traffic` ad set; optional in the others."""
+    call_to_action: NotRequired[Literal["learn_more", "sign_up", "download", "register", "request_demo", "apply", "subscribe", "shop_now", "buy_now", "see_more", "join", "attend", "get_quote"]]
+    """The button. Required with `link_url`, and refused without it."""
+    linkedin_ads: AdsLinkedInAdInputLinkedinAds
+
+
+class AdsLinkedInAdInputLinkedinAds(TypedDict):
+    image_urn: NotRequired[str]
+    """Required with `format: image`, refused otherwise. `image_urn` of an image from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`. LinkedIn only takes an image the ad set's organization owns."""
+    video_urn: NotRequired[str]
+    """Required with `format: video`, refused otherwise. `video_urn` of a video from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`, once `GET /ads/linkedin_ads/videos/{id}` says `ready` (else `409 ads_video_not_ready`). LinkedIn only takes a video the ad set's organization owns."""
+    alt_text: NotRequired[str]
+    """Image ads only."""
+
+
+class AdsLinkedInAdsetInput(TypedDict):
+    """LinkedIn Ads ad sets only (a LinkedIn campaign of sponsored content): the objective, the format of its ads, the organization, the places, the language, the political declaration, the cost type and the bid. Values in `GET /ads/options`."""
+
+    objective: NotRequired[Literal["traffic", "reach", "engagement", "video_views"]]
+    """`traffic` is LinkedIn's Website visit, `reach` its Brand awareness, `engagement` its Engagement and `video_views` its Video views."""
+    ad_format: NotRequired[Literal["image", "video"]]
+    """The ads the campaign runs. LinkedIn fixes it when the campaign is created. `video_views` takes `video` only; the others take either, `image` by default. Inside `POST /ads` it is the format of `ad`, and a different one is refused."""
+    organization_id: str
+    """The organization the ads are published as, from `GET /ads/linkedin_ads/organizations`. LinkedIn only takes one the connected member administers or posts sponsored content for."""
+    location_ids: List[str]
+    """Where the ads run, by LinkedIn geo id, from `GET /ads/targeting/search?type=geo`."""
+    excluded_location_ids: NotRequired[List[str]]
+    """Places to leave out, by geo id."""
+    locale: AdsLinkedInAdsetInputLocale
+    """The locale of the campaign. LinkedIn only takes the combinations it supports."""
+    interface_locales: NotRequired[List[str]]
+    """The interface languages of the members reached, like `pt_BR`. Without it, the one of `locale`."""
+    cost_type: NotRequired[Literal["cpc", "cpm", "cpv"]]
+    """How LinkedIn charges, by objective and goal (default first): `traffic` and `engagement`: `max_clicks` takes `cpm`, `manual` takes `cpc` or `cpm`; `reach`: `max_impressions` and `manual` take `cpm`; `video_views`: `max_video_views` takes `cpv`, `manual` takes `cpv` or `cpm`. Anything else is refused (`422`)."""
+    optimization_goal: NotRequired[Literal["manual", "max_clicks", "max_impressions", "max_video_views"]]
+    """By objective (default first): `traffic` and `engagement`: `max_clicks` or `manual`; `reach`: `max_impressions` or `manual`; `video_views`: `max_video_views` or `manual`. `manual` bids `bid_amount` per event; the others let LinkedIn bid for the goal."""
+    bid_amount: NotRequired[float]
+    """Required with `manual`, and refused otherwise, in the account's currency."""
+    political_intent: Literal["not_political", "political", "not_declared"]
+    """The political declaration LinkedIn requires. It is the merchant's to make: Connect never fills it in."""
+    audience_expansion: NotRequired[bool]
+    audience_network: NotRequired[bool]
+    """Delivery on LinkedIn's Audience Network."""
+
+
+class AdsLinkedInAdsetInputLocale(TypedDict):
+    """The locale of the campaign. LinkedIn only takes the combinations it supports."""
+
+    country: str
+    """ISO 3166 country, e.g. `BR`."""
+    language: str
+    """ISO 639 language, e.g. `pt`."""
+
+
 class AdsOptions(TypedDict):
     data: AdsOptionsData
 
 
 class AdsOptionsData(TypedDict):
-    integration_slug: NotRequired[Literal["facebook_ads", "google_adwords", "tiktok_ads"]]
+    integration_slug: NotRequired[Literal["facebook_ads", "google_adwords", "tiktok_ads", "chatgpt_ads", "linkedin_ads", "pinterest_ads"]]
     budget: NotRequired[Dict[str, Any]]
     """Which levels the budget can sit on, and of which types."""
     common: NotRequired[Dict[str, Any]]
@@ -1209,6 +1599,26 @@ class AdsOptionsData(TypedDict):
     """Google Ads' block: the campaign types an ad goes into and the fields of its `ad.google_adwords`."""
     tiktok_ads: NotRequired[AdsOptionsDataTiktokAds]
     """TikTok Ads' block: the objectives a campaign takes, the optimization goals of each, the bid strategies, the age edges and genders of `targeting`, the identity types and the fields of `ad.tiktok_ads`."""
+    chatgpt_ads: NotRequired[AdsOptionsDataChatgptAds]
+    """ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`."""
+    linkedin_ads: NotRequired[AdsOptionsDataLinkedinAds]
+    """LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`."""
+    pinterest_ads: NotRequired[AdsOptionsDataPinterestAds]
+    """Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`."""
+
+
+class AdsOptionsDataChatgptAds(TypedDict):
+    """ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`."""
+
+    objectives: NotRequired[List[str]]
+    bid_strategies: NotRequired[List[str]]
+    platforms: NotRequired[List[str]]
+    ad: NotRequired[AdsOptionsDataChatgptAdsAd]
+
+
+class AdsOptionsDataChatgptAdsAd(TypedDict):
+    fields: NotRequired[List[str]]
+    """The keys `ad.chatgpt_ads` takes."""
 
 
 class AdsOptionsDataGoogleAdwords(TypedDict):
@@ -1223,6 +1633,52 @@ class AdsOptionsDataGoogleAdwordsAd(TypedDict):
     """The keys `ad.google_adwords` takes."""
     image_fields: NotRequired[List[Literal["marketing", "square", "portrait", "logo", "landscape_logo"]]]
     """Where an image goes, in `ad.google_adwords.images[].field`."""
+
+
+class AdsOptionsDataLinkedinAds(TypedDict):
+    """LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`."""
+
+    objectives: NotRequired[List[str]]
+    ad_formats: NotRequired[Dict[str, List[str]]]
+    """The ad formats each objective takes, its default first."""
+    optimization_goals: NotRequired[Dict[str, List[str]]]
+    """The goals each objective takes, its default first."""
+    cost_types: NotRequired[Dict[str, Dict[str, List[str]]]]
+    """By objective and goal, the cost types LinkedIn charges it with, the default first."""
+    political_intents: NotRequired[List[str]]
+    adset: NotRequired[AdsOptionsDataLinkedinAdsAdset]
+    ad: NotRequired[AdsOptionsDataLinkedinAdsAd]
+
+
+class AdsOptionsDataLinkedinAdsAd(TypedDict):
+    fields: NotRequired[List[str]]
+    """The keys `ad.linkedin_ads` takes."""
+
+
+class AdsOptionsDataLinkedinAdsAdset(TypedDict):
+    fields: NotRequired[List[str]]
+    """The keys `adset.linkedin_ads` takes."""
+
+
+class AdsOptionsDataPinterestAds(TypedDict):
+    """Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`."""
+
+    objectives: NotRequired[List[str]]
+    bid_strategies: NotRequired[List[str]]
+    bid_strategies_by_objective: NotRequired[Dict[str, List[str]]]
+    """The bid strategies each objective takes: `video_views` bids automatically only."""
+    formats_by_objective: NotRequired[Dict[str, List[str]]]
+    """The `ad.format` each objective promotes: `video_views` takes video only."""
+    placement_groups: NotRequired[List[str]]
+    age_min: NotRequired[int]
+    age_max: NotRequired[int]
+    genders: NotRequired[List[str]]
+    ad: NotRequired[AdsOptionsDataPinterestAdsAd]
+
+
+class AdsOptionsDataPinterestAdsAd(TypedDict):
+    fields: NotRequired[List[str]]
+    """The keys `ad.pinterest_ads` takes."""
 
 
 class AdsOptionsDataTiktokAds(TypedDict):
@@ -1244,6 +1700,16 @@ class AdsOptionsDataTiktokAdsAd(TypedDict):
     """The keys `ad.tiktok_ads` takes."""
 
 
+class AdsOrganization(TypedDict):
+    """A LinkedIn organization (company page) an ad can be published as."""
+
+    id: NotRequired[str]
+    """What `adset.linkedin_ads.organization_id` names it by."""
+    urn: NotRequired[Optional[str]]
+    name: NotRequired[Optional[str]]
+    logo_url: NotRequired[Optional[str]]
+
+
 class AdsPageLinks(TypedDict):
     first: NotRequired[Optional[str]]
     last: NotRequired[Optional[str]]
@@ -1255,6 +1721,71 @@ class AdsPageMetaLinksItem(TypedDict):
     url: NotRequired[Optional[str]]
     label: NotRequired[str]
     active: NotRequired[bool]
+
+
+class AdsPinterestAdInput(TypedDict):
+    """The ad on a Pinterest Ads connection: a standard image or video Pin of the account, promoted. The text of the ad is the Pin's own title and description, so there is no `body`. The Pin is one of the account (`pin_id`, from the library or an image delivered by `POST /ads/pinterest_ads/media`) or a video delivered there (`video_id`), which the ad turns into an ad-only video Pin with the cover named here, before creating the ad."""
+
+    format: Literal["image", "video"]
+    """The Pin's media: `image` or `video`."""
+    link_url: str
+    """Destination of the ad."""
+    call_to_action: NotRequired[Literal["learn_more", "shop_now", "sign_up", "subscribe", "download", "book_now", "contact_us", "get_quote", "apply_now", "order_now", "buy_now", "get_offer", "visit_site", "request_demo", "register_now", "watch_now", "read_more"]]
+    pinterest_ads: AdsPinterestAdInputPinterestAds
+    """One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`."""
+
+
+class AdsPinterestAdInputPinterestAds(TypedDict):
+    """One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`."""
+
+    pin_id: NotRequired[str]
+    """An image or video Pin of the account's owner, from `POST /ads/pinterest_ads/media` (image) or `GET /ads/pinterest_ads/library`."""
+    video_id: NotRequired[str]
+    """`format: video` only: a video from `POST /ads/pinterest_ads/media`, once `GET /ads/pinterest_ads/videos/{id}` says `ready`. Only a video this account delivered: any other id answers `404 ads_object_not_found`, on the create and on the validation."""
+    cover_image_url: NotRequired[str]
+    """The cover of the new video Pin: a public JPEG or PNG address."""
+    cover_frame_time: NotRequired[int]
+    """The cover of the new video Pin: the frame at these seconds into the video (past the end, the last frame)."""
+    title: NotRequired[str]
+    """The new video Pin's title, shown with the ad."""
+    description: NotRequired[str]
+    """The new video Pin's description."""
+
+
+class AdsPinterestAdsetInput(TypedDict):
+    """Pinterest Ads ad groups only: the audience, the placement and the bid. The place is `targeting.countries` or `pinterest_ads.regions`, at least one. The budget and the schedule are the campaign's. Values in `GET /ads/options`."""
+
+    regions: NotRequired[List[str]]
+    """Regions by Pinterest code (`US-CA`), from `GET /ads/targeting/search?type=geo`. Summed with `targeting.countries`."""
+    locales: NotRequired[List[str]]
+    """Languages by two-letter code, from `GET /ads/targeting/search?type=language`."""
+    interest_ids: NotRequired[List[str]]
+    """Interests, from `GET /ads/targeting/search?type=interest`."""
+    audience_ids: NotRequired[List[str]]
+    """Audiences of the account to reach, from `GET /ads/audiences`. One that is not the account's answers `404 ads_object_not_found`."""
+    excluded_audience_ids: NotRequired[List[str]]
+    """Audiences to leave out, from `GET /ads/audiences`."""
+    bid_strategy: NotRequired[Literal["automatic", "max_bid"]]
+    """`automatic` (default) or `max_bid`, which needs `bid_amount`. `video_views` campaigns take `automatic` only, and no `bid_amount`: anything else answers `422`."""
+    bid_amount: NotRequired[float]
+    """The maximum bid in the account's currency: for a click on `traffic`, for a thousand impressions on `reach`."""
+    placement_group: NotRequired[Literal["all", "search", "browse", "other"]]
+
+
+class AdsPinterestCampaignInput(TypedDict):
+    """A new Pinterest Ads campaign. It always carries the budget and the schedule its ad groups share (CBO), so the ad groups take none: an ad group that brings a `budget` or `schedule` answers `409 budget_level_mismatch`. The budget is `budget` on the level above; a lifetime budget needs `schedule.end`."""
+
+    objective: Literal["traffic", "reach", "video_views"]
+    """`traffic` (clicks to a site): Pinterest's CONSIDERATION objective. `reach` (impressions): AWARENESS. `video_views` (completed views of a video): VIDEO_COMPLETION, which Pinterest offers in place of VIDEO_VIEW, retired on 2025-05-27; it promotes video Pins only and bids automatically only. All three share the budget among the ad groups (CBO). It does not change afterwards."""
+    schedule: NotRequired[AdsPinterestCampaignInputSchedule]
+    """When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget)."""
+
+
+class AdsPinterestCampaignInputSchedule(TypedDict):
+    """When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget)."""
+
+    start: NotRequired[Optional[str]]
+    end: NotRequired[Optional[str]]
 
 
 class AdsTikTokAdInput(TypedDict):
@@ -1320,11 +1851,11 @@ class AdsTreeRequest(TypedDict):
     status: NotRequired[Literal["active", "paused"]]
     """The tree's final state. Everything is created paused and activated in the last step."""
     campaign: NotRequired[Union[AdsTreeRequestCampaignVariant1, AdsTreeRequestCampaignVariant2]]
-    """`{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`."""
+    """`{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required."""
     adset: Union[AdsTreeRequestAdsetVariant1, AdsTreeRequestAdsetVariant2]
     """`{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the ad, `{"name": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless…"""
-    ad: Union[AdsAdInput, AdsGoogleAdInput, AdsTikTokAdInput]
-    """`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads."""
+    ad: Union[AdsAdInput, AdsGoogleAdInput, AdsTikTokAdInput, AdsChatgptAdInput, AdsLinkedInAdInput, AdsPinterestAdInput]
+    """`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads."""
 
 
 class AdsTreeRequestAdsetVariant1(TypedDict):
@@ -1339,6 +1870,9 @@ class AdsTreeRequestAdsetVariant2(TypedDict):
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups."""
     facebook_ads: NotRequired[AdsTreeRequestAdsetVariant2FacebookAds]
     tiktok_ads: NotRequired[AdsTikTokAdsetInput]
+    chatgpt_ads: NotRequired[AdsChatgptAdsetInput]
+    linkedin_ads: NotRequired[AdsLinkedInAdsetInput]
+    pinterest_ads: NotRequired[AdsPinterestAdsetInput]
 
 
 class AdsTreeRequestAdsetVariant2FacebookAds(TypedDict):
@@ -1394,10 +1928,13 @@ class AdsTreeRequestCampaignVariant1(TypedDict):
 
 class AdsTreeRequestCampaignVariant2(TypedDict):
     name: NotRequired[str]
+    """On LinkedIn Ads, the name of a campaign group goes up to 200 characters."""
     budget: NotRequired[Optional[AdsBudgetInput]]
     facebook_ads: NotRequired[AdsTreeRequestCampaignVariant2FacebookAds]
     google_adwords: NotRequired[AdsGoogleCampaignInput]
     tiktok_ads: NotRequired[AdsTikTokCampaignInput]
+    chatgpt_ads: NotRequired[AdsChatgptCampaignInput]
+    pinterest_ads: NotRequired[AdsPinterestCampaignInput]
 
 
 class AdsTreeRequestCampaignVariant2FacebookAds(TypedDict):
@@ -1416,7 +1953,7 @@ class AdsValidation(TypedDict):
 class AdsValidationData(TypedDict):
     results: NotRequired[List[AdsValidationDataResultsItem]]
     integration_dry_run: NotRequired[bool]
-    """`false` on TikTok Ads, which has no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run."""
+    """`false` on TikTok Ads and LinkedIn Ads and Pinterest Ads, which have no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run."""
 
 
 class AdsValidationDataResultsItem(TypedDict):
@@ -1585,6 +2122,9 @@ class CreateAdsAdsetParams(TypedDict):
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups."""
     facebook_ads: NotRequired[CreateAdsAdsetParamsFacebookAds]
     tiktok_ads: NotRequired[AdsTikTokAdsetInput]
+    chatgpt_ads: NotRequired[AdsChatgptAdsetInput]
+    linkedin_ads: NotRequired[AdsLinkedInAdsetInput]
+    pinterest_ads: NotRequired[AdsPinterestAdsetInput]
 
 
 class CreateAdsAdsetParamsFacebookAds(TypedDict):
@@ -1647,6 +2187,8 @@ class CreateAdsCampaignParams(TypedDict):
     facebook_ads: NotRequired[CreateAdsCampaignParamsFacebookAds]
     google_adwords: NotRequired[AdsGoogleCampaignInput]
     tiktok_ads: NotRequired[AdsTikTokCampaignInput]
+    chatgpt_ads: NotRequired[AdsChatgptCampaignInput]
+    pinterest_ads: NotRequired[AdsPinterestCampaignInput]
 
 
 class CreateAdsCampaignParamsFacebookAds(TypedDict):
@@ -1686,11 +2228,11 @@ class CreateAdsParams(TypedDict):
     status: NotRequired[Literal["active", "paused"]]
     """The tree's final state. Everything is created paused and activated in the last step."""
     campaign: NotRequired[Union[CreateAdsParamsCampaignVariant1, CreateAdsParamsCampaignVariant2]]
-    """`{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`."""
+    """`{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required."""
     adset: Union[CreateAdsParamsAdsetVariant1, CreateAdsParamsAdsetVariant2]
     """`{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the ad, `{"name": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless…"""
-    ad: Union[AdsAdInput, AdsGoogleAdInput, AdsTikTokAdInput]
-    """`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads."""
+    ad: Union[AdsAdInput, AdsGoogleAdInput, AdsTikTokAdInput, AdsChatgptAdInput, AdsLinkedInAdInput, AdsPinterestAdInput]
+    """`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads."""
 
 
 class CreateAdsParamsAdsetVariant1(TypedDict):
@@ -1705,6 +2247,9 @@ class CreateAdsParamsAdsetVariant2(TypedDict):
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups."""
     facebook_ads: NotRequired[CreateAdsParamsAdsetVariant2FacebookAds]
     tiktok_ads: NotRequired[AdsTikTokAdsetInput]
+    chatgpt_ads: NotRequired[AdsChatgptAdsetInput]
+    linkedin_ads: NotRequired[AdsLinkedInAdsetInput]
+    pinterest_ads: NotRequired[AdsPinterestAdsetInput]
 
 
 class CreateAdsParamsAdsetVariant2FacebookAds(TypedDict):
@@ -1760,10 +2305,13 @@ class CreateAdsParamsCampaignVariant1(TypedDict):
 
 class CreateAdsParamsCampaignVariant2(TypedDict):
     name: NotRequired[str]
+    """On LinkedIn Ads, the name of a campaign group goes up to 200 characters."""
     budget: NotRequired[Optional[AdsBudgetInput]]
     facebook_ads: NotRequired[CreateAdsParamsCampaignVariant2FacebookAds]
     google_adwords: NotRequired[AdsGoogleCampaignInput]
     tiktok_ads: NotRequired[AdsTikTokCampaignInput]
+    chatgpt_ads: NotRequired[AdsChatgptCampaignInput]
+    pinterest_ads: NotRequired[AdsPinterestCampaignInput]
 
 
 class CreateAdsParamsCampaignVariant2FacebookAds(TypedDict):
@@ -1853,11 +2401,11 @@ class CreateMediaResponse(TypedDict):
 
 class CreateMerchantCredentialParamsBodyVariant1(TypedDict):
     client_id: str
-    """Your Meta app's App ID; for `instagram`, the Instagram app's."""
+    """Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's)."""
     client_secret: str
-    """Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned."""
+    """Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned."""
     redirect_url: NotRequired[Optional[str]]
-    """Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`."""
+    """Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`."""
     scopes: NotRequired[Optional[List[str]]]
     """Replaces the entire list of permissions requested at consent, including publishing ones. If blank, the default list applies."""
 
@@ -1878,6 +2426,23 @@ class CreatePinterestBoardParams(TypedDict):
 
 class CreatePinterestBoardResponse(TypedDict):
     board: PostsPinterestBoard
+
+
+class CreatePinterestBoardSectionParams(TypedDict):
+    customer_integration: NotRequired[str]
+    """The connection's `uuid`. Identifies the account. Always goes in the query; in the body it's ignored. Alternative to naming the account: sending both is refused with `422`."""
+    source_name: NotRequired[str]
+    """Required without `customer_integration`."""
+    name: str
+
+
+class CreatePinterestBoardSectionResponse(TypedDict):
+    section: CreatePinterestBoardSectionResponseSection
+
+
+class CreatePinterestBoardSectionResponseSection(TypedDict):
+    id: str
+    name: str
 
 
 class CreatePostParams(TypedDict):
@@ -1903,7 +2468,7 @@ class CreatePostParams(TypedDict):
     linkedin: NotRequired[CreatePostParamsLinkedin]
     """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
     pinterest: NotRequired[CreatePostParamsPinterest]
-    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
+    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
     youtube: NotRequired[CreatePostParamsYoutube]
     """YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refuses it, the Short stays published with the frame YouTube picks."""
     tiktok: NotRequired[CreatePostParamsTiktok]
@@ -1992,12 +2557,15 @@ class CreatePostParamsMediaItemUserTagsItem(TypedDict):
 
 
 class CreatePostParamsPinterest(TypedDict):
-    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
+    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
 
     board_id: NotRequired[str]
     board_section_id: NotRequired[str]
     title: NotRequired[str]
     link: NotRequired[str]
+    cover_url: NotRequired[str]
+    is_ai_generated: NotRequired[bool]
+    """Declares to Pinterest that the content was generated or modified with AI."""
 
 
 class CreatePostParamsThreads(TypedDict):
@@ -2167,8 +2735,16 @@ class CreativeLibraryItem(TypedDict):
     """Google Ads: the asset id, for `ad.google_adwords.images[].asset_id` or `video_asset_ids`."""
     image_id: NotRequired[str]
     """TikTok Ads: the image id, for `ad.tiktok_ads.cover_image_id`."""
+    image_urn: NotRequired[str]
+    """LinkedIn Ads: the image urn, for `ad.linkedin_ads.image_urn`."""
+    video_urn: NotRequired[str]
+    """LinkedIn Ads: the video urn, for `ad.linkedin_ads.video_urn`."""
     video_id: NotRequired[str]
     """Google Ads: the YouTube video id. TikTok Ads: the video id, for `ad.tiktok_ads.video_id`."""
+    pin_id: NotRequired[str]
+    """Pinterest Ads: the Pin id, for `ad.pinterest_ads.pin_id`."""
+    is_ad_only: NotRequired[bool]
+    """Pinterest Ads: the Pin was made for ads and is on no board."""
 
 
 class CustomConversion(TypedDict):
@@ -2417,6 +2993,16 @@ class DeliverAdsMediaResponseData(TypedDict):
     """Video only."""
 
 
+class DeliverChatgptAdsMediaParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    type: Literal["image", "video"]
+    """Only `image` is delivered; `video` is accepted by the request and refused with `422 ads_unsupported_operation`."""
+    url: str
+    """Public https address."""
+    name: NotRequired[str]
+
+
 class DeliverGoogleAdsMediaParams(TypedDict):
     customer_integration: str
     """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
@@ -2440,6 +3026,54 @@ class DeliverGoogleAdsMediaResponseData(TypedDict):
     """What ads name the file by. Absent for a video still processing."""
     video_id: NotRequired[str]
     """Imported YouTube videos only."""
+
+
+class DeliverLinkedInAdsMediaParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    type: Literal["image", "video"]
+    url: str
+    """Public https address of a JPEG or PNG image, or of an MP4 video."""
+    name: NotRequired[str]
+    """Name in the account's library. Without it, the file name in the URL."""
+
+
+class DeliverLinkedInAdsMediaResponse(TypedDict):
+    data: DeliverLinkedInAdsMediaResponseData
+
+
+class DeliverLinkedInAdsMediaResponseData(TypedDict):
+    type: Literal["image", "video"]
+    status: Literal["ready", "processing"]
+    """`ready` for an image; `processing` for a video, until `GET /ads/linkedin_ads/videos/{id}` says otherwise."""
+    image_urn: NotRequired[str]
+    """What `ad.linkedin_ads.image_urn` names the image by."""
+    video_urn: NotRequired[str]
+    """What `ad.linkedin_ads.video_urn` and `GET /ads/linkedin_ads/videos/{id}` name the video by."""
+
+
+class DeliverPinterestAdsMediaParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    type: Literal["image", "video"]
+    """`image` becomes a Pin now; `video` is processed by Pinterest before an ad can name it."""
+    url: str
+    """Public https address. Image: JPEG or PNG. Video: MP4, MOV or M4V, up to 2 GB, 4 s to 15 min (Pinterest's ad video specs), and the host must send its size."""
+    name: NotRequired[str]
+    """Image: the Pin's title (100 characters at most are kept). Without it, the file name in the URL. Video: kept on the operation only; the Pin's title comes with the ad."""
+
+
+class DeliverPinterestAdsMediaResponse(TypedDict):
+    data: DeliverPinterestAdsMediaResponseData
+
+
+class DeliverPinterestAdsMediaResponseData(TypedDict):
+    type: Literal["image", "video"]
+    status: Literal["ready", "processing"]
+    pin_id: NotRequired[str]
+    """Image: what `ad.pinterest_ads.pin_id` names it by, the ad-only Pin made from it."""
+    id: NotRequired[str]
+    """Video: Pinterest's media id, for `GET /ads/pinterest_ads/videos/{id}` and `ad.pinterest_ads.video_id`."""
 
 
 class DeliverTikTokAdsMediaParams(TypedDict):
@@ -2591,7 +3225,19 @@ class GetAdsCampaignResponse(TypedDict):
 
 
 class GetAdsOptionsParams(TypedDict):
-    integration_slug: Literal["facebook_ads", "google_adwords", "tiktok_ads"]
+    integration_slug: Literal["facebook_ads", "google_adwords", "tiktok_ads", "chatgpt_ads", "linkedin_ads", "pinterest_ads"]
+
+
+class GetChatgptAdsAccountParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    refresh: NotRequired[bool]
+    """Bypasses the cache and fetches from the integration."""
+
+
+class GetChatgptAdsAccountResponse(TypedDict):
+    data: AdsChatgptAccount
+    meta: DiscoveryListMeta
 
 
 class GetCustomerIntegrationResponse(TypedDict):
@@ -2643,8 +3289,15 @@ class GetMetricsAsyncParams(TypedDict):
     """Timezone identifier, such as `America/Sao_Paulo`."""
     metrics: List[MetricRequestItem]
     """Up to 50 items per request (15 on trial), unless the account has its own limit. The 422 states the limit in effect. Split larger reads into several requests."""
-    metrics_webhook_url: str
-    """Must be http or https and point to a public address. Private IPs, loopback, and link-local are refused."""
+    metrics_webhook_url: NotRequired[str]
+    """Deprecated: leave it out. When sent, it must be the URL of an active webhook endpoint of the account that listens to `metrics.completed`."""
+
+
+class GetMetricsAsyncResponse(TypedDict):
+    success: bool
+    message: str
+    request_id: str
+    """Identifies this request. It comes back as `data.object.request_id` in `metrics.completed` or `metrics.failed`."""
 
 
 class GetMetricsParams(TypedDict):
@@ -3122,6 +3775,39 @@ class ListIntegrationsResponse(TypedDict):
     data: List[Integration]
 
 
+class ListLinkedInAdsCreativeLibraryParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    type: Literal["image", "video"]
+    after: NotRequired[str]
+    """Cursor from the previous page."""
+    limit: NotRequired[int]
+    refresh: NotRequired[bool]
+    """Bypasses the cache and fetches from the integration."""
+
+
+class ListLinkedInAdsCreativeLibraryResponse(TypedDict):
+    data: List[CreativeLibraryItem]
+    paging: ListLinkedInAdsCreativeLibraryResponsePaging
+    meta: DiscoveryListMeta
+
+
+class ListLinkedInAdsCreativeLibraryResponsePaging(TypedDict):
+    after: NotRequired[Optional[str]]
+
+
+class ListLinkedInAdsOrganizationsParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    refresh: NotRequired[bool]
+    """Bypasses the cache and fetches from the integration."""
+
+
+class ListLinkedInAdsOrganizationsResponse(TypedDict):
+    data: List[AdsOrganization]
+    meta: DiscoveryListMeta
+
+
 class ListMediaParams(TypedDict):
     status: NotRequired[Literal["uploading", "ready"]]
     per_page: NotRequired[int]
@@ -3268,6 +3954,27 @@ class ListMetricDefinitionsResponseMeta(TypedDict):
     integration_slug: str
     language: str
     setup: MetricDefinitionsSetup
+
+
+class ListPinterestAdsCreativeLibraryParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    type: Literal["image", "video"]
+    after: NotRequired[str]
+    """Cursor from the previous page."""
+    limit: NotRequired[int]
+    refresh: NotRequired[bool]
+    """Bypasses the cache and fetches from the integration."""
+
+
+class ListPinterestAdsCreativeLibraryResponse(TypedDict):
+    data: List[CreativeLibraryItem]
+    paging: ListPinterestAdsCreativeLibraryResponsePaging
+    meta: DiscoveryListMeta
+
+
+class ListPinterestAdsCreativeLibraryResponsePaging(TypedDict):
+    after: NotRequired[Optional[str]]
 
 
 class ListPinterestBoardSectionsParams(TypedDict):
@@ -3641,7 +4348,7 @@ class MediaMediaUpload(TypedDict):
 
 
 class MerchantCredential(TypedDict):
-    """The merchant's Meta app for an integration. The `client_secret` never leaves here."""
+    """The merchant's own OAuth app for an integration. The `client_secret` never leaves here."""
 
     integration: str
     """The integration slug: `facebook_ads`, `facebook`, `instagram_business`, `instagram`, or that of an OAuth toolkit."""
@@ -3651,7 +4358,7 @@ class MerchantCredential(TypedDict):
     scopes: NotRequired[Optional[List[str]]]
     """The permission list that replaces the default one. Null: the default applies."""
     callback_url: str
-    """The address that must be in the Meta app's "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings"."""
+    """The address to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings")."""
     active_connections: int
     """Active connections issued by this app."""
     created_at: NotRequired[Optional[str]]
@@ -3863,7 +4570,7 @@ class MetricsValidationError(TypedDict):
 
     message: str
     error_code: str
-    """Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit` or `trial_metrics_limit`."""
+    """Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`."""
     extra: NotRequired[Optional[Dict[str, Any]]]
     """Context of the refusal. For an expired connection, carries `integration_status`."""
     plan: NotRequired[Literal["trial", "free"]]
@@ -3982,7 +4689,7 @@ class PostsCreateRequest(TypedDict):
     linkedin: NotRequired[PostsCreateRequestLinkedin]
     """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
     pinterest: NotRequired[PostsCreateRequestPinterest]
-    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
+    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
     youtube: NotRequired[PostsCreateRequestYoutube]
     """YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refuses it, the Short stays published with the frame YouTube picks."""
     tiktok: NotRequired[PostsCreateRequestTiktok]
@@ -4071,12 +4778,15 @@ class PostsCreateRequestMediaItemUserTagsItem(TypedDict):
 
 
 class PostsCreateRequestPinterest(TypedDict):
-    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
+    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
 
     board_id: NotRequired[str]
     board_section_id: NotRequired[str]
     title: NotRequired[str]
     link: NotRequired[str]
+    cover_url: NotRequired[str]
+    is_ai_generated: NotRequired[bool]
+    """Declares to Pinterest that the content was generated or modified with AI."""
 
 
 class PostsCreateRequestThreads(TypedDict):
@@ -4238,7 +4948,7 @@ class PostsPost(TypedDict):
     linkedin: NotRequired[Optional[PostsPostLinkedin]]
     """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
     pinterest: NotRequired[Optional[PostsPostPinterest]]
-    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
+    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
     youtube: NotRequired[Optional[PostsPostYoutube]]
     """YouTube options, Shorts only. `title` and `privacy_status` are required. `category_id` comes from `GET /posts/youtube/categories`. The tags together go up to 500 characters, counted the way YouTube shows them. `cover_url` is the cover (JPEG or PNG), set once the video is processed: if YouTube refuses it, the Short stays published with the frame YouTube picks."""
     created_at: str
@@ -4313,12 +5023,15 @@ class PostsPostLinkedin(TypedDict):
 
 
 class PostsPostPinterest(TypedDict):
-    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
+    """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
 
     board_id: NotRequired[str]
     board_section_id: NotRequired[str]
     title: NotRequired[str]
     link: NotRequired[str]
+    cover_url: NotRequired[str]
+    is_ai_generated: NotRequired[bool]
+    """Declares to Pinterest that the content was generated or modified with AI."""
 
 
 class PostsPostThreads(TypedDict):
@@ -4455,11 +5168,11 @@ class RedeliverWebhookDeliveryResponse(TypedDict):
 
 class ReplaceMerchantCredentialParamsBodyVariant1(TypedDict):
     client_id: str
-    """Your Meta app's App ID; for `instagram`, the Instagram app's."""
+    """Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's)."""
     client_secret: str
-    """Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned."""
+    """Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned."""
     redirect_url: NotRequired[Optional[str]]
-    """Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`."""
+    """Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`."""
     scopes: NotRequired[Optional[List[str]]]
     """Replaces the entire list of permissions requested at consent, including publishing ones. If blank, the default list applies."""
 
@@ -4484,11 +5197,11 @@ class SearchAdsTargetingParams(TypedDict):
     customer_integration: str
     """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
     type: Literal["interest", "geo", "behavior", "language"]
-    """Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`."""
+    """Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`. ChatGPT Ads: `geo` (regions and markets, for `ad.chatgpt_ads` campaign `location_ids`). LinkedIn Ads: `geo`. Pinterest Ads: `geo` (regions like `US-CA`), `interest`, `language`."""
     q: NotRequired[str]
     """Required for `interest` and `geo`."""
     country_code: NotRequired[str]
-    """Only takes effect on `geo`."""
+    """Only takes effect on `geo`. LinkedIn Ads has no country filter and refuses it (`422`)."""
     limit: NotRequired[int]
     refresh: NotRequired[bool]
     """Bypasses the cache and fetches from the integration."""
@@ -4532,6 +5245,22 @@ class ShowGoogleAdsVideoResponseData(TypedDict):
     """The YouTube video id."""
 
 
+class ShowLinkedInAdsVideoParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+
+
+class ShowLinkedInAdsVideoResponse(TypedDict):
+    data: ShowLinkedInAdsVideoResponseData
+
+
+class ShowLinkedInAdsVideoResponseData(TypedDict):
+    id: str
+    video_urn: NotRequired[str]
+    status: Literal["processing", "ready", "failed"]
+    thumbnail_url: Optional[str]
+
+
 class ShowMediaResponse(TypedDict):
     media: MediaMedia
 
@@ -4539,6 +5268,21 @@ class ShowMediaResponse(TypedDict):
 class ShowMediaUploadResponse(TypedDict):
     media: MediaMedia
     received_parts: List[int]
+
+
+class ShowPinterestAdsVideoParams(TypedDict):
+    customer_integration: str
+    """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+
+
+class ShowPinterestAdsVideoResponse(TypedDict):
+    data: ShowPinterestAdsVideoResponseData
+
+
+class ShowPinterestAdsVideoResponseData(TypedDict):
+    id: str
+    status: Literal["processing", "ready", "failed"]
+    thumbnail_url: Optional[str]
 
 
 class ShowPostResponse(TypedDict):
@@ -4828,6 +5572,8 @@ class UpdateAdResponse(TypedDict):
 class UpdateAdsAdsetParams(TypedDict):
     customer_integration: str
     """The connection's `uuid`. Identifies the ad account and the integration. Goes **always in the query**, on every ads route; in the body it's ignored."""
+    chatgpt_ads: NotRequired[UpdateAdsAdsetParamsChatgptAds]
+    """ChatGPT Ads only. The bid, in the account's currency per billing event."""
     name: NotRequired[str]
     status: NotRequired[Literal["active", "paused"]]
     budget: NotRequired[Optional[AdsBudgetInput]]
@@ -4835,6 +5581,14 @@ class UpdateAdsAdsetParams(TypedDict):
     targeting: NotRequired[UpdateAdsAdsetParamsTargeting]
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`."""
     facebook_ads: NotRequired[UpdateAdsAdsetParamsFacebookAds]
+
+
+class UpdateAdsAdsetParamsChatgptAds(TypedDict):
+    """ChatGPT Ads only. The bid, in the account's currency per billing event."""
+
+    bid_strategy: NotRequired[Literal["fixed_bid", "maximize_clicks"]]
+    bid_amount: NotRequired[float]
+    """Not with `maximize_clicks`."""
 
 
 class UpdateAdsAdsetParamsFacebookAds(TypedDict):
@@ -4965,11 +5719,11 @@ class ValidateAdsParams(TypedDict):
     status: NotRequired[Literal["active", "paused"]]
     """The tree's final state. Everything is created paused and activated in the last step."""
     campaign: NotRequired[Union[ValidateAdsParamsCampaignVariant1, ValidateAdsParamsCampaignVariant2]]
-    """`{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`."""
+    """`{"id": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required."""
     adset: Union[ValidateAdsParamsAdsetVariant1, ValidateAdsParamsAdsetVariant2]
     """`{"id": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{"id": …}` adds the ad's assets to that asset group, `{"name": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{"id": …}` names the ad group that gets the ad, `{"name": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless…"""
-    ad: Union[AdsAdInput, AdsGoogleAdInput, AdsTikTokAdInput]
-    """`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads."""
+    ad: Union[AdsAdInput, AdsGoogleAdInput, AdsTikTokAdInput, AdsChatgptAdInput, AdsLinkedInAdInput, AdsPinterestAdInput]
+    """`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads."""
 
 
 class ValidateAdsParamsAdsetVariant1(TypedDict):
@@ -4984,6 +5738,9 @@ class ValidateAdsParamsAdsetVariant2(TypedDict):
     """What every ads integration understands. The rest of the targeting goes in `facebook_ads.targeting`. On TikTok Ads, `age_min` is 13, 18, 25, 35, 45 or 55 and `age_max` 17, 24, 34, 44, 54 or 65 (55 and over), TikTok's age groups."""
     facebook_ads: NotRequired[ValidateAdsParamsAdsetVariant2FacebookAds]
     tiktok_ads: NotRequired[AdsTikTokAdsetInput]
+    chatgpt_ads: NotRequired[AdsChatgptAdsetInput]
+    linkedin_ads: NotRequired[AdsLinkedInAdsetInput]
+    pinterest_ads: NotRequired[AdsPinterestAdsetInput]
 
 
 class ValidateAdsParamsAdsetVariant2FacebookAds(TypedDict):
@@ -5039,10 +5796,13 @@ class ValidateAdsParamsCampaignVariant1(TypedDict):
 
 class ValidateAdsParamsCampaignVariant2(TypedDict):
     name: NotRequired[str]
+    """On LinkedIn Ads, the name of a campaign group goes up to 200 characters."""
     budget: NotRequired[Optional[AdsBudgetInput]]
     facebook_ads: NotRequired[ValidateAdsParamsCampaignVariant2FacebookAds]
     google_adwords: NotRequired[AdsGoogleCampaignInput]
     tiktok_ads: NotRequired[AdsTikTokCampaignInput]
+    chatgpt_ads: NotRequired[AdsChatgptCampaignInput]
+    pinterest_ads: NotRequired[AdsPinterestCampaignInput]
 
 
 class ValidateAdsParamsCampaignVariant2FacebookAds(TypedDict):
@@ -5109,7 +5869,7 @@ class WebhookEndpoint(TypedDict):
 
 
 class WebhookEvent(TypedDict):
-    """The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event."""
+    """The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event. On `metrics.completed` and `metrics.failed` it is the answer to an async metrics request (see those events)."""
 
     id: str
     """With the `evt_` prefix. Stable across resends: use it to deduplicate."""
@@ -5129,7 +5889,7 @@ class WebhookEventData(TypedDict):
     previous_attributes: NotRequired[Dict[str, Any]]
     """On `customer_integration.status_updated`: the previous `status`."""
     error: NotRequired[Dict[str, Any]]
-    """On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform."""
+    """On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform. On `metrics.failed`: why the collection failed, as `message` and `type`."""
 
 
 class WebhookSubscription(TypedDict):
@@ -5189,7 +5949,7 @@ PaginationMeta = TypedDict(
 ReplaceMerchantCredentialParams: TypeAlias = Union[ReplaceMerchantCredentialParamsBodyVariant1, MerchantLlmCredentialInput]
 
 
-WebhookEventType: TypeAlias = Literal["post.published", "post.partially_published", "post.failed", "customer_integration.status_updated", "customer_integration.deleted", "integration_session.oauth_started", "integration_session.oauth_saved", "integration_session.completed"]
+WebhookEventType: TypeAlias = Literal["post.published", "post.partially_published", "post.failed", "customer_integration.status_updated", "customer_integration.deleted", "integration_session.oauth_started", "integration_session.oauth_saved", "integration_session.completed", "metrics.completed", "metrics.failed"]
 """An event type. The exact list your account can subscribe to comes in `available_events`, in `GET /webhooks/endpoints`."""
 
 
@@ -5202,5 +5962,7 @@ WEBHOOK_EVENT_TYPES: Tuple[str, ...] = (
     "integration_session.oauth_started",
     "integration_session.oauth_saved",
     "integration_session.completed",
+    "metrics.completed",
+    "metrics.failed",
 )
 """Every webhook event type, as `WebhookEvent["type"]` carries it."""

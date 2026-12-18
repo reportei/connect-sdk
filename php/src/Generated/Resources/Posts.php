@@ -125,7 +125,9 @@ final class Posts extends ApiResource
      *             board_id?: string,
      *             board_section_id?: string,
      *             title?: string,
-     *             link?: string
+     *             link?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
      *         }|null,
      *         youtube?: array{
      *             title?: string,
@@ -301,7 +303,9 @@ final class Posts extends ApiResource
      *         board_id?: string,
      *         board_section_id?: string,
      *         title?: string,
-     *         link?: string
+     *         link?: string,
+     *         cover_url?: string,
+     *         is_ai_generated?: bool
      *     }|null,
      *     youtube?: array{
      *         title?: string,
@@ -468,7 +472,9 @@ final class Posts extends ApiResource
      *             board_id?: string,
      *             board_section_id?: string,
      *             title?: string,
-     *             link?: string
+     *             link?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
      *         }|null,
      *         youtube?: array{
      *             title?: string,
@@ -643,7 +649,9 @@ final class Posts extends ApiResource
      *         board_id?: string,
      *         board_section_id?: string,
      *         title?: string,
-     *         link?: string
+     *         link?: string,
+     *         cover_url?: string,
+     *         is_ai_generated?: bool
      *     }|null,
      *     youtube?: array{
      *         title?: string,
@@ -780,7 +788,9 @@ final class Posts extends ApiResource
      *         board_id?: string,
      *         board_section_id?: string,
      *         title?: string,
-     *         link?: string
+     *         link?: string,
+     *         cover_url?: string,
+     *         is_ai_generated?: bool
      *     },
      *     youtube?: array{
      *         title?: string,
@@ -920,7 +930,9 @@ final class Posts extends ApiResource
      *             board_id?: string,
      *             board_section_id?: string,
      *             title?: string,
-     *             link?: string
+     *             link?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
      *         }|null,
      *         youtube?: array{
      *             title?: string,
@@ -1083,7 +1095,9 @@ final class Posts extends ApiResource
      *             board_id?: string,
      *             board_section_id?: string,
      *             title?: string,
-     *             link?: string
+     *             link?: string,
+     *             cover_url?: string,
+     *             is_ai_generated?: bool
      *         }|null,
      *         youtube?: array{
      *             title?: string,
@@ -1232,6 +1246,38 @@ final class Posts extends ApiResource
     {
         return $this->request(
             ['method' => 'GET', 'path' => '/posts/pinterest/boards/{board_id}/sections', 'query' => ['customer_integration', 'source_name'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['board_id' => $boardId],
+            $params,
+            $options,
+        );
+    }
+
+    /**
+     * Creates a section in a board
+     *
+     * Creates it on the network and returns the section, without storing anything in Connect.
+     *
+     * POST /posts/pinterest/boards/{board_id}/sections
+     *
+     * @param array{
+     *     customer_integration?: string,
+     *     source_name?: string,
+     *     name: string
+     * } $params
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     section: array{
+     *         id: string,
+     *         name: string
+     *     }
+     * } CreatePinterestBoardSectionResponse.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function createPinterestBoardSection(string|int $boardId, array $params, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'POST', 'path' => '/posts/pinterest/boards/{board_id}/sections', 'query' => ['customer_integration'], 'body' => 'json', 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
             ['board_id' => $boardId],
             $params,
             $options,

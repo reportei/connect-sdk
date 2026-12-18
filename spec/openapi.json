@@ -3,7 +3,7 @@
   "info": {
     "title": "Reportei Connect API",
     "version": "1.0.0",
-    "description": "Collect metrics from social networks, ad platforms, CRMs and e-commerces through a single API, without implementing OAuth for any of them.\n\n## The model\n\n```\nmerchant  →  customers  →  integration session  →  metrics\n```\n\n- **merchant** is the account that integrates. One API key, which authenticates everything.\n- **customer** is each of the merchant's customers. Created through the API, and each one has its own token.\n- **integration session** is the temporary link where the customer authorizes their accounts.\n- **metrics** are requested by stating which of that customer's connections you want to read.\n\nWhat is available to request doesn't depend on any customer: `GET /integrations` lists the platforms and `GET /metrics/{integration_slug}` lists the metrics of each one.\n\n## Authentication\n\nTwo headers, which are not the same thing. `Authorization: Bearer` identifies the merchant and goes on every request. `x-customer-token` restricts the call to one customer, and applies only to the endpoints marked with it. Getting this distinction wrong is the most common cause of 401 in this API.\n\nThe customer token is returned **only once**, at creation. No endpoint retrieves it.\n\n## Errors\n\nEvery error body carries `message` and `error_code`:\n\n```json\n{\"message\": \"The given data was invalid.\", \"error_code\": \"validation_error\", \"errors\": {\"field\": [\"message\"]}}\n```\n\n- `error_code` is the contract: a stable `snake_case` code for each case. Branch and translate on it.\n- `message` is an English sentence for whoever reads the raw response. It may be reworded, so never branch on it.\n- Some refusals add fields next to these two, such as `errors` on a 422 from validation or `extra` on the metrics endpoints.\n- On the LLM routes (`/llm/models` and `/llm/chat/completions`), the gateway's own refusals are the exception: they answer in OpenAI's error format, with the code in `error.code`. Authentication (401) and the plan block (403 `merchant_access_denied` or `free_plan_over_limit`) come before the gateway and keep `message` and `error_code`.\n\nBranch on the HTTP status, then on `error_code`.\n\n**An unknown resource can respond 403, not 404.** The ownership check doesn't distinguish \"doesn't exist\" from \"isn't yours\", and responds `403` with `error_code` `forbidden` in both cases.\n\n## Webhooks\n\nRegister addresses at `/webhooks/endpoints` (up to 5 per account) and choose the events. Each delivery is a `POST` with the `WebhookEvent` body, and `data.object` is the resource as its `GET` returns it.\n\n**Verify the signature before trusting the body.** The `Connect-Signature` header carries `t=<unix>,v1=<hex>`. Compute `HMAC-SHA256(secret, \"{t}.{body}\")` over the received bytes, without reformatting the JSON, compare in constant time against each `v1` (in the 24 hours after a rotation there are two) and reject a `t` more than 5 minutes off from your clock.\n\nDelivery is *at least once* with no guaranteed order: deduplicate by the event `id`. Respond 2xx within 10 seconds. Any other response, including a redirect, counts as a failure, and the event is resent over about 3 days (5 min, 30 min, 2 h, 6 h, 12 h, 24 h and 24 h). An endpoint that keeps failing nonstop for 72 hours is deactivated, and a `410` deactivates it immediately. A failure that arrives more than 25 hours after the previous one restarts the count. Reactivate with `PUT` and `active: true`.\n\n`/webhook-subscriptions` is the previous format, without a body signature, and is deprecated.\n\n## Limits\n\nTwo request limits apply, both per merchant, and both answer 429 with `too_many_requests`, the window that ran out (`window`), its limit (`limit`) and how many seconds to wait (`retry_after`, also in the `Retry-After` header). A refused call still counts.\n\n- **Account limit:** per second and per minute, on every call, configured per account.\n- **Endpoint limit:** on the expensive endpoints, per second, per minute and per day, with values set by the account's plan (`plan` in `GET /merchants/settings`). All the routes of a row share one count.\n\n| Endpoints | Trial and free (second / minute / day) | Paid (second / minute / day) |\n|---|---|---|\n| `POST /metrics/get-data`, `POST /metrics/get-data-async` | 5 / 60 / 200 | 10 / 120 / 5000 |\n| `POST /llm/chat/completions`, `POST /llm/mcp/tools` | 1 / 20 / 500 | 5 / 120 / no limit |\n| `POST /tools/{tool_slug}/execute` | 1 / 10 / 200 | 3 / 60 / 5000 |\n| `POST /posts` | 1 / 10 / 50 | 2 / 30 / 1000 |\n| `/posts/pinterest/*`, `/posts/youtube/*` | 1 / 10 / 200 | 2 / 30 / 2000 |\n| Ads writes: create, update, delete, boost and duplicate ads, campaigns and ad sets, and create custom conversions | 1 / 5 / 30 | 1 / 20 / 500 |\n| Every other `/ads` route | 1 / 20 / 500 | 3 / 60 / 5000 |\n\nOn the LLM routes, except `POST /llm/mcp/tools`, the refusal comes in the OpenAI error format, with the same fields inside `error`.\n\n## Plans\n\nEvery account is on one plan, returned as `plan` in `GET /merchants/settings` together with its `limits` and `usage`: `trial` (the first days of the account), `free` (after the trial, without paying), `paid`, or `blocked` (payment pending: 403 `merchant_access_denied` across the whole API).\n\n- **Trial and free:** up to 2 connected accounts in total (deleting a connection doesn't free the slot) and up to 2 toolkit accounts, active or expired (deleting a toolkit connection frees its slot).\n- **Free:** an account over these limits, connected before they existed, gets 403 `free_plan_over_limit` on every endpoint except listing and deleting customers and connections, until it is back within the limit or subscribes.\n- **Trial and free:** an account that another non-paying merchant connected can't be connected, metrics accept a `start` and a `comparison_start` of up to 62 days back and up to 15 items in `metrics` per request, and the endpoint limits above use their trial and free values.\n\nEach refusal carries its own `error_code`: `trial_connection_limit`, `free_connection_limit`, `toolkit_connection_limit`, `trial_account_in_use`, `trial_history_limit` and `trial_metrics_limit` (the last two also on the free plan, with `plan` in the body). Subscribing removes them and moves the endpoint limits to the paid values.",
+    "description": "Collect metrics from social networks, ad platforms, CRMs and e-commerces through a single API, without implementing OAuth for any of them.\n\n## The model\n\n```\nmerchant  →  customers  →  integration session  →  metrics\n```\n\n- **merchant** is the account that integrates. One API key, which authenticates everything.\n- **customer** is each of the merchant's customers. Created through the API, and each one has its own token.\n- **integration session** is the temporary link where the customer authorizes their accounts.\n- **metrics** are requested by stating which of that customer's connections you want to read.\n\nWhat is available to request doesn't depend on any customer: `GET /integrations` lists the platforms and `GET /metrics/{integration_slug}` lists the metrics of each one.\n\n## Authentication\n\nTwo headers, which are not the same thing. `Authorization: Bearer` identifies the merchant and goes on every request. `x-customer-token` restricts the call to one customer, and applies only to the endpoints marked with it. Getting this distinction wrong is the most common cause of 401 in this API.\n\nThe customer token is returned **only once**, at creation. No endpoint retrieves it.\n\n## Errors\n\nEvery error body carries `message` and `error_code`:\n\n```json\n{\"message\": \"The given data was invalid.\", \"error_code\": \"validation_error\", \"errors\": {\"field\": [\"message\"]}}\n```\n\n- `error_code` is the contract: a stable `snake_case` code for each case. Branch and translate on it.\n- `message` is an English sentence for whoever reads the raw response. It may be reworded, so never branch on it.\n- Some refusals add fields next to these two, such as `errors` on a 422 from validation or `extra` on the metrics endpoints.\n- On the LLM routes (`/llm/models` and `/llm/chat/completions`), the gateway's own refusals are the exception: they answer in OpenAI's error format, with the code in `error.code`. Authentication (401) and the plan block (403 `merchant_access_denied` or `free_plan_over_limit`) come before the gateway and keep `message` and `error_code`.\n\nBranch on the HTTP status, then on `error_code`.\n\n**An unknown resource can respond 403, not 404.** The ownership check doesn't distinguish \"doesn't exist\" from \"isn't yours\", and responds `403` with `error_code` `forbidden` in both cases.\n\n## Webhooks\n\nRegister addresses at `/webhooks/endpoints` (up to 5 per account) and choose the events. Each delivery is a `POST` with the `WebhookEvent` body, and `data.object` is the resource as its `GET` returns it. On `metrics.completed` and `metrics.failed` it is the answer to a `POST /metrics/get-data-async` request.\n\n**Verify the signature before trusting the body.** The `Connect-Signature` header carries `t=<unix>,v1=<hex>`. Compute `HMAC-SHA256(secret, \"{t}.{body}\")` over the received bytes, without reformatting the JSON, compare in constant time against each `v1` (in the 24 hours after a rotation there are two) and reject a `t` more than 5 minutes off from your clock.\n\nDelivery is *at least once* with no guaranteed order: deduplicate by the event `id`. Respond 2xx within 10 seconds. Any other response, including a redirect, counts as a failure, and the event is resent over about 3 days (5 min, 30 min, 2 h, 6 h, 12 h, 24 h and 24 h). An endpoint that keeps failing nonstop for 72 hours is deactivated, and a `410` deactivates it immediately. A failure that arrives more than 25 hours after the previous one restarts the count. Reactivate with `PUT` and `active: true`.\n\n`/webhook-subscriptions` is the previous format, without a body signature, and is deprecated.\n\n## Limits\n\nTwo request limits apply, both per merchant, and both answer 429 with `too_many_requests`, the window that ran out (`window`), its limit (`limit`) and how many seconds to wait (`retry_after`, also in the `Retry-After` header). A refused call still counts.\n\n- **Account limit:** per second and per minute, on every call, configured per account.\n- **Endpoint limit:** on the expensive endpoints, per second, per minute and per day, with values set by the account's plan (`plan` in `GET /merchants/settings`). All the routes of a row share one count.\n\n| Endpoints | Trial and free (second / minute / day) | Paid (second / minute / day) |\n|---|---|---|\n| `POST /metrics/get-data`, `POST /metrics/get-data-async` | 5 / 60 / 200 | 10 / 120 / 5000 |\n| `POST /llm/chat/completions`, `POST /llm/mcp/tools` | 1 / 20 / 500 | 5 / 120 / no limit |\n| `POST /tools/{tool_slug}/execute` | 1 / 10 / 200 | 3 / 60 / 5000 |\n| `POST /posts` | 1 / 10 / 50 | 2 / 30 / 1000 |\n| `/posts/pinterest/*`, `/posts/youtube/*` | 1 / 10 / 200 | 2 / 30 / 2000 |\n| Ads writes: create, update, delete, boost and duplicate ads, campaigns and ad sets, and create custom conversions | 1 / 5 / 30 | 1 / 20 / 500 |\n| Every other `/ads` route | 1 / 20 / 500 | 3 / 60 / 5000 |\n\nOn the LLM routes, except `POST /llm/mcp/tools`, the refusal comes in the OpenAI error format, with the same fields inside `error`.\n\n## Plans\n\nEvery account is on one plan, returned as `plan` in `GET /merchants/settings` together with its `limits` and `usage`: `trial` (the first days of the account), `free` (after the trial, without paying), `paid`, or `blocked` (payment pending: 403 `merchant_access_denied` across the whole API).\n\n- **Trial and free:** up to 2 connected accounts in total (deleting a connection doesn't free the slot) and up to 2 toolkit accounts, active or expired (deleting a toolkit connection frees its slot).\n- **Free:** an account over these limits, connected before they existed, gets 403 `free_plan_over_limit` on every endpoint except listing and deleting customers and connections, until it is back within the limit or subscribes.\n- **Trial and free:** an account that another non-paying merchant connected can't be connected, metrics accept a `start` and a `comparison_start` of up to 62 days back and up to 15 items in `metrics` per request, and the endpoint limits above use their trial and free values.\n\nEach refusal carries its own `error_code`: `trial_connection_limit`, `free_connection_limit`, `toolkit_connection_limit`, `trial_account_in_use`, `trial_history_limit` and `trial_metrics_limit` (the last two also on the free plan, with `plan` in the body). Subscribing removes them and moves the endpoint limits to the paid values.",
     "contact": {
       "name": "Reportei",
       "url": "https://lp.connect.reportei.com"
@@ -22,7 +22,7 @@
     },
     {
       "name": "Merchant credentials",
-      "description": "Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to `facebook_ads`, `facebook` and `instagram_business` (Facebook Login, with the Meta app's App ID and App Secret) and to `instagram` (Instagram Login, with the Instagram app's App ID and App Secret)."
+      "description": "Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to the Meta integrations (`facebook_ads`, `facebook` and `instagram_business` with Facebook Login and the Meta app's App ID and App Secret; `instagram` with Instagram Login and the Instagram app's), to the other native integrations whose login is OAuth with a client id and secret (LinkedIn, Google, TikTok, Pinterest, HubSpot and more, listed in the `integration_slug` parameter) and to toolkits that connect via OAuth."
     },
     {
       "name": "Customers",
@@ -916,7 +916,7 @@
         "tags": ["Merchant credentials"],
         "operationId": "getMerchantCredential",
         "summary": "Shows the credential of an integration or toolkit",
-        "description": "The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's \"Valid OAuth Redirect URIs\" (for `instagram`, in the Instagram app's \"Business login settings\") and how many active connections it has issued.",
+        "description": "The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in \"Valid OAuth Redirect URIs\"; for `instagram`, in the Instagram app's \"Business login settings\") and how many active connections it has issued.",
         "security": [
           {
             "bearerAuth": []
@@ -930,7 +930,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "responses": {
@@ -1007,8 +1007,8 @@
       "post": {
         "tags": ["Merchant credentials"],
         "operationId": "createMerchantCredential",
-        "summary": "Registers your app for a Meta integration or an OAuth toolkit",
-        "description": "From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's \"Valid OAuth Redirect URIs\" (for `instagram`, to the Instagram app's \"Business login settings\"), and don't enable \"Require App Secret\". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connection stays `active` and collection comes back empty until the customer reconnects. For a toolkit with `oauth2` mode, this registration comes before the first session: the toolkit has no Reportei app, and the `callback_url` returned here is the redirect URL to register in the toolkit's OAuth app (the app's documentation, at `docs_url`, says where). One credential per integration or toolkit: to replace it, use `PUT`.\n\n**LLM provider (`openai`, `anthropic`, `meta`).** The body is just `api_key`, your API key with the provider. The LLM gateway only calls a provider with your key: without it, `POST /llm/chat/completions` responds `400 llm_credential_missing`. The key is stored encrypted, never returned (the response carries only the last 4 characters in `api_key_hint`) and usage is billed to your provider account.",
+        "summary": "Registers your app for a native integration or an OAuth toolkit",
+        "description": "From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in \"Valid OAuth Redirect URIs\", and don't enable \"Require App Secret\"; for `instagram`, in the Instagram app's \"Business login settings\"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list in `scopes`. Connect verifies and renews the tokens your app issues with your app, while the connection is `active` and the app stays registered. For a toolkit with `oauth2` mode, this registration comes before the first session: the toolkit has no Reportei app, and the `callback_url` returned here is the redirect URL to register in the toolkit's OAuth app (the app's documentation, at `docs_url`, says where). One credential per integration or toolkit: to replace it, use `PUT`.\n\n**LLM provider (`openai`, `anthropic`, `meta`).** The body is just `api_key`, your API key with the provider. The LLM gateway only calls a provider with your key: without it, `POST /llm/chat/completions` responds `400 llm_credential_missing`. The key is stored encrypted, never returned (the response carries only the last 4 characters in `api_key_hint`) and usage is billed to your provider account.",
         "security": [
           {
             "bearerAuth": []
@@ -1022,7 +1022,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), or the `slug` of an enabled toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`). Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of an enabled toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`). Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "requestBody": {
@@ -1038,18 +1038,18 @@
                       "client_id": {
                         "type": "string",
                         "maxLength": 255,
-                        "description": "Your Meta app's App ID; for `instagram`, the Instagram app's."
+                        "description": "Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's)."
                       },
                       "client_secret": {
                         "type": "string",
                         "maxLength": 255,
-                        "description": "Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned."
+                        "description": "Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned."
                       },
                       "redirect_url": {
                         "type": ["string", "null"],
                         "format": "uri",
                         "maxLength": 2048,
-                        "description": "Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`."
+                        "description": "Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`."
                       },
                       "scopes": {
                         "type": ["array", "null"],
@@ -1125,7 +1125,7 @@
             }
           },
           "422": {
-            "description": "**Two envelopes.** A rule failure returns `errors`. An integration outside the accepted ones (`facebook_ads`, `facebook`, `instagram_business`, `instagram` or an enabled toolkit that connects via OAuth), or an account that can't have its own credential (`credential_not_available`), returns `message` and `error_code`.",
+            "description": "**Two envelopes.** A rule failure returns `errors`. An integration outside the accepted ones (the list in the `integration_slug` parameter, or an enabled toolkit that connects via OAuth), or an account that can't have its own credential (`credential_not_available`), returns `message` and `error_code`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1154,7 +1154,7 @@
         "tags": ["Merchant credentials"],
         "operationId": "replaceMerchantCredential",
         "summary": "Replaces the credential of an integration or toolkit",
-        "description": "Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.",
+        "description": "Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.",
         "security": [
           {
             "bearerAuth": []
@@ -1168,7 +1168,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "requestBody": {
@@ -1184,18 +1184,18 @@
                       "client_id": {
                         "type": "string",
                         "maxLength": 255,
-                        "description": "Your Meta app's App ID; for `instagram`, the Instagram app's."
+                        "description": "Your app's client id (for Meta, the App ID; for `instagram`, the Instagram app's)."
                       },
                       "client_secret": {
                         "type": "string",
                         "maxLength": 255,
-                        "description": "Your Meta app's App Secret; for `instagram`, the Instagram app's. Stored encrypted and never returned."
+                        "description": "Your app's client secret (for Meta, the App Secret; for `instagram`, the Instagram app's). Stored encrypted and never returned."
                       },
                       "redirect_url": {
                         "type": ["string", "null"],
                         "format": "uri",
                         "maxLength": 2048,
-                        "description": "Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`. Must be `https`. If blank, Meta redirects straight to the `callback_url`."
+                        "description": "Only if you prefer to receive the callback on your domain and redirect from there to the `callback_url`, with the query intact. Must be `https` and registered in your app. If blank, the provider redirects straight to the `callback_url`."
                       },
                       "scopes": {
                         "type": ["array", "null"],
@@ -1276,7 +1276,7 @@
             }
           },
           "422": {
-            "description": "**Two envelopes.** A rule failure returns `errors`. An integration outside the accepted ones (`facebook_ads`, `facebook`, `instagram_business`, `instagram` or a toolkit that connects via OAuth), or an account that can't have its own credential (`credential_not_available`), returns `message` and `error_code`.",
+            "description": "**Two envelopes.** A rule failure returns `errors`. An integration outside the accepted ones (the list in the `integration_slug` parameter, or a toolkit that connects via OAuth), or an account that can't have its own credential (`credential_not_available`), returns `message` and `error_code`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1319,7 +1319,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "responses": {
@@ -1911,7 +1911,7 @@
         "tags": ["Customers"],
         "operationId": "deleteCustomer",
         "summary": "Removes a customer and their connections",
-        "description": "Irreversible, and cascades to the connections. That customer's token stops working.",
+        "description": "Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.",
         "security": [
           {
             "bearerAuth": []
@@ -1947,6 +1947,36 @@
           },
           "403": {
             "$ref": "#/components/responses/NotYoursOrNotFound"
+          },
+          "409": {
+            "description": "The customer has posts, media or ads (deleted ads included) and was not removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageError"
+                },
+                "examples": {
+                  "posts": {
+                    "value": {
+                      "message": "This customer has posts and cannot be removed.",
+                      "error_code": "customer_has_posts"
+                    }
+                  },
+                  "media": {
+                    "value": {
+                      "message": "This customer has media and cannot be removed.",
+                      "error_code": "customer_has_media"
+                    }
+                  },
+                  "ads": {
+                    "value": {
+                      "message": "This customer has ads and cannot be removed.",
+                      "error_code": "customer_has_ads"
+                    }
+                  }
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -2909,7 +2939,7 @@
         "tags": ["Metrics"],
         "operationId": "getMetrics",
         "summary": "Reads metrics from a connection",
-        "description": "Synchronous. For long periods or many metrics, prefer the async version: here the request stays open while collection happens.\n\nSend the connection in `customer_integration`. It must belong to the customer of the `x-customer-token`.\n\nThe shape of each metric depends on the requested `component`, so the response payload is open: each item's key is the `id` you sent, and the value is that metric's result.\n\nThe available `reference_key` values vary by platform. Find them in `GET /metrics/{integration_slug}`: each item there already comes in the shape this endpoint accepts in `metrics[]`.",
+        "description": "Synchronous. For long periods or many metrics, prefer the async version: here the request stays open while collection happens.\n\nSend the connection in `customer_integration`. It must belong to the customer of the `x-customer-token`.\n\nThe shape of each metric depends on the requested `component`, so the response payload is open: each item's key is the `id` you sent, and the value is that metric's result.\n\nThe available `reference_key` values vary by platform. Find them in `GET /metrics/{integration_slug}`: each item there already comes in the shape this endpoint accepts in `metrics[]`.\n\n**Short cache.** An identical request from your account within 2 minutes gets the same response without a new collection on the platform. Identical means the same connection, period, comparison period, `client_timezone` and `metrics`, including each metric's `id`. The `X-Cache` header says `hit` or `miss`, and on a `hit` the `Age` header carries the seconds since the collection. A response in which any metric failed is never cached. A cached response counts toward the request limits like any other.",
         "security": [
           {
             "bearerAuth": [],
@@ -2943,6 +2973,21 @@
         "responses": {
           "200": {
             "description": "The metrics, keyed by the `id` you sent",
+            "headers": {
+              "X-Cache": {
+                "description": "`hit` when the response came from the short cache, `miss` when it was collected now.",
+                "schema": {
+                  "type": "string",
+                  "enum": ["hit", "miss"]
+                }
+              },
+              "Age": {
+                "description": "Seconds since the collection. Only on a `hit`.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3063,7 +3108,7 @@
         "tags": ["Metrics"],
         "operationId": "getMetricsAsync",
         "summary": "Requests metrics and receives them by webhook",
-        "description": "Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.\n\nThe body delivered to your webhook is the metrics map at the root, **without** the `data` envelope the synchronous version uses.\n\nThe webhook URL is validated against internal network addresses, so it must be publicly reachable.",
+        "description": "Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.\n\nThe answer goes to every active endpoint of the account that listens to `metrics.completed`, registered at `POST /webhooks/endpoints`: signed with `Connect-Signature`, retried for about 3 days and listed in the endpoint's deliveries, like every other event. A collection that failed as a whole arrives as `metrics.failed`, for the endpoints that listen to it. Both events carry the `request_id` this call returned.\n\nWith no endpoint listening to `metrics.completed`, the call is refused with 422 `metrics_webhook_not_configured` before anything is collected.\n\n`metrics_webhook_url` is deprecated. It is still accepted when it is the URL of one of those endpoints, and changes nothing about the delivery. Any other URL is refused with 422 `metrics_webhook_not_registered`.",
         "security": [
           {
             "bearerAuth": [],
@@ -3081,19 +3126,18 @@
                   },
                   {
                     "type": "object",
-                    "required": ["metrics_webhook_url"],
                     "properties": {
                       "metrics_webhook_url": {
                         "type": "string",
                         "format": "uri",
-                        "description": "Must be http or https and point to a public address. Private IPs, loopback, and link-local are refused."
+                        "deprecated": true,
+                        "description": "Deprecated: leave it out. When sent, it must be the URL of an active webhook endpoint of the account that listens to `metrics.completed`."
                       }
                     }
                   }
                 ]
               },
               "example": {
-                "metrics_webhook_url": "https://sua-aplicacao.com/webhooks/metricas",
                 "customer_integration": "4addc0da-8583-4dbb-a0e9-c7e2e8470f50",
                 "start": "2026-08-01",
                 "end": "2026-08-31",
@@ -3111,15 +3155,31 @@
         },
         "responses": {
           "200": {
-            "description": "Accepted. The metrics arrive at the webhook.",
+            "description": "Accepted. The metrics arrive as a webhook event that carries this `request_id`.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessMessage"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessMessage"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["request_id"],
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "Identifies this request. It comes back as `data.object.request_id` in `metrics.completed` or `metrics.failed`."
+                        }
+                      }
+                    }
+                  ]
                 },
                 "example": {
                   "success": true,
-                  "message": "Metrics will be sent to your webhook"
+                  "message": "Metrics will be sent to your webhook",
+                  "request_id": "6f1d2c3b-4a59-4e68-9b7a-8c0d1e2f3a4b"
                 }
               }
             }
@@ -3141,7 +3201,7 @@
             "$ref": "#/components/responses/NotYoursOrNotFound"
           },
           "422": {
-            "description": "Validation. On trial and on the free plan, a `start` older than 62 days responds `message` with `error_code` `trial_history_limit`, and more than 15 items in `metrics` respond `trial_metrics_limit`, as in the synchronous version.",
+            "description": "Validation. With no active webhook endpoint listening to `metrics.completed`, responds `error_code` `metrics_webhook_not_configured`. A `metrics_webhook_url` that is not one of those endpoints responds `metrics_webhook_not_registered`. On trial and on the free plan, a `start` older than 62 days responds `message` with `error_code` `trial_history_limit`, and more than 15 items in `metrics` respond `trial_metrics_limit`, as in the synchronous version.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3155,13 +3215,8 @@
                   ]
                 },
                 "example": {
-                  "message": "The given data was invalid.",
-                  "error_code": "validation_error",
-                  "errors": {
-                    "metrics_webhook_url": [
-                      "The metrics webhook url points to a restricted network address."
-                    ]
-                  }
+                  "message": "No webhook endpoint gets the answer: register one that listens to metrics.completed at POST /webhooks/endpoints, then ask again.",
+                  "error_code": "metrics_webhook_not_configured"
                 }
               }
             }
@@ -3177,7 +3232,7 @@
         "tags": ["Ads"],
         "operationId": "getAdsOptions",
         "summary": "The vocabulary of an ads integration",
-        "description": "What the integration accepts, level by level: the values of the common fields and the block only it knows. Does not depend on a connection.\n\n`facebook_ads` answers `budget`, `common` and `facebook_ads`; `google_adwords` answers `common` and `google_adwords`; `tiktok_ads` answers `budget`, `common` and `tiktok_ads`.",
+        "description": "What the integration accepts, level by level: the values of the common fields and the block only it knows. Does not depend on a connection.\n\n`facebook_ads` answers `budget`, `common` and `facebook_ads`; `google_adwords` answers `common` and `google_adwords`; `tiktok_ads` answers `budget`, `common` and `tiktok_ads`; `chatgpt_ads` answers `budget`, `common` and `chatgpt_ads`; `linkedin_ads` answers `budget`, `common` and `linkedin_ads`.",
         "security": [
           {
             "bearerAuth": [],
@@ -3191,7 +3246,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["facebook_ads", "google_adwords", "tiktok_ads"]
+              "enum": ["facebook_ads", "google_adwords", "tiktok_ads", "chatgpt_ads", "linkedin_ads", "pinterest_ads"]
             }
           }
         ],
@@ -3379,7 +3434,7 @@
         "tags": ["Ads"],
         "operationId": "createAdsCampaign",
         "summary": "Creates a campaign",
-        "description": "Created **paused** without `status`. With `budget`, the budget sits on the campaign (CBO); without it, on each ad set (ABO).\n\n**Google Ads:** a Demand Gen or Performance Max campaign (`google_adwords.type`), with its own daily `budget` (required) and `google_adwords.bidding`. Created with the `status` asked, since it has nothing under it to spend.\n\n**TikTok Ads:** a Traffic, Reach or Video views campaign (`tiktok_ads.objective`). With a daily or lifetime `budget`, TikTok shares it among the ad groups (CBO); without it, each ad group carries its own. Created with the `status` asked, since it has nothing under it to spend.",
+        "description": "Created **paused** without `status`. With `budget`, the budget sits on the campaign (CBO); without it, on each ad set (ABO).\n\n**Google Ads:** a Demand Gen or Performance Max campaign (`google_adwords.type`), with its own daily `budget` (required) and `google_adwords.bidding`. Created with the `status` asked, since it has nothing under it to spend.\n\n**TikTok Ads:** a Traffic, Reach or Video views campaign (`tiktok_ads.objective`). With a daily or lifetime `budget`, TikTok shares it among the ad groups (CBO); without it, each ad group carries its own. Created with the `status` asked, since it has nothing under it to spend.\n\n**LinkedIn Ads:** a campaign group, with only a `name` of up to 200 characters: it has no budget of its own, the ad sets carry it. Created as a draft, which reads as `paused`, and activated with the `status` asked.",
         "security": [
           {
             "bearerAuth": [],
@@ -3636,7 +3691,7 @@
         "tags": ["Ads"],
         "operationId": "updateAdsCampaign",
         "summary": "Updates a campaign",
-        "description": "Works for any campaign in the account. One created outside Connect enters the database on this write (`origin: imported`). Budget on an ABO campaign responds `409 budget_level_mismatch`.\n\n**Google Ads:** `name`, `status` and `budget` (daily only: Google keeps the budget on the campaign, in the account's currency). A shared budget is refused, since other campaigns spend it too. `facebook_ads` is refused.\n\n**TikTok Ads:** `name`, `status` and `budget` of a campaign that has a budget of its own; TikTok keeps its kind (daily or lifetime). A campaign whose ad groups carry the budget answers `409 budget_level_mismatch`.",
+        "description": "Works for any campaign in the account. One created outside Connect enters the database on this write (`origin: imported`). Budget on an ABO campaign responds `409 budget_level_mismatch`.\n\n**Google Ads:** `name`, `status` and `budget` (daily only: Google keeps the budget on the campaign, in the account's currency). A shared budget is refused, since other campaigns spend it too. `facebook_ads` is refused.\n\n**TikTok Ads:** `name`, `status` and `budget` of a campaign that has a budget of its own; TikTok keeps its kind (daily or lifetime). A campaign whose ad groups carry the budget answers `409 budget_level_mismatch`.\n\n**ChatGPT Ads:** `name`, `status` and `budget` (the amount; the budget's kind, daily or lifetime, stays as created). The budget, the schedule and the places live on the campaign, and `schedule` and `targeting` are refused. A `DELETE` archives the campaign, which cannot be undone.\n\n**LinkedIn Ads:** `name` (up to 200 characters) and `status` of a campaign group. `budget` is refused.\n\n**Pinterest Ads:** `name`, `status` and `budget`. The campaign owns the budget and the schedule (CBO): `budget` changes the amount of the budget it already has and Pinterest keeps its kind. `schedule` and `pinterest_ads` are refused. A `DELETE` archives the campaign, which cannot be undone.",
         "security": [
           {
             "bearerAuth": [],
@@ -4356,7 +4411,7 @@
         "tags": ["Ads"],
         "operationId": "createAdsAdset",
         "summary": "Creates an ad set",
-        "description": "In an existing campaign. Created **paused** without `status`. Budget on an ad set of a CBO campaign responds `409 budget_level_mismatch`.\n\n**Google Ads:** a Demand Gen ad group (`campaign_id`, `name`, `status`). Under a Performance Max campaign it answers `422 ads_unsupported_operation`: an asset group is created with its assets, by `POST /ads`.\n\n**TikTok Ads:** an ad group in a Traffic, Reach or Video views campaign, on the TikTok placement: a `budget` unless the campaign has one, a place (`targeting.countries` or `tiktok_ads.location_ids`), optionally `schedule`, age, genders and `tiktok_ads`. Any other campaign answers `422 ads_unsupported_operation`.",
+        "description": "In an existing campaign. Created **paused** without `status`. Budget on an ad set of a CBO campaign responds `409 budget_level_mismatch`.\n\n**Google Ads:** a Demand Gen ad group (`campaign_id`, `name`, `status`). Under a Performance Max campaign it answers `422 ads_unsupported_operation`: an asset group is created with its assets, by `POST /ads`.\n\n**TikTok Ads:** an ad group in a Traffic, Reach or Video views campaign, on the TikTok placement: a `budget` unless the campaign has one, a place (`targeting.countries` or `tiktok_ads.location_ids`), optionally `schedule`, age, genders and `tiktok_ads`. Any other campaign answers `422 ads_unsupported_operation`.\n\n**ChatGPT Ads:** an ad group in a Clicks or Reach campaign (`campaign_id`, `name`, `status` and `chatgpt_ads`: the bid and the context hints). `budget`, `schedule` and `targeting` answer `422 validation_error`: they live on the campaign.\n\n**LinkedIn Ads:** a LinkedIn campaign of sponsored content in a campaign group, with its objective (`linkedin_ads.objective`: `traffic`, `reach`, `engagement` or `video_views`) and the format of its ads (`linkedin_ads.ad_format`: `image` or `video`, fixed at creation; `video_views` is video only): a daily `budget`, `linkedin_ads.organization_id` (from `GET /ads/linkedin_ads/organizations`), `linkedin_ads.location_ids` (from `GET /ads/targeting/search?type=geo`), the locale and the political intent, and optionally `schedule`, the goal, the cost type and the bid that the objective takes. Created as a draft, which reads as `paused`.",
         "security": [
           {
             "bearerAuth": [],
@@ -4662,7 +4717,7 @@
         "tags": ["Ads"],
         "operationId": "updateAdsAdset",
         "summary": "Updates an ad set",
-        "description": "Works for any ad set in the account. Budget on an ad set of a CBO campaign responds `409 budget_level_mismatch`.\n\n**Google Ads:** `name` and `status` of an ad group or an asset group. `budget`, `schedule` and `targeting` are refused: the budget lives on the campaign.\n\n**TikTok Ads:** `name`, `status` and `budget`; TikTok keeps the budget's kind. `schedule` and `targeting` are refused.",
+        "description": "Works for any ad set in the account. Budget on an ad set of a CBO campaign responds `409 budget_level_mismatch`.\n\n**Google Ads:** `name` and `status` of an ad group or an asset group. `budget`, `schedule` and `targeting` are refused: the budget lives on the campaign.\n\n**TikTok Ads:** `name`, `status` and `budget`; TikTok keeps the budget's kind. `schedule` and `targeting` are refused.\n\n**ChatGPT Ads:** `name`, `status` and the bid (`chatgpt_ads.bid_strategy`, `fixed_bid` or `maximize_clicks`, and `chatgpt_ads.bid_amount`). `budget`, `schedule` and `targeting` are refused with `422 validation_error`: they live on the campaign. A `bid_amount` with `maximize_clicks` is refused with `422 validation_error`. A `DELETE` archives the ad group, which cannot be undone.\n\n**LinkedIn Ads:** `name`, `status` and the daily `budget`. `schedule`, `targeting` and `linkedin_ads` are refused.\n\n**Pinterest Ads:** `name` and `status` of an ad group. `budget`, `schedule`, `targeting` and `pinterest_ads` are refused with `422 validation_error`: the budget and the schedule live on the campaign (CBO), and only creating an ad group with its own budget or schedule answers `409 budget_level_mismatch`. A `DELETE` archives the ad group, which cannot be undone.",
         "security": [
           {
             "bearerAuth": [],
@@ -5028,7 +5083,7 @@
         "tags": ["Ads"],
         "operationId": "createAds",
         "summary": "Creates an ad and the tree above it",
-        "description": "A single shape: each level uses an existing one (`{\"id\": …}`) or describes what will be created.\n\n- **Everything is created paused.** The requested `status` is applied in the last step, so a failure midway never leaves anything spending.\n- **Each id is saved as soon as the integration responds.** A retry with the same `Idempotency-Key` resumes where it stopped.\n- **Failure:** what was created is undone; what could not be comes in `created`.\n- **Video still processing:** `409 ads_video_not_ready`. Repeat with the same key: the video and the levels already created are reused.\n- **Google Ads:** a Performance Max asset group is the ad set and carries the creative, so creating one, or adding assets to an existing one, answers the ad set (`AdsAdset`), with no ad. A new campaign, ad group or asset group is created paused and activated at the end, like on Meta.\n- **TikTok Ads:** a single video ad (`AdsTikTokAdInput`) in a Traffic, Reach or Video views campaign. The campaign, ad group and ad are created disabled and enabled at the end, from the ad up. A video TikTok has not finished processing is refused with `409 ads_video_not_ready` before anything is written.",
+        "description": "A single shape: each level uses an existing one (`{\"id\": …}`) or describes what will be created.\n\n- **Everything is created paused.** The requested `status` is applied in the last step, so a failure midway never leaves anything spending.\n- **Each id is saved as soon as the integration responds.** A retry with the same `Idempotency-Key` resumes where it stopped.\n- **Failure:** what was created is undone; what could not be comes in `created`.\n- **Video still processing:** `409 ads_video_not_ready`. Repeat with the same key: the video and the levels already created are reused.\n- **Google Ads:** a Performance Max asset group is the ad set and carries the creative, so creating one, or adding assets to an existing one, answers the ad set (`AdsAdset`), with no ad. A new campaign, ad group or asset group is created paused and activated at the end, like on Meta.\n- **Pinterest Ads:** a Promoted Pin (`AdsPinterestAdInput`) in a Traffic, Reach or Video views campaign, which shares its budget (CBO): the budget and the schedule go on the new `campaign`, and an ad group that brings its own answers `409 budget_level_mismatch`. The Pin is a standard image or video Pin of the account (`GET /ads/pinterest_ads/library`), or a video delivered by `POST /ads/pinterest_ads/media` that the ad turns into a Pin (`409 ads_video_not_ready` while Pinterest processes it). Video views promotes video only and bids automatically only (`422` otherwise). Everything is created paused and activated from the ad up; Pinterest has no delete, so undoing a failed tree **archives** what was created. A connection made before Connect asked for the write permissions answers `422 ads_integration_permission_denied` (never 401 or 403, which would expire the connection): the connection has to be remade to write.\n- **TikTok Ads:** a single video ad (`AdsTikTokAdInput`) in a Traffic, Reach or Video views campaign. The campaign, ad group and ad are created disabled and enabled at the end, from the ad up. A video TikTok has not finished processing is refused with `409 ads_video_not_ready` before anything is written.\n- **LinkedIn Ads:** a single image or single video ad (`AdsLinkedInAdInput`), a dark post of an organization, in a Website visit, Reach, Engagement or Video views campaign of sponsored content. The campaign group, campaign and ad are created as drafts (which read as `paused`) and activated at the end, from the ad up. The organization and the image or video are checked against the account before anything is written (`404` when they are not the account's); a video LinkedIn has not finished processing is refused with `409 ads_video_not_ready`, and an ad whose format is not the existing ad set's is refused with `422`.",
         "security": [
           {
             "bearerAuth": [],
@@ -5456,7 +5511,7 @@
         "tags": ["Ads"],
         "operationId": "validateAds",
         "summary": "Validates the tree without creating anything",
-        "description": "The same body as `POST /ads`. The integration validates each level; those that depend on a parent that doesn't exist yet come back `skipped`. Does not record an operation and does not need an `Idempotency-Key`.\n\n**TikTok Ads** has no dry run: each level is checked against the account without writing (the campaign and ad group named, the objective, the countries, the identity, the video and its cover), every level answers `validated`, and the answer carries `integration_dry_run: false`. `POST /ads` runs the same checks before its first write.",
+        "description": "The same body as `POST /ads`. The integration validates each level; those that depend on a parent that doesn't exist yet come back `skipped`. Does not record an operation and does not need an `Idempotency-Key`.\n\n**TikTok Ads** has no dry run: each level is checked against the account without writing (the campaign and ad group named, the objective, the countries, the identity, the video and its cover), every level answers `validated`, and the answer carries `integration_dry_run: false`. `POST /ads` runs the same checks before its first write.\n\n**LinkedIn Ads** has no dry run either, and is checked the same way (the organization, the places, the image or video, and the objective, goal, cost type and format).",
         "security": [
           {
             "bearerAuth": [],
@@ -5691,7 +5746,7 @@
         "tags": ["Ads"],
         "operationId": "updateAd",
         "summary": "Updates an ad",
-        "description": "Name, status, and texts. A boosted ad cannot swap its creative (`boosted_creative_not_replaceable`), nor can an ad with text variations or a feed and story version (`asset_feed_creative_not_replaceable`).\n\n**Google Ads:** `status` only. Google keeps an ad's content as it was created, so texts and name are refused.\n\n**TikTok Ads:** `name` and `status`. The video and texts stay as created.",
+        "description": "Name, status, and texts. A boosted ad cannot swap its creative (`boosted_creative_not_replaceable`), nor can an ad with text variations or a feed and story version (`asset_feed_creative_not_replaceable`).\n\n**Google Ads:** `status` only. Google keeps an ad's content as it was created, so texts and name are refused.\n\n**TikTok Ads:** `name` and `status`. The video and texts stay as created.\n\n**ChatGPT Ads:** `name` and `status`. The image and the texts stay as created. A `DELETE` archives the ad.\n\n**LinkedIn Ads:** `name` and `status`. The text, link, button and image or video stay as created. An ad still under LinkedIn review cannot be paused and answers `422 creative_under_review`.\n\n**Pinterest Ads:** `name` and `status`. The Pin, the link and the texts stay as created. A `DELETE` archives the ad.",
         "security": [
           {
             "bearerAuth": [],
@@ -7404,7 +7459,7 @@
         "tags": ["Ads"],
         "operationId": "listAdsAudiences",
         "summary": "The account's custom audiences",
-        "description": "Read-only. Creating audiences and uploading user lists are not part of this version.\n\nRead cached for 600 s per connection. **Not paginated:** the integration returns at most 200 items per resource.\n\n**Google Ads:** the account's open user lists (remarketing, customer match). Google gives one approximate size, answered as both `lower` and `upper`.\n\n**TikTok Ads:** the account's custom audiences, with one approximate size answered as both `lower` and `upper`.",
+        "description": "Read-only. Creating audiences and uploading user lists are not part of this version.\n\nRead cached for 600 s per connection. **Not paginated:** the integration returns at most 200 items per resource.\n\n**Google Ads:** the account's open user lists (remarketing, customer match). Google gives one approximate size, answered as both `lower` and `upper`.\n\n**TikTok Ads:** the account's custom audiences, with one approximate size answered as both `lower` and `upper`.\n\n**Pinterest Ads:** the ad account's audiences, with `subtype` (the Pinterest audience type, lowercased) and one approximate size answered as both `lower` and `upper`.",
         "security": [
           {
             "bearerAuth": [],
@@ -7487,7 +7542,7 @@
         "tags": ["Ads"],
         "operationId": "searchAdsTargeting",
         "summary": "Searches interests, places, and behaviors",
-        "description": "Resolves a term into the ids targeting expects. **This is what takes `targeting.interests` out of \"the merchant has to already know the id\".**\n\n`behavior` browses the whole list without `q`; `interest` and `geo` require the term.\n\nRead cached for 600 s per connection. **Not paginated:** the integration returns at most 200 items per resource.\n\n**Google Ads:** `geo` suggests locations by name (`subtype` is the kind of place, `path` its full name) and `language` finds languages; both take `q`. The `id` is Google's location or language constant.\n\n**TikTok Ads:** `geo` finds the countries and regions TikTok targets, and `language` its languages; both take `q`.",
+        "description": "Resolves a term into the ids targeting expects. **This is what takes `targeting.interests` out of \"the merchant has to already know the id\".**\n\n`behavior` browses the whole list without `q`; `interest` and `geo` require the term.\n\nRead cached for 600 s per connection. **Not paginated:** the integration returns at most 200 items per resource.\n\n**Google Ads:** `geo` suggests locations by name (`subtype` is the kind of place, `path` its full name) and `language` finds languages; both take `q`. The `id` is Google's location or language constant.\n\n**TikTok Ads:** `geo` finds the countries and regions TikTok targets, and `language` its languages; both take `q`.\n\n**LinkedIn Ads:** `geo` finds the locations LinkedIn targets, by name; the `id` is the geo id `adset.linkedin_ads.location_ids` takes. `language` is not available, and `country_code` is refused.\n\n**Pinterest Ads:** `geo` finds the regions Pinterest targets (ids like `US-CA`), `interest` its interests and `language` its languages; `geo` and `interest` take `q`. The `id` is what `adset.pinterest_ads` targeting takes.",
         "security": [
           {
             "bearerAuth": [],
@@ -7506,7 +7561,7 @@
               "type": "string",
               "enum": ["interest", "geo", "behavior", "language"]
             },
-            "description": "Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`."
+            "description": "Meta Ads: `interest`, `geo`, `behavior`. Google Ads and TikTok Ads: `geo`, `language`. ChatGPT Ads: `geo` (regions and markets, for `ad.chatgpt_ads` campaign `location_ids`). LinkedIn Ads: `geo`. Pinterest Ads: `geo` (regions like `US-CA`), `interest`, `language`."
           },
           {
             "name": "q",
@@ -7521,7 +7576,7 @@
             "name": "country_code",
             "in": "query",
             "required": false,
-            "description": "Only takes effect on `geo`.",
+            "description": "Only takes effect on `geo`. LinkedIn Ads has no country filter and refuses it (`422`).",
             "schema": {
               "type": "string",
               "minLength": 2,
@@ -7685,7 +7740,9 @@
                     "customer_integration.deleted",
                     "integration_session.oauth_started",
                     "integration_session.oauth_saved",
-                    "integration_session.completed"
+                    "integration_session.completed",
+                    "metrics.completed",
+                    "metrics.failed"
                   ],
                   "limit": 5
                 }
@@ -9920,6 +9977,109 @@
                           "name": {
                             "type": "string"
                           }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/PostsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/PostsValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "404": {
+            "description": "The board does not exist in this account (`board_not_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/PostsNetworkUnavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Posts"],
+        "operationId": "createPinterestBoardSection",
+        "summary": "Creates a section in a board",
+        "description": "Creates it on the network and returns the section, without storing anything in Connect.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "board_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PostsCustomerIntegration"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "source_name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Required without `customer_integration`."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 180
+                  }
+                }
+              },
+              "example": {
+                "name": "Cakes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created section",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["section"],
+                  "properties": {
+                    "section": {
+                      "type": "object",
+                      "required": ["id", "name"],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
                         }
                       }
                     }
@@ -14026,6 +14186,962 @@
         }
       }
     },
+    "/ads/pinterest_ads/media": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "operationId": "deliverPinterestAdsMedia",
+        "summary": "Delivers an image or a video to the Pinterest Ads account",
+        "description": "Pinterest ads promote a Pin.\n\n- **Image:** it becomes an **ad-only Pin** (not on any board, not repinnable) of the account's owner, made from the address, and answers the `pin_id` that `ad.pinterest_ads.pin_id` names, `ready`.\n- **Video:** Connect registers the upload with Pinterest and sends the file inside this call; it answers Pinterest's media `id`, `processing`. Poll `GET /ads/pinterest_ads/videos/{id}` until `ready`, then name it in `ad.pinterest_ads.video_id` with a cover: the ad makes the ad-only video Pin. A file that does not finish uploading within the wait answers `422 ads_video_upload_timeout`; a retry would only send it again, so send a smaller file. An address that cannot be read answers `422`.\n\nThe write needs the `pins:write` and `boards:write` permissions (Pinterest asks for the latter to create an ad-only Pin, though it is on no board). A connection made before Connect asked for it answers `422 ads_integration_permission_denied` (never 401 or 403, which would expire the connection): the connection has to be remade to write.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "$ref": "#/components/parameters/AdsIdempotencyKeyRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "url"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ],
+                    "description": "`image` becomes a Pin now; `video` is processed by Pinterest before an ad can name it."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Public https address. Image: JPEG or PNG. Video: MP4, MOV or M4V, up to 2 GB, 4 s to 15 min (Pinterest's ad video specs), and the host must send its size."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Image: the Pin's title (100 characters at most are kept). Without it, the file name in the URL. Video: kept on the operation only; the Pin's title comes with the ad."
+                  }
+                }
+              },
+              "example": {
+                "type": "image",
+                "url": "https://cdn.exemplo.com/primavera.jpg",
+                "name": "Primavera"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What references the image or the video in ads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "status"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "image",
+                            "video"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ready",
+                            "processing"
+                          ]
+                        },
+                        "pin_id": {
+                          "type": "string",
+                          "description": "Image: what `ad.pinterest_ads.pin_id` names it by, the ad-only Pin made from it."
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "Video: Pinterest's media id, for `GET /ads/pinterest_ads/videos/{id}` and `ad.pinterest_ads.video_id`."
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "image": {
+                    "value": {
+                      "data": {
+                        "type": "image",
+                        "status": "ready",
+                        "pin_id": "1234567890123456789"
+                      }
+                    }
+                  },
+                  "video": {
+                    "value": {
+                      "data": {
+                        "type": "video",
+                        "status": "processing",
+                        "id": "4455667788"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when the response is the stored replay of a previous call with the same `Idempotency-Key`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay of the same `Idempotency-Key`: the stored response, with `Idempotent-Replay: true`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "status"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "image",
+                            "video"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ready",
+                            "processing"
+                          ]
+                        },
+                        "pin_id": {
+                          "type": "string",
+                          "description": "Image: what `ad.pinterest_ads.pin_id` names it by, the ad-only Pin made from it."
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "Video: Pinterest's media id, for `GET /ads/pinterest_ads/videos/{id}` and `ad.pinterest_ads.video_id`."
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "image": {
+                    "value": {
+                      "data": {
+                        "type": "image",
+                        "status": "ready",
+                        "pin_id": "1234567890123456789"
+                      }
+                    }
+                  },
+                  "video": {
+                    "value": {
+                      "data": {
+                        "type": "video",
+                        "status": "processing",
+                        "id": "4455667788"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when the response is the stored replay of a previous call with the same `Idempotency-Key`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "409": {
+            "$ref": "#/components/responses/AdsConflict"
+          }
+        }
+      }
+    },
+    "/ads/pinterest_ads/library": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "operationId": "listPinterestAdsCreativeLibrary",
+        "summary": "The Pins of the Pinterest Ads account",
+        "description": "The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.\n\nRead cached for 120 s per connection and page. **Paginated** by cursor: pass `paging.after` back as `after`.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video"
+              ]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Cursor from the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypasses the cache and fetches from the integration.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the Pins",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "paging",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CreativeLibraryItem"
+                      }
+                    },
+                    "paging": {
+                      "type": "object",
+                      "properties": {
+                        "after": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/DiscoveryListMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "type": "image",
+                      "pin_id": "1234567890123456789",
+                      "name": "Primavera",
+                      "url": "https://i.pinimg.com/originals/ab/cd/ef.jpg",
+                      "thumbnail_url": "https://i.pinimg.com/400x300/ab/cd/ef.jpg",
+                      "width": 1000,
+                      "height": 1500,
+                      "is_ad_only": true
+                    }
+                  ],
+                  "paging": {
+                    "after": "Pin|bookmark"
+                  },
+                  "meta": {
+                    "cached": false,
+                    "cached_at": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/ads/pinterest_ads/videos/{id}": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "operationId": "showPinterestAdsVideo",
+        "summary": "The processing of a video delivered to Pinterest Ads",
+        "description": "Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "status",
+                        "thumbnail_url"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "processing",
+                            "ready",
+                            "failed"
+                          ]
+                        },
+                        "thumbnail_url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uri"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "4455667788",
+                    "status": "ready",
+                    "thumbnail_url": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AdsObjectNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/ads/linkedin_ads/media": {
+      "post": {
+        "tags": ["Ads"],
+        "operationId": "deliverLinkedInAdsMedia",
+        "summary": "Delivers an image or a video to the LinkedIn Ads account",
+        "description": "Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.\n\n- **Image** (JPEG or PNG, up to 5 MB): answers the `image_urn` ads name it by, for `ad.linkedin_ads.image_urn`, once LinkedIn has processed it.\n- **Video** (MP4, 75 KB to 500 MB, 3 s to 30 min): the file is sent to LinkedIn in 4 MB parts inside this call and answers `processing` with the `video_urn`, for `ad.linkedin_ads.video_urn`. `GET /ads/linkedin_ads/videos/{id}` says when it is `ready`. The host must announce the file size. A file under 75 KB answers `422 video_url_too_small`, and one that does not finish uploading in time answers `422 ads_video_upload_timeout`, with nothing usable left at LinkedIn: send a smaller file.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "$ref": "#/components/parameters/AdsIdempotencyKeyRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["type", "url"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["image", "video"]
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Public https address of a JPEG or PNG image, or of an MP4 video."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Name in the account's library. Without it, the file name in the URL."
+                  }
+                }
+              },
+              "example": {
+                "type": "image",
+                "url": "https://cdn.exemplo.com/capa.png"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What references the file in ads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "status"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["image", "video"]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["ready", "processing"],
+                          "description": "`ready` for an image; `processing` for a video, until `GET /ads/linkedin_ads/videos/{id}` says otherwise."
+                        },
+                        "image_urn": {
+                          "type": "string",
+                          "description": "What `ad.linkedin_ads.image_urn` names the image by."
+                        },
+                        "video_urn": {
+                          "type": "string",
+                          "description": "What `ad.linkedin_ads.video_urn` and `GET /ads/linkedin_ads/videos/{id}` name the video by."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "image",
+                    "status": "ready",
+                    "image_urn": "urn:li:image:C4E10AQFn10iWtKexVA"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when the response is the stored replay of a previous call with the same `Idempotency-Key`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay of the same `Idempotency-Key`: the stored response, with `Idempotent-Replay: true`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["type", "status"],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["image", "video"]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["ready", "processing"],
+                          "description": "`ready` for an image; `processing` for a video, until `GET /ads/linkedin_ads/videos/{id}` says otherwise."
+                        },
+                        "image_urn": {
+                          "type": "string",
+                          "description": "What `ad.linkedin_ads.image_urn` names the image by."
+                        },
+                        "video_urn": {
+                          "type": "string",
+                          "description": "What `ad.linkedin_ads.video_urn` and `GET /ads/linkedin_ads/videos/{id}` name the video by."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "type": "image",
+                    "status": "ready",
+                    "image_urn": "urn:li:image:C4E10AQFn10iWtKexVA"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when the response is the stored replay of a previous call with the same `Idempotency-Key`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "409": {
+            "$ref": "#/components/responses/AdsConflict"
+          }
+        }
+      }
+    },
+    "/ads/linkedin_ads/videos/{id}": {
+      "get": {
+        "tags": ["Ads"],
+        "operationId": "showLinkedInAdsVideo",
+        "summary": "The processing of a video delivered to LinkedIn Ads",
+        "description": "Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^urn:li:video:[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": ["id", "status", "thumbnail_url"],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "video_urn": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["processing", "ready", "failed"]
+                        },
+                        "thumbnail_url": {
+                          "type": ["string", "null"],
+                          "format": "uri"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "urn:li:video:C5510AQEdAeAosOmbOw",
+                    "video_urn": "urn:li:video:C5510AQEdAeAosOmbOw",
+                    "status": "ready",
+                    "thumbnail_url": "https://media.licdn.com/dms/image/thumbnail.jpg"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/AdsObjectNotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/ads/linkedin_ads/library": {
+      "get": {
+        "tags": ["Ads"],
+        "operationId": "listLinkedInAdsCreativeLibrary",
+        "summary": "The LinkedIn Ads account's image or video library",
+        "description": "The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).\n\nRead cached for 120 s per connection and page. **Paginated** by cursor: pass `paging.after` back as `after`.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["image", "video"]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Cursor from the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypasses the cache and fetches from the integration.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the library",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "paging", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CreativeLibraryItem"
+                      }
+                    },
+                    "paging": {
+                      "type": "object",
+                      "properties": {
+                        "after": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/DiscoveryListMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "type": "image",
+                      "image_urn": "urn:li:image:C4E10AQFn10iWtKexVA",
+                      "name": "capa",
+                      "url": "https://media.licdn.com/dms/image/capa.png",
+                      "thumbnail_url": "https://media.licdn.com/dms/image/capa.png"
+                    }
+                  ],
+                  "paging": {
+                    "after": "10"
+                  },
+                  "meta": {
+                    "cached": false,
+                    "cached_at": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/ads/linkedin_ads/organizations": {
+      "get": {
+        "tags": ["Ads"],
+        "operationId": "listLinkedInAdsOrganizations",
+        "summary": "The organizations the LinkedIn Ads connection can publish ads as",
+        "description": "The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.\n\nRead cached for 600 s per connection. **Not paginated.**",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypasses the cache and fetches from the integration.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organizations ads can be published as",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdsOrganization"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/DiscoveryListMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "2414183",
+                      "urn": "urn:li:organization:2414183",
+                      "name": "Loja Exemplo",
+                      "logo_url": null
+                    }
+                  ],
+                  "meta": {
+                    "cached": false,
+                    "cached_at": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
     "/ads/tiktok_ads/media": {
       "post": {
         "tags": ["Ads"],
@@ -14499,6 +15615,210 @@
           }
         }
       }
+    },
+    "/ads/chatgpt_ads/media": {
+      "post": {
+        "tags": ["Ads"],
+        "operationId": "deliverChatgptAdsMedia",
+        "summary": "Delivers an image to the ChatGPT Ads account",
+        "description": "Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "$ref": "#/components/parameters/AdsIdempotencyKeyRequired"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["type", "url"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["image", "video"],
+                    "description": "Only `image` is delivered; `video` is accepted by the request and refused with `422 ads_unsupported_operation`."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 2048,
+                    "description": "Public https address."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              },
+              "example": {
+                "type": "image",
+                "url": "https://cdn.exemplo.com/tenis.png"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "What references the image in ads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChatgptMediaResponse"
+                },
+                "example": {
+                  "data": {
+                    "type": "image",
+                    "status": "ready",
+                    "file_id": "file_01example"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when the response is the stored replay of a previous call with the same `Idempotency-Key`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay of the same `Idempotency-Key`: the stored response, with `Idempotent-Replay: true`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChatgptMediaResponse"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replay": {
+                "description": "`true` when the response is the stored replay of a previous call with the same `Idempotency-Key`.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "409": {
+            "$ref": "#/components/responses/AdsConflict"
+          }
+        }
+      }
+    },
+    "/ads/chatgpt_ads/account": {
+      "get": {
+        "tags": ["Ads"],
+        "operationId": "getChatgptAdsAccount",
+        "summary": "The ChatGPT Ads ad account",
+        "description": "The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.\n\nOnly on a ChatGPT Ads connection; any other answers `422 ads_unsupported_operation`. Read cached for 600 s per connection.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdsCustomerIntegration"
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "description": "Bypasses the cache and fetches from the integration.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ad account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdsChatgptAccount"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/DiscoveryListMeta"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "adacct_01example",
+                    "name": "Loja Exemplo",
+                    "currency": "BRL",
+                    "timezone": "America/Sao_Paulo",
+                    "status": "active",
+                    "review": {
+                      "status": "in_review",
+                      "reason": null
+                    }
+                  },
+                  "meta": {
+                    "cached": false,
+                    "cached_at": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerAccessError"
+          },
+          "403": {
+            "$ref": "#/components/responses/AdsForbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/AdsValidationError"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/AdsIntegrationRefused"
+          },
+          "5XX": {
+            "$ref": "#/components/responses/AdsIntegrationUnavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
     }
   },
   "webhooks": {
@@ -14536,7 +15856,7 @@
                 "data": {
                   "object": {
                     "uuid": "8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d",
-                    "customer_uuid": null,
+                    "customer_uuid": "0b6e1c2a-3f4d-4e5f-8a9b-1c2d3e4f5a6b",
                     "external_reference": "campanha-dezembro-01",
                     "integration_slug": "instagram_business",
                     "source_id": "17841400000000000",
@@ -14617,7 +15937,7 @@
                 "data": {
                   "object": {
                     "uuid": "8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d",
-                    "customer_uuid": null,
+                    "customer_uuid": "0b6e1c2a-3f4d-4e5f-8a9b-1c2d3e4f5a6b",
                     "external_reference": "campanha-dezembro-01",
                     "integration_slug": "instagram_business",
                     "source_id": "17841400000000000",
@@ -14716,7 +16036,7 @@
                 "data": {
                   "object": {
                     "uuid": "8c4e2a1f-6b3d-4e9a-b7c5-1d2f3a4b5c6d",
-                    "customer_uuid": null,
+                    "customer_uuid": "0b6e1c2a-3f4d-4e5f-8a9b-1c2d3e4f5a6b",
                     "external_reference": "campanha-dezembro-01",
                     "integration_slug": "instagram_business",
                     "source_id": "17841400000000000",
@@ -15043,7 +16363,128 @@
           }
         }
       }
-    }
+    },
+      "metrics.completed": {
+        "post": {
+          "tags": [
+            "Webhooks"
+          ],
+          "summary": "An async metrics request was answered",
+          "description": "The answer to a `POST /metrics/get-data-async` request. `data.object` carries the `request_id` that call returned, the `customer_integration`, the period (`start`, `end` and, when the request sent them, `comparison_start` and `comparison_end`) and `metrics`: the map from metric `id` to its result, in the same format as `data` in `POST /metrics/get-data`, each result with its `reference_key`. A metric that failed on its own comes as an error object inside `metrics`, and the event is still `metrics.completed`.",
+          "parameters": [
+            {
+              "name": "Connect-Signature",
+              "in": "header",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "description": "`t=<unix>,v1=<hex>`, with an extra `v1` for the 24 hours following a secret rotation.",
+              "example": "t=1791300000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEvent"
+                },
+                "example": {
+                  "id": "evt_01k7a9x1c3e5g7j9k1m3p5r7t9",
+                  "object": "event",
+                  "type": "metrics.completed",
+                  "api_version": "v1",
+                  "created": 1791300000,
+                  "livemode": true,
+                  "data": {
+                    "object": {
+                      "request_id": "6f1d2c3b-4a59-4e68-9b7a-8c0d1e2f3a4b",
+                      "customer_integration": "4addc0da-8583-4dbb-a0e9-c7e2e8470f50",
+                      "start": "2026-08-01",
+                      "end": "2026-08-31",
+                      "metrics": {
+                        "f35a44ce-dac5-4188-aace-5c44a8952176": {
+                          "reference_key": "ig:story_replies",
+                          "value": 128,
+                          "previous_value": 96
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "2XX": {
+              "description": "Received. Any other response, or none within 10 seconds, counts as a failure and the event is resent."
+            },
+            "410": {
+              "description": "Disables the endpoint immediately."
+            }
+          }
+        }
+      },
+      "metrics.failed": {
+        "post": {
+          "tags": [
+            "Webhooks"
+          ],
+          "summary": "An async metrics request failed",
+          "description": "The collection of a `POST /metrics/get-data-async` request failed as a whole, so there is no `metrics`. `data.object` carries the `request_id`, the `customer_integration` and the period, and `data.error` says why, as `message` and `type` (`expired_token`, `invalid_metrics_combination`, `no_data_in_period` or `internal_error`). Ask again with a new request. A request the platform never answers produces no event.",
+          "parameters": [
+            {
+              "name": "Connect-Signature",
+              "in": "header",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "description": "`t=<unix>,v1=<hex>`, with an extra `v1` for the 24 hours following a secret rotation.",
+              "example": "t=1791300000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEvent"
+                },
+                "example": {
+                  "id": "evt_01k7a9x1c3e5g7j9k1m3p5r7t9",
+                  "object": "event",
+                  "type": "metrics.failed",
+                  "api_version": "v1",
+                  "created": 1791300000,
+                  "livemode": true,
+                  "data": {
+                    "object": {
+                      "request_id": "6f1d2c3b-4a59-4e68-9b7a-8c0d1e2f3a4b",
+                      "customer_integration": "4addc0da-8583-4dbb-a0e9-c7e2e8470f50",
+                      "start": "2026-08-01",
+                      "end": "2026-08-31"
+                    },
+                    "error": {
+                      "message": "This integration has expired. Please reintegrate this network and then try again",
+                      "type": "expired_token"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "2XX": {
+              "description": "Received. Any other response, or none within 10 seconds, counts as a failure and the event is resent."
+            },
+            "410": {
+              "description": "Disables the endpoint immediately."
+            }
+          }
+        }
+      }
   },
   "components": {
     "securitySchemes": {
@@ -15154,7 +16595,7 @@
         "name": "id",
         "in": "path",
         "required": true,
-        "description": "The object's `id`, the numeric one the ad platform gave it (on Meta, the same as in Ads Manager), which works for any object in the account; or the Connect `uuid`, which works for the ones Connect stores.",
+        "description": "The object's `id` on the ad platform, which works for any object in the account; or the Connect `uuid`, which works for the ones Connect stores. The shape depends on the connection's integration: digits only on Meta, Google Ads and TikTok Ads (on Meta, the same as in Ads Manager), and `cmpn_`, `adgrp_` or `ad_` followed by letters and digits on ChatGPT Ads. An id of another shape, like an ad account id (`act_...`), answers `404 ads_object_not_found` without reaching the integration.",
         "schema": {
           "type": "string",
           "example": "120250000000000001"
@@ -15408,7 +16849,9 @@
           "customer_integration.deleted",
           "integration_session.oauth_started",
           "integration_session.oauth_saved",
-          "integration_session.completed"
+          "integration_session.completed",
+          "metrics.completed",
+          "metrics.failed"
         ],
         "description": "An event type. The exact list your account can subscribe to comes in `available_events`, in `GET /webhooks/endpoints`."
       },
@@ -15538,7 +16981,7 @@
       },
       "WebhookEvent": {
         "type": "object",
-        "description": "The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event.",
+        "description": "The body of every delivery. `data.object` is the resource as its `GET` returns it, at the time of the event. On `metrics.completed` and `metrics.failed` it is the answer to an async metrics request (see those events).",
         "required": [
           "id",
           "object",
@@ -15586,7 +17029,7 @@
               },
               "error": {
                 "type": "object",
-                "description": "On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform."
+                "description": "On `customer_integration.status_updated`, when the change came from a token verification failure: the error returned by the platform. On `metrics.failed`: why the collection failed, as `message` and `type`."
               }
             }
           }
@@ -16540,7 +17983,7 @@
           },
           "error_code": {
             "type": "string",
-            "description": "Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit` or `trial_metrics_limit`.",
+            "description": "Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`.",
             "example": "validation_error"
           },
           "extra": {
@@ -16878,7 +18321,7 @@
       },
       "MerchantCredential": {
         "type": "object",
-        "description": "The merchant's Meta app for an integration. The `client_secret` never leaves here.",
+        "description": "The merchant's own OAuth app for an integration. The `client_secret` never leaves here.",
         "required": [
           "integration",
           "client_id",
@@ -16908,7 +18351,7 @@
           "callback_url": {
             "type": "string",
             "format": "uri",
-            "description": "The address that must be in the Meta app's \"Valid OAuth Redirect URIs\"; for `instagram`, in the Instagram app's \"Business login settings\"."
+            "description": "The address to register as a redirect URI in your app (for Meta, in \"Valid OAuth Redirect URIs\"; for `instagram`, in the Instagram app's \"Business login settings\")."
           },
           "active_connections": {
             "type": "integer",
@@ -17137,7 +18580,7 @@
           "error_code": {
             "type": "string",
             "example": "validation_error",
-            "description": "`validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_lost_answer_ambiguous`, `ads_operation_out_of_time`, `ads_integration_error`, or the refusal code the integration returned, in lowercase."
+            "description": "`validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_lost_answer_ambiguous`, `ads_operation_out_of_time`, `ads_integration_permission_denied`, `ads_integration_error`, `ads_parent_required`, `ads_account_not_ready`, `ads_unsupported_operation`, `budget_below_minimum`, `bid_required`, `bid_strategy_mismatch`, `parent_archived`, `chatgpt_ads_forbidden`, `image_not_ready` (422, LinkedIn Ads: LinkedIn is still processing the image; nothing was created, retry in a moment), `video_not_ready` (422, LinkedIn Ads: the video stopped being ready between the check and the write; nothing was created, check `GET /ads/linkedin_ads/videos/{id}`), `video_url_too_small` (422, LinkedIn Ads: the video file is under LinkedIn's 75 KB), `creative_under_review` (422, LinkedIn Ads: the ad is still under LinkedIn review and cannot be paused; retry after the review ends), `ad_format_mismatch` (422, LinkedIn Ads: the ad is not of the format the existing ad set runs; `ad_format` says which), `landing_page_required` (422, LinkedIn Ads: an ad without `link_url` for an existing Website visit ad set), or the refusal code the integration returned, in lowercase."
           },
           "errors": {
             "type": "object",
@@ -17168,7 +18611,8 @@
                 "example": "meta_ads"
               },
               "code": {
-                "type": ["integer", "null"]
+                "type": ["integer", "string", "null"],
+                "description": "The integration's own error code: a number on Meta, Google Ads and TikTok Ads, a word (`invalid_request`) on ChatGPT Ads."
               },
               "subcode": {
                 "type": ["integer", "null"]
@@ -17207,6 +18651,10 @@
             "type": "string",
             "enum": ["campaign", "adset"],
             "description": "In `budget_level_mismatch`: where this campaign's budget lives."
+          },
+          "ad_format": {
+            "type": "string",
+            "description": "In `ad_format_mismatch`: the format of the ads the existing ad set runs."
           },
           "retry_after": {
             "type": "integer",
@@ -17382,6 +18830,118 @@
               "secondary_status": {
                 "type": ["string", "null"],
                 "description": "TikTok's detail of the status, lowercase, e.g. `campaign_status_disable`."
+              }
+            }
+          },
+          "chatgpt_ads": {
+            "type": "object",
+            "description": "ChatGPT Ads campaigns only, in place of `facebook_ads`. The budget is always the campaign's, so `budget` is never `null`.",
+            "properties": {
+              "objective": {
+                "type": ["string", "null"],
+                "description": "Lowercase: `traffic`, `reach`, or `conversions` for a campaign created outside Connect."
+              },
+              "schedule": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": ["string", "null"]
+                  },
+                  "end": {
+                    "type": ["string", "null"]
+                  }
+                }
+              },
+              "location_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Every place the campaign runs in, by id. A country sent in `countries` is stored by ChatGPT Ads as its location id and comes back here (`BR` is `1000030`). Empty when the campaign runs everywhere."
+              },
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Empty when the campaign has no platform restriction."
+              }
+            }
+          },
+          "linkedin_ads": {
+            "type": "object",
+            "description": "LinkedIn Ads objects only, in place of `facebook_ads`. A campaign here is a LinkedIn campaign group: it has no budget of its own (`budget` is always `null`), and `paused` also covers a draft, an archived and a completed group.",
+            "properties": {
+              "spend_cap": {
+                "type": ["number", "null"],
+                "description": "A total budget given to the group outside Connect: a cap on what its ad sets spend, in the account's currency. The ad sets keep their own daily budgets, so `budget` is `null`."
+              },
+              "native_status": {
+                "type": ["string", "null"],
+                "description": "LinkedIn's own status, lowercase: `draft`, `active`, `paused`, `archived`, `completed`, `canceled`, `pending_deletion` or `removed`."
+              },
+              "schedule_start": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "schedule_end": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "serving_statuses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Why the group is or is not serving, lowercase, e.g. `billing_hold`."
+              }
+            }
+          },
+          "pinterest_ads": {
+            "type": "object",
+            "description": "Pinterest Ads objects only, in place of `facebook_ads`.",
+            "properties": {
+              "objective": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Pinterest's objective, lowercase: `traffic`, `reach` or `video_views`. A campaign of another objective answers it lowercase, as Pinterest names it (e.g. `web_conversion`, or `video_view` for one made before Pinterest retired it)."
+              },
+              "campaign_budget_optimization": {
+                "type": "boolean",
+                "description": "Whether the campaign shares its budget among its ad groups (CBO). Always `true` on what Connect creates."
+              },
+              "spend_cap": {
+                "type": ["number", "null"],
+                "description": "A budget set on Pinterest without CBO: a cap on the campaign's spending, in the account's currency. The ad groups keep their own budgets, so `budget` is `null`."
+              },
+              "schedule": {
+                "type": "object",
+                "description": "Where the schedule lives: the campaign's, since an ad group of a CBO campaign takes none.",
+                "properties": {
+                  "start": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "end": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                }
+              },
+              "secondary_status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Pinterest's summary status, lowercase, e.g. `running`, `not_started`, `completed`."
               }
             }
           }
@@ -17616,6 +19176,180 @@
                 "description": "TikTok's detail of the status, lowercase, e.g. `adgroup_status_not_start`."
               }
             }
+          },
+          "chatgpt_ads": {
+            "type": "object",
+            "description": "ChatGPT Ads ad groups only, in place of `facebook_ads`. An ad group has no budget, schedule or targeting of its own: they are the campaign's.",
+            "properties": {
+              "bid_strategy": {
+                "type": ["string", "null"],
+                "description": "`fixed_bid` or `maximize_clicks`."
+              },
+              "bid_amount": {
+                "type": ["number", "null"],
+                "description": "The most it pays per billing event (a click, or an impression), in the account's currency. `null` with `maximize_clicks`."
+              },
+              "billing_event": {
+                "type": ["string", "null"],
+                "description": "`click` or `impression`, from the campaign's objective."
+              },
+              "context_hints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "linkedin_ads": {
+            "type": "object",
+            "description": "LinkedIn Ads ad sets only, in place of `facebook_ads`. An ad set here is a LinkedIn campaign. Places come back as LinkedIn geo ids.",
+            "properties": {
+              "organization_id": {
+                "type": ["string", "null"],
+                "description": "The organization the ads are published as."
+              },
+              "objective": {
+                "type": ["string", "null"],
+                "description": "In the networks' common vocabulary: `traffic` (Website visit), `reach` (Brand awareness), `engagement` or `video_views`. Any other objective reads back as LinkedIn names it, in lowercase (e.g. `lead_generation`), and takes no ads here."
+              },
+              "campaign_type": {
+                "type": ["string", "null"],
+                "description": "Lowercase, e.g. `sponsored_updates`. Only `sponsored_updates` takes ads here."
+              },
+              "ad_format": {
+                "type": ["string", "null"],
+                "description": "The ads the campaign runs: `image` or `video`. LinkedIn fixes it when the campaign is created, so an ad of the other format is refused. Another format reads back as LinkedIn names it, in lowercase; `null` when LinkedIn has not set one yet."
+              },
+              "native_status": {
+                "type": ["string", "null"],
+                "description": "LinkedIn's own status, lowercase: `draft` reads as `paused`."
+              },
+              "cost_type": {
+                "type": ["string", "null"],
+                "description": "`cpc`, `cpm`, `cpv`, or LinkedIn's own value, lowercase, for a cost type Connect does not create."
+              },
+              "optimization_goal": {
+                "type": ["string", "null"],
+                "description": "`manual`, `max_clicks`, `max_impressions`, `max_video_views`, or LinkedIn's own value, lowercase, for a goal Connect does not create."
+              },
+              "bid_amount": {
+                "type": ["number", "null"],
+                "description": "The manual bid, in the account's currency."
+              },
+              "location_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "excluded_location_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "locale": {
+                "type": ["object", "null"],
+                "properties": {
+                  "country": {
+                    "type": ["string", "null"]
+                  },
+                  "language": {
+                    "type": ["string", "null"]
+                  }
+                }
+              },
+              "political_intent": {
+                "type": ["string", "null"],
+                "description": "`not_political`, `political` or `not_declared`."
+              },
+              "audience_expansion": {
+                "type": "boolean"
+              },
+              "audience_network": {
+                "type": "boolean"
+              },
+              "serving_statuses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "pinterest_ads": {
+            "type": "object",
+            "description": "Pinterest Ads ad groups only, in place of `facebook_ads`. The budget and the schedule are the campaign's, so `budget` is `null`.",
+            "properties": {
+              "bid_strategy": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "automatic",
+                  "max_bid",
+                  null
+                ]
+              },
+              "bid_amount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "placement_group": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "all",
+                  "search",
+                  "browse",
+                  "other",
+                  null
+                ]
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "locales": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "interest_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "audience_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "excluded_audience_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "secondary_status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Pinterest's summary status, lowercase."
+              }
+            }
           }
         }
       },
@@ -17778,6 +19512,72 @@
               "secondary_status": {
                 "type": ["string", "null"],
                 "description": "TikTok's review and delivery detail, lowercase, e.g. `ad_status_audit`, `ad_status_audit_deny`."
+              }
+            }
+          },
+          "chatgpt_ads": {
+            "type": "object",
+            "description": "ChatGPT Ads ads only, in place of `facebook_ads`. A new ad is reviewed before it can deliver.",
+            "properties": {
+              "file_id": {
+                "type": ["string", "null"],
+                "description": "The image, as `POST /ads/chatgpt_ads/media` named it."
+              },
+              "review_status": {
+                "type": ["string", "null"],
+                "enum": ["in_review", "rejected", "approved", null]
+              }
+            }
+          },
+          "linkedin_ads": {
+            "type": "object",
+            "description": "LinkedIn Ads ads only, in place of `facebook_ads`. An ad here is a LinkedIn creative backed by a dark post.",
+            "properties": {
+              "native_status": {
+                "type": ["string", "null"],
+                "description": "LinkedIn's own status, lowercase: `draft` reads as `paused`."
+              },
+              "review_status": {
+                "type": ["string", "null"],
+                "description": "LinkedIn's review of the ad, lowercase: `pending`, `approved`, `rejected` or `needs_review`. Absent while the ad is a draft. A creative under review cannot be paused (`422 creative_under_review`)."
+              },
+              "is_serving": {
+                "type": "boolean"
+              },
+              "serving_hold_reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Why the ad is not serving, lowercase, e.g. `under_review`, `campaign_stopped`."
+              },
+              "image_urn": {
+                "type": ["string", "null"],
+                "description": "The image of an image ad. Only on a read of one ad."
+              },
+              "video_urn": {
+                "type": ["string", "null"],
+                "description": "The video of a video ad. Only on a read of one ad."
+              }
+            }
+          },
+          "pinterest_ads": {
+            "type": "object",
+            "description": "Pinterest Ads ads only, in place of `facebook_ads`.",
+            "properties": {
+              "pin_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The Pin the ad promotes."
+              },
+              "secondary_status": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Pinterest's summary status, lowercase."
               }
             }
           }
@@ -17986,9 +19786,15 @@
           },
           "tiktok_ads": {
             "$ref": "#/components/schemas/AdsTikTokCampaignInput"
+          },
+          "chatgpt_ads": {
+            "$ref": "#/components/schemas/AdsChatgptCampaignInput"
+          },
+          "pinterest_ads": {
+            "$ref": "#/components/schemas/AdsPinterestCampaignInput"
           }
         },
-        "description": "A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO."
+        "description": "A campaign. `facebook_ads` is required on Meta, `google_adwords` and a daily `budget` on Google Ads. On TikTok Ads, `tiktok_ads`, and a `budget` only for CBO. On ChatGPT Ads, `chatgpt_ads` and a `budget` (daily or lifetime, in the account's currency), always the campaign's. ChatGPT Ads sets the minimum by currency (25 a day in BRL) and says it only when the campaign is written: below it, the create or edit answers `422 budget_below_minimum`, and `POST /ads/validate` does not catch it. On LinkedIn Ads, only `name` and `status`: it is a campaign group, and the budget is the ad set's."
       },
       "AdsCampaignUpdate": {
         "type": "object",
@@ -18168,14 +19974,39 @@
           },
           "tiktok_ads": {
             "$ref": "#/components/schemas/AdsTikTokAdsetInput"
+          },
+          "chatgpt_ads": {
+            "$ref": "#/components/schemas/AdsChatgptAdsetInput"
+          },
+          "linkedin_ads": {
+            "$ref": "#/components/schemas/AdsLinkedInAdsetInput"
+          },
+          "pinterest_ads": {
+            "$ref": "#/components/schemas/AdsPinterestAdsetInput"
           }
         },
-        "description": "An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign has one (CBO), `schedule` (`end` required with a lifetime budget), `targeting` (countries, age in TikTok's groups, genders) and `tiktok_ads`."
+        "description": "An ad set. On Meta, `targeting` and `facebook_ads` are required. On Google Ads it is a Demand Gen ad group and takes only `campaign_id`, `name` and `status`. On TikTok Ads it is an ad group of a Traffic, Reach or Video views campaign: `campaign_id`, `name`, `status`, a `budget` unless the campaign has one (CBO), `schedule` (`end` required with a lifetime budget), `targeting` (countries, age in TikTok's groups, genders) and `tiktok_ads`. On LinkedIn Ads it is a LinkedIn campaign: `campaign_id`, `name`, `status`, a daily `budget` (required), `schedule` and `linkedin_ads` (the organization, the places, the locale and the political intent are required; the objective defaults to `traffic`); `targeting` is refused."
       },
       "AdsAdsetUpdate": {
         "type": "object",
-        "description": "Only what is sent changes. A partial targeting is merged with the current one.",
+        "description": "Only what is sent changes. A partial targeting is merged with the current one. On ChatGPT Ads an ad group takes `name`, `status` and `chatgpt_ads` (its bid); the budget, schedule and targeting are the campaign's.",
         "properties": {
+          "chatgpt_ads": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "ChatGPT Ads only. The bid, in the account's currency per billing event.",
+            "properties": {
+              "bid_strategy": {
+                "type": "string",
+                "enum": ["fixed_bid", "maximize_clicks"]
+              },
+              "bid_amount": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Not with `maximize_clicks`."
+              }
+            }
+          },
           "name": {
             "type": "string",
             "maxLength": 255
@@ -18355,9 +20186,25 @@
               "type": "string",
               "description": "TikTok Ads: the image id, for `ad.tiktok_ads.cover_image_id`."
             },
+            "image_urn": {
+              "type": "string",
+              "description": "LinkedIn Ads: the image urn, for `ad.linkedin_ads.image_urn`."
+            },
+            "video_urn": {
+              "type": "string",
+              "description": "LinkedIn Ads: the video urn, for `ad.linkedin_ads.video_urn`."
+            },
             "video_id": {
               "type": "string",
               "description": "Google Ads: the YouTube video id. TikTok Ads: the video id, for `ad.tiktok_ads.video_id`."
+            },
+            "pin_id": {
+              "type": "string",
+              "description": "Pinterest Ads: the Pin id, for `ad.pinterest_ads.pin_id`."
+            },
+            "is_ad_only": {
+              "type": "boolean",
+              "description": "Pinterest Ads: the Pin was made for ads and is on no board."
             }
           }
         },
@@ -18371,15 +20218,15 @@
             "enum": ["image", "video"]
           },
           "headline": {
-            "type": "string",
+            "type": ["string", "null"],
             "maxLength": 255
           },
           "body": {
-            "type": "string",
+            "type": ["string", "null"],
             "maxLength": 2000
           },
           "description": {
-            "type": "string",
+            "type": ["string", "null"],
             "maxLength": 255
           },
             "bodies": {
@@ -18541,7 +20388,7 @@
             "description": "The tree's final state. Everything is created paused and activated in the last step."
           },
           "campaign": {
-            "description": "`{\"id\": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`.",
+            "description": "`{\"id\": …}` uses an existing campaign; without `id`, describes the one to be created. Forbidden when `adset.id` is sent. On Google Ads a new campaign takes `budget` (daily) and `google_adwords.type`. On TikTok Ads a new campaign takes `tiktok_ads.objective` and, for CBO, a daily or lifetime `budget`. On LinkedIn Ads a new campaign (group) takes a `name` of up to 200 characters, which is required.",
             "oneOf": [
               {
                 "type": "object",
@@ -18559,7 +20406,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "maxLength": 255
+                    "maxLength": 255,
+                    "description": "On LinkedIn Ads, the name of a campaign group goes up to 200 characters."
                   },
                   "budget": {
                     "$ref": "#/components/schemas/AdsBudgetInput"
@@ -18599,13 +20447,19 @@
                   },
                   "tiktok_ads": {
                     "$ref": "#/components/schemas/AdsTikTokCampaignInput"
+                  },
+                  "chatgpt_ads": {
+                    "$ref": "#/components/schemas/AdsChatgptCampaignInput"
+                  },
+                  "pinterest_ads": {
+                    "$ref": "#/components/schemas/AdsPinterestCampaignInput"
                   }
                 }
               }
             ]
           },
           "adset": {
-            "description": "`{\"id\": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{\"id\": …}` adds the ad's assets to that asset group, `{\"name\": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{\"id\": …}` names the ad group that gets the ad, `{\"name\": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless the new campaign has one (CBO), a place (`targeting.countries` or `tiktok_ads.location_ids`) and optionally `schedule`, age, genders and `tiktok_ads`.",
+            "description": "`{\"id\": …}` uses an existing ad set; without `id`, describes the one to be created. On Google Ads, under Performance Max: `{\"id\": …}` adds the ad's assets to that asset group, `{\"name\": …}` (or `{}`) creates a new asset group with them. Under Demand Gen: `{\"id\": …}` names the ad group that gets the ad, `{\"name\": …}` (or `{}`) creates one first. On TikTok Ads a new ad group takes a `budget` unless the new campaign has one (CBO), a place (`targeting.countries` or `tiktok_ads.location_ids`) and optionally `schedule`, age, genders and `tiktok_ads`. On LinkedIn Ads a new ad set (a LinkedIn campaign) takes a daily `budget`, optionally `schedule`, and `linkedin_ads` (organization, places, locale and political intent are required; the objective defaults to `traffic`, and `ad_format` is the one of `ad`); `targeting` is refused.",
             "oneOf": [
               {
                 "type": "object",
@@ -18759,6 +20613,15 @@
                   },
                   "tiktok_ads": {
                     "$ref": "#/components/schemas/AdsTikTokAdsetInput"
+                  },
+                  "chatgpt_ads": {
+                    "$ref": "#/components/schemas/AdsChatgptAdsetInput"
+                  },
+                  "linkedin_ads": {
+                    "$ref": "#/components/schemas/AdsLinkedInAdsetInput"
+                  },
+                  "pinterest_ads": {
+                    "$ref": "#/components/schemas/AdsPinterestAdsetInput"
                   }
                 }
               }
@@ -18774,9 +20637,18 @@
               },
               {
                 "$ref": "#/components/schemas/AdsTikTokAdInput"
+              },
+              {
+                "$ref": "#/components/schemas/AdsChatgptAdInput"
+              },
+              {
+                "$ref": "#/components/schemas/AdsLinkedInAdInput"
+              },
+              {
+                "$ref": "#/components/schemas/AdsPinterestAdInput"
               }
             ],
-            "description": "`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads."
+            "description": "`AdsAdInput` on Meta, `AdsGoogleAdInput` on Google Ads, `AdsTikTokAdInput` on TikTok Ads, `AdsChatgptAdInput` on ChatGPT Ads, `AdsLinkedInAdInput` on LinkedIn Ads, `AdsPinterestAdInput` on Pinterest Ads."
           }
         }
       },
@@ -19080,7 +20952,7 @@
               },
               "integration_dry_run": {
                 "type": "boolean",
-                "description": "`false` on TikTok Ads, which has no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run."
+                "description": "`false` on TikTok Ads and LinkedIn Ads and Pinterest Ads, which have no dry run: each level is checked against the account without writing anything. Absent where the integration ran its own dry run."
               }
             }
           }
@@ -19166,7 +21038,7 @@
             "properties": {
               "integration_slug": {
                 "type": "string",
-                "enum": ["facebook_ads", "google_adwords", "tiktok_ads"]
+                "enum": ["facebook_ads", "google_adwords", "tiktok_ads", "chatgpt_ads", "linkedin_ads", "pinterest_ads"]
               },
               "budget": {
                 "type": "object",
@@ -19285,6 +21157,192 @@
                           "type": "string"
                         },
                         "description": "The keys `ad.tiktok_ads` takes."
+                      }
+                    }
+                  }
+                }
+              },
+              "chatgpt_ads": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "ChatGPT Ads' block: the objectives a campaign takes, the bid strategies of an ad group, the platforms a campaign can be limited to and the fields of `ad.chatgpt_ads`.",
+                "properties": {
+                  "objectives": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "bid_strategies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "platforms": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ad": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The keys `ad.chatgpt_ads` takes."
+                      }
+                    }
+                  }
+                }
+              },
+              "linkedin_ads": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "LinkedIn Ads' block: the objectives an ad set takes, the ad formats, optimization goals and cost types of each, the political intents and the fields of `adset.linkedin_ads` and `ad.linkedin_ads`.",
+                "properties": {
+                  "objectives": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ad_formats": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "The ad formats each objective takes, its default first."
+                  },
+                  "optimization_goals": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "The goals each objective takes, its default first."
+                  },
+                  "cost_types": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": "By objective and goal, the cost types LinkedIn charges it with, the default first."
+                  },
+                  "political_intents": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "adset": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The keys `adset.linkedin_ads` takes."
+                      }
+                    }
+                  },
+                  "ad": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The keys `ad.linkedin_ads` takes."
+                      }
+                    }
+                  }
+                }
+              },
+              "pinterest_ads": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Pinterest Ads' block: the objectives a campaign takes, the bid strategies (and which each objective takes), the formats each objective promotes, the placement groups, the age edges and genders of `targeting` and the fields of `ad.pinterest_ads`.",
+                "properties": {
+                  "objectives": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "bid_strategies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "bid_strategies_by_objective": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "The bid strategies each objective takes: `video_views` bids automatically only."
+                  },
+                  "formats_by_objective": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "The `ad.format` each objective promotes: `video_views` takes video only."
+                  },
+                  "placement_groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "age_min": {
+                    "type": "integer"
+                  },
+                  "age_max": {
+                    "type": "integer"
+                  },
+                  "genders": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "ad": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The keys `ad.pinterest_ads` takes."
                       }
                     }
                   }
@@ -19675,7 +21733,7 @@
           },
           "pinterest": {
             "type": ["object", "null"],
-            "description": "Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.",
+            "description": "Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.",
             "properties": {
               "board_id": {
                 "type": "string",
@@ -19695,6 +21753,15 @@
                 "type": "string",
                 "format": "uri",
                 "maxLength": 2048
+              },
+              "cover_url": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048
+              },
+              "is_ai_generated": {
+                "type": "boolean",
+                "description": "Declares to Pinterest that the content was generated or modified with AI."
               }
             }
           },
@@ -20222,7 +22289,7 @@
           },
           "pinterest": {
             "type": "object",
-            "description": "Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.",
+            "description": "Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`.",
             "properties": {
               "board_id": {
                 "type": "string",
@@ -20242,6 +22309,15 @@
                 "type": "string",
                 "format": "uri",
                 "maxLength": 2048
+              },
+              "cover_url": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048
+              },
+              "is_ai_generated": {
+                "type": "boolean",
+                "description": "Declares to Pinterest that the content was generated or modified with AI."
               }
             }
           },
@@ -21765,6 +23841,552 @@
           }
         }
       },
+      "AdsChatgptCampaignInput": {
+        "type": "object",
+        "required": ["objective"],
+        "additionalProperties": false,
+        "description": "A new ChatGPT Ads campaign. The budget (in `budget`), the schedule and the places are the campaign's, and every ad group under it shares them. Without a place, it runs everywhere ChatGPT Ads does. Created paused.",
+        "properties": {
+          "objective": {
+            "type": "string",
+            "enum": ["traffic", "reach"],
+            "description": "`traffic` (optimizes for clicks, billed per click) or `reach` (billed per impression, with a fixed bid). It does not change afterwards."
+          },
+          "schedule": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "end": {
+                "type": ["string", "null"],
+                "format": "date-time",
+                "description": "In the future, after `start`."
+              }
+            }
+          },
+          "countries": {
+            "type": "array",
+            "maxItems": 250,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 2
+            },
+            "example": ["BR"],
+            "description": "Countries by ISO code, a shortcut on create: ChatGPT Ads stores each one as its location id, and reads answer it in `location_ids`, never here. To know the id beforehand, `GET /ads/targeting/search?type=geo` answers it with `type` and `country_code`."
+          },
+          "location_ids": {
+            "type": "array",
+            "maxItems": 2500,
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Regions and markets by id, from `GET /ads/targeting/search?type=geo`. Summed with `countries`."
+          },
+          "platforms": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["ios_app", "android_app", "web", "desktop_web", "ios_web", "android_web"]
+            },
+            "description": "Where in ChatGPT the ads show. Without it, everywhere."
+          }
+        }
+      },
+      "AdsChatgptAdsetInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "ChatGPT Ads ad groups only: the bid and the context hints. Optional: a Traffic campaign with a daily budget maximizes clicks by default.",
+        "properties": {
+          "bid_strategy": {
+            "type": "string",
+            "enum": ["fixed_bid", "maximize_clicks"],
+            "description": "`fixed_bid` takes `bid_amount`. `maximize_clicks` lets ChatGPT Ads adjust the bid, and needs a Traffic campaign with a daily budget. Without it: `fixed_bid` when there is a `bid_amount`, otherwise `maximize_clicks`."
+          },
+          "bid_amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "In the account's currency per billing event: per click on Traffic, **per impression** on Reach (a CPM of 60 is 0.06). Required on Reach and with `fixed_bid`."
+          },
+          "context_hints": {
+            "type": "array",
+            "maxItems": 2000,
+            "items": {
+              "type": "string"
+            },
+            "description": "Free-form keywords or descriptions of when the ad is useful, which guide when it shows."
+          }
+        }
+      },
+      "AdsChatgptAdInput": {
+        "type": "object",
+        "required": ["format", "headline", "body", "link_url", "chatgpt_ads"],
+        "additionalProperties": false,
+        "description": "The ad on a ChatGPT Ads connection: a chat card with one image. It is reviewed before it can deliver (`chatgpt_ads.review_status`).",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": ["image"]
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 50
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "link_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Landing page. It has to be reachable: ChatGPT Ads crawls it."
+          },
+          "chatgpt_ads": {
+            "type": "object",
+            "required": ["file_id"],
+            "additionalProperties": false,
+            "properties": {
+              "file_id": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "`file_id` of an image from `POST /ads/chatgpt_ads/media`."
+              }
+            }
+          }
+        }
+      },
+      "AdsChatgptMediaResponse": {
+        "type": "object",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["type", "status", "file_id"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["image"]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["ready"]
+              },
+              "file_id": {
+                "type": "string",
+                "description": "What `ad.chatgpt_ads.file_id` names the image by."
+              }
+            }
+          }
+        }
+      },
+      "AdsChatgptAccount": {
+        "type": "object",
+        "description": "A ChatGPT Ads ad account.",
+        "properties": {
+          "id": {
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "currency": {
+            "type": ["string", "null"],
+            "description": "The currency of every amount in this account (budgets and bids)."
+          },
+          "timezone": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": ["string", "null"],
+            "description": "Lowercase: `active` or `paused`."
+          },
+          "review": {
+            "type": ["object", "null"],
+            "description": "The review of the account's brand.",
+            "properties": {
+              "status": {
+                "type": ["string", "null"],
+                "enum": ["in_review", "rejected", "approved", null]
+              },
+              "reason": {
+                "type": ["string", "null"],
+                "description": "Why, when ChatGPT Ads says, e.g. `missing_favicon`."
+              }
+            }
+          }
+        }
+      },
+      "AdsLinkedInAdsetInput": {
+        "type": "object",
+        "required": ["organization_id", "location_ids", "locale", "political_intent"],
+        "additionalProperties": false,
+        "description": "LinkedIn Ads ad sets only (a LinkedIn campaign of sponsored content): the objective, the format of its ads, the organization, the places, the language, the political declaration, the cost type and the bid. Values in `GET /ads/options`.",
+        "properties": {
+          "objective": {
+            "type": "string",
+            "enum": ["traffic", "reach", "engagement", "video_views"],
+            "default": "traffic",
+            "description": "`traffic` is LinkedIn's Website visit, `reach` its Brand awareness, `engagement` its Engagement and `video_views` its Video views."
+          },
+          "ad_format": {
+            "type": "string",
+            "enum": ["image", "video"],
+            "description": "The ads the campaign runs. LinkedIn fixes it when the campaign is created. `video_views` takes `video` only; the others take either, `image` by default. Inside `POST /ads` it is the format of `ad`, and a different one is refused."
+          },
+          "organization_id": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "The organization the ads are published as, from `GET /ads/linkedin_ads/organizations`. LinkedIn only takes one the connected member administers or posts sponsored content for."
+          },
+          "location_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 250,
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Where the ads run, by LinkedIn geo id, from `GET /ads/targeting/search?type=geo`."
+          },
+          "excluded_location_ids": {
+            "type": "array",
+            "maxItems": 250,
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Places to leave out, by geo id."
+          },
+          "locale": {
+            "type": "object",
+            "required": ["country", "language"],
+            "additionalProperties": false,
+            "description": "The locale of the campaign. LinkedIn only takes the combinations it supports.",
+            "properties": {
+              "country": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2,
+                "description": "ISO 3166 country, e.g. `BR`."
+              },
+              "language": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2,
+                "description": "ISO 639 language, e.g. `pt`."
+              }
+            }
+          },
+          "interface_locales": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2}_[A-Z]{2}$"
+            },
+            "description": "The interface languages of the members reached, like `pt_BR`. Without it, the one of `locale`."
+          },
+          "cost_type": {
+            "type": "string",
+            "enum": ["cpc", "cpm", "cpv"],
+            "description": "How LinkedIn charges, by objective and goal (default first): `traffic` and `engagement`: `max_clicks` takes `cpm`, `manual` takes `cpc` or `cpm`; `reach`: `max_impressions` and `manual` take `cpm`; `video_views`: `max_video_views` takes `cpv`, `manual` takes `cpv` or `cpm`. Anything else is refused (`422`)."
+          },
+          "optimization_goal": {
+            "type": "string",
+            "enum": ["manual", "max_clicks", "max_impressions", "max_video_views"],
+            "description": "By objective (default first): `traffic` and `engagement`: `max_clicks` or `manual`; `reach`: `max_impressions` or `manual`; `video_views`: `max_video_views` or `manual`. `manual` bids `bid_amount` per event; the others let LinkedIn bid for the goal."
+          },
+          "bid_amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Required with `manual`, and refused otherwise, in the account's currency."
+          },
+          "political_intent": {
+            "type": "string",
+            "enum": ["not_political", "political", "not_declared"],
+            "description": "The political declaration LinkedIn requires. It is the merchant's to make: Connect never fills it in."
+          },
+          "audience_expansion": {
+            "type": "boolean",
+            "default": false
+          },
+          "audience_network": {
+            "type": "boolean",
+            "default": false,
+            "description": "Delivery on LinkedIn's Audience Network."
+          }
+        }
+      },
+      "AdsLinkedInAdInput": {
+        "type": "object",
+        "required": ["format", "body", "linkedin_ads"],
+        "additionalProperties": false,
+        "description": "The ad on a LinkedIn Ads connection: one image or one video in a dark post of the campaign's organization. The organization comes from the ad set, and the format has to be the ad set's (`adset.linkedin_ads.ad_format`).",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": ["image", "video"]
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "The text above the image or video."
+          },
+          "link_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Landing page. Required in a `traffic` ad set; optional in the others."
+          },
+          "call_to_action": {
+            "type": "string",
+            "enum": ["learn_more", "sign_up", "download", "register", "request_demo", "apply", "subscribe", "shop_now", "buy_now", "see_more", "join", "attend", "get_quote"],
+            "description": "The button. Required with `link_url`, and refused without it."
+          },
+          "linkedin_ads": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "image_urn": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "Required with `format: image`, refused otherwise. `image_urn` of an image from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`. LinkedIn only takes an image the ad set's organization owns."
+              },
+              "video_urn": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "Required with `format: video`, refused otherwise. `video_urn` of a video from `POST /ads/linkedin_ads/media`, or from `GET /ads/linkedin_ads/library`, once `GET /ads/linkedin_ads/videos/{id}` says `ready` (else `409 ads_video_not_ready`). LinkedIn only takes a video the ad set's organization owns."
+              },
+              "alt_text": {
+                "type": "string",
+                "maxLength": 4086,
+                "description": "Image ads only."
+              }
+            }
+          }
+        }
+      },
+      "AdsOrganization": {
+        "type": "object",
+        "description": "A LinkedIn organization (company page) an ad can be published as.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "What `adset.linkedin_ads.organization_id` names it by."
+          },
+          "urn": {
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "logo_url": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "AdsPinterestCampaignInput": {
+        "type": "object",
+        "required": [
+          "objective"
+        ],
+        "additionalProperties": false,
+        "description": "A new Pinterest Ads campaign. It always carries the budget and the schedule its ad groups share (CBO), so the ad groups take none: an ad group that brings a `budget` or `schedule` answers `409 budget_level_mismatch`. The budget is `budget` on the level above; a lifetime budget needs `schedule.end`.",
+        "properties": {
+          "objective": {
+            "type": "string",
+            "enum": [
+              "traffic",
+              "reach",
+              "video_views"
+            ],
+            "description": "`traffic` (clicks to a site): Pinterest's CONSIDERATION objective. `reach` (impressions): AWARENESS. `video_views` (completed views of a video): VIDEO_COMPLETION, which Pinterest offers in place of VIDEO_VIEW, retired on 2025-05-27; it promotes video Pins only and bids automatically only. All three share the budget among the ad groups (CBO). It does not change afterwards."
+          },
+          "schedule": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the campaign runs. Without `start`, now; without `end`, no end (not allowed with a lifetime budget).",
+            "properties": {
+              "start": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "AdsPinterestAdInput": {
+        "type": "object",
+        "required": [
+          "format",
+          "link_url",
+          "pinterest_ads"
+        ],
+        "additionalProperties": false,
+        "description": "The ad on a Pinterest Ads connection: a standard image or video Pin of the account, promoted. The text of the ad is the Pin's own title and description, so there is no `body`. The Pin is one of the account (`pin_id`, from the library or an image delivered by `POST /ads/pinterest_ads/media`) or a video delivered there (`video_id`), which the ad turns into an ad-only video Pin with the cover named here, before creating the ad.\n\n`video_views` campaigns promote videos only (`format: video`); `traffic` and `reach` take both. A Pin whose media is not `format` answers `422`; a Pin that is not the account owner's answers `404 ads_object_not_found`; a video Pinterest is still processing answers `409 ads_video_not_ready`.",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ],
+            "description": "The Pin's media: `image` or `video`."
+          },
+          "link_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Destination of the ad."
+          },
+          "call_to_action": {
+            "type": "string",
+            "enum": [
+              "learn_more",
+              "shop_now",
+              "sign_up",
+              "subscribe",
+              "download",
+              "book_now",
+              "contact_us",
+              "get_quote",
+              "apply_now",
+              "order_now",
+              "buy_now",
+              "get_offer",
+              "visit_site",
+              "request_demo",
+              "register_now",
+              "watch_now",
+              "read_more"
+            ]
+          },
+          "pinterest_ads": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pin_id": {
+                "type": "string",
+                "maxLength": 20,
+                "pattern": "^\\d+$",
+                "description": "An image or video Pin of the account's owner, from `POST /ads/pinterest_ads/media` (image) or `GET /ads/pinterest_ads/library`."
+              },
+              "video_id": {
+                "type": "string",
+                "maxLength": 20,
+                "pattern": "^\\d+$",
+                "description": "`format: video` only: a video from `POST /ads/pinterest_ads/media`, once `GET /ads/pinterest_ads/videos/{id}` says `ready`. Only a video this account delivered: any other id answers `404 ads_object_not_found`, on the create and on the validation."
+              },
+              "cover_image_url": {
+                "type": "string",
+                "maxLength": 2048,
+                "description": "The cover of the new video Pin: a public JPEG or PNG address."
+              },
+              "cover_frame_time": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The cover of the new video Pin: the frame at these seconds into the video (past the end, the last frame)."
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "The new video Pin's title, shown with the ad."
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 800,
+                "description": "The new video Pin's description."
+              }
+            },
+            "description": "One of `pin_id` or `video_id`. With `video_id`, one cover: `cover_image_url` or `cover_frame_time`; `title` and `description` go on the new Pin and are refused with `pin_id`."
+          }
+        }
+      },
+      "AdsPinterestAdsetInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Pinterest Ads ad groups only: the audience, the placement and the bid. The place is `targeting.countries` or `pinterest_ads.regions`, at least one. The budget and the schedule are the campaign's. Values in `GET /ads/options`.",
+        "properties": {
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$"
+            },
+            "description": "Regions by Pinterest code (`US-CA`), from `GET /ads/targeting/search?type=geo`. Summed with `targeting.countries`."
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 2
+            },
+            "description": "Languages by two-letter code, from `GET /ads/targeting/search?type=language`."
+          },
+          "interest_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Interests, from `GET /ads/targeting/search?type=interest`."
+          },
+          "audience_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Audiences of the account to reach, from `GET /ads/audiences`. One that is not the account's answers `404 ads_object_not_found`."
+          },
+          "excluded_audience_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Audiences to leave out, from `GET /ads/audiences`."
+          },
+          "bid_strategy": {
+            "type": "string",
+            "enum": [
+              "automatic",
+              "max_bid"
+            ],
+            "description": "`automatic` (default) or `max_bid`, which needs `bid_amount`. `video_views` campaigns take `automatic` only, and no `bid_amount`: anything else answers `422`."
+          },
+          "bid_amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The maximum bid in the account's currency: for a click on `traffic`, for a thousand impressions on `reach`."
+          },
+          "placement_group": {
+            "type": "string",
+            "enum": [
+              "all",
+              "search",
+              "browse",
+              "other"
+            ],
+            "default": "all"
+          }
+        }
+      },
       "AdsTikTokCampaignInput": {
         "type": "object",
         "required": ["objective"],
@@ -22196,7 +24818,7 @@
         }
       },
       "AdsValidationError": {
-        "description": "The request was refused before reaching the integration: an invalid field (`validation_error`, with `errors` and `supported_values`), the `Idempotency-Key` missing or reused, the connection expired (`ads_connection_expired`) or outside the ads integrations (`ads_unsupported_integration`). A business refusal from the integration itself can also arrive as 422, with `integration_error`.",
+        "description": "The request was refused before reaching the integration: an invalid field (`validation_error`, with `errors` and `supported_values`), the `Idempotency-Key` missing or reused, the connection expired (`ads_connection_expired`) or outside the ads integrations (`ads_unsupported_integration`), a live listing of ad groups or ads on ChatGPT Ads without its parent (`ads_parent_required`: send `campaign_id` or `adset_id`, with `source=external`), or a create refused because the ChatGPT Ads account cannot deliver (`ads_account_not_ready`: brand review rejected or account suspended). A ChatGPT Ads budget below the account's minimum answers `budget_below_minimum`, with the minimum in the message. ChatGPT Ads also refuses, before writing, a fixed bid without its amount (`bid_required`), a bid strategy the campaign or the ad group does not take (`bid_strategy_mismatch`: maximize clicks outside a Traffic campaign with a daily budget, or sent with an amount), anything created under an archived campaign or ad group (`parent_archived`), and what the account's key has no permission or feature for (`chatgpt_ads_forbidden`). An ad group or an ad under a campaign that is neither Traffic nor Reach answers `ads_unsupported_operation`. On LinkedIn Ads, an ad for an existing ad set is checked against that ad set: another format than the one it runs answers `ad_format_mismatch`, with the ad set's `ad_format`, and a missing `link_url` on a Website visit ad set answers `landing_page_required`. A business refusal from the integration itself can also arrive as 422, with `integration_error`.",
         "content": {
           "application/json": {
             "schema": {

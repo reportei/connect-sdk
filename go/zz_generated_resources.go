@@ -19,7 +19,7 @@ var (
 type resources struct {
 	// The account that integrates
 	Merchant *MerchantService
-	// Your own Meta app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to…
+	// Your own OAuth app, registered per integration, issuing your customers' new connections. Also your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the integrations). Applies to…
 	MerchantCredentials *MerchantCredentialsService
 	// The merchant's customers
 	Customers *CustomersService
@@ -105,7 +105,7 @@ type MerchantCredentialsService struct {
 
 // GetMerchantCredential: Shows the credential of an integration or toolkit
 //
-// The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
+// The app registered for this integration or toolkit, without the `client_secret`. Includes the `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active connections it has issued.
 //
 // GET /merchants/credentials/{integration_slug}
 func (s *MerchantCredentialsService) GetMerchantCredential(ctx context.Context, integrationSlug string, opts ...Option) (*GetMerchantCredentialResponse, error) {
@@ -116,9 +116,9 @@ func (s *MerchantCredentialsService) GetMerchantCredential(ctx context.Context, 
 	return &out, nil
 }
 
-// CreateMerchantCredential: Registers your app for a Meta integration or an OAuth toolkit
+// CreateMerchantCredential: Registers your app for a native integration or an OAuth toolkit
 //
-// From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days: when Meta invalidates one, the connectio…
+// From here on, every new connection your customers make in this integration goes through your app: the consent screen shows your brand and API usage counts against your quota. Existing connections stay on the Reportei app until they are redone. Before registering, add the `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business login settings"). Your app must already be approved by the provider for the permissions the integration asks for, or send your own list…
 //
 // POST /merchants/credentials/{integration_slug}
 func (s *MerchantCredentialsService) CreateMerchantCredential(ctx context.Context, integrationSlug string, params any, opts ...Option) (*CreateMerchantCredentialResponse, error) {
@@ -131,7 +131,7 @@ func (s *MerchantCredentialsService) CreateMerchantCredential(ctx context.Contex
 
 // ReplaceMerchantCredential: Replaces the credential of an integration or toolkit
 //
-// Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
+// Full replacement: missing `redirect_url` and `scopes` revert to the defaults. **Changing the `client_id` means changing apps**, so every active connection issued by the previous app is marked `expired` and must be redone by the customer; the total comes in `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API key; there is no connection to invalidate.
 //
 // PUT /merchants/credentials/{integration_slug}
 func (s *MerchantCredentialsService) ReplaceMerchantCredential(ctx context.Context, integrationSlug string, params any, opts ...Option) (*ReplaceMerchantCredentialResponse, error) {
@@ -245,7 +245,7 @@ func (s *CustomersService) PatchCustomer(ctx context.Context, uuid string, param
 
 // DeleteCustomer: Removes a customer and their connections
 //
-// Irreversible, and cascades to the connections. That customer's token stops working.
+// Irreversible, and cascades to the connections. That customer's token stops working. A customer with posts, media or ads is not removed.
 //
 // DELETE /customers/{uuid}
 func (s *CustomersService) DeleteCustomer(ctx context.Context, uuid string, opts ...Option) (*SuccessMessage, error) {
@@ -431,11 +431,11 @@ func (s *MetricsService) GetMetrics(ctx context.Context, params *GetMetricsParam
 
 // GetMetricsAsync: Requests metrics and receives them by webhook
 //
-// Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This is the recommended path for long periods.
+// Responds immediately with a `request_id` and delivers the metrics later, as a webhook event. This is the recommended path for long periods.
 //
 // POST /metrics/get-data-async
-func (s *MetricsService) GetMetricsAsync(ctx context.Context, params *GetMetricsAsyncParams, opts ...Option) (*SuccessMessage, error) {
-	var out SuccessMessage
+func (s *MetricsService) GetMetricsAsync(ctx context.Context, params *GetMetricsAsyncParams, opts ...Option) (*GetMetricsAsyncResponse, error) {
+	var out GetMetricsAsyncResponse
 	if err := s.client.do(ctx, &operation{method: "POST", path: "/metrics/get-data-async", body: "json", idempotency: "", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
 		return nil, err
 	}
@@ -1007,6 +1007,107 @@ func (s *AdsService) ListGoogleAdsConversionActions(ctx context.Context, params 
 	return &out, nil
 }
 
+// DeliverPinterestAdsMedia: Delivers an image or a video to the Pinterest Ads account
+//
+// Pinterest ads promote a Pin.
+//
+// POST /ads/pinterest_ads/media
+func (s *AdsService) DeliverPinterestAdsMedia(ctx context.Context, params *DeliverPinterestAdsMediaParams, opts ...Option) (*DeliverPinterestAdsMediaResponse, error) {
+	var out DeliverPinterestAdsMediaResponse
+	if err := s.client.do(ctx, &operation{method: "POST", path: "/ads/pinterest_ads/media", body: "json", idempotency: "required", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPinterestAdsCreativeLibrary: The Pins of the Pinterest Ads account
+//
+// The standard image or video Pins of the account's owner (`type`), which ads promote, with the `pin_id` that `ad.pinterest_ads.pin_id` names. Pins made by `POST /ads/pinterest_ads/media` are here too (`is_ad_only`). A video Pin answers its cover as `thumbnail_url` and its `length` in seconds, and no `url`.
+//
+// GET /ads/pinterest_ads/library
+func (s *AdsService) ListPinterestAdsCreativeLibrary(ctx context.Context, params *ListPinterestAdsCreativeLibraryParams, opts ...Option) (*ListPinterestAdsCreativeLibraryResponse, error) {
+	var out ListPinterestAdsCreativeLibraryResponse
+	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/pinterest_ads/library", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPinterestAdsCreativeLibraryAll iterates over every item of ListPinterestAdsCreativeLibrary, fetching the next page as the loop advances.
+func (s *AdsService) ListPinterestAdsCreativeLibraryAll(ctx context.Context, params *ListPinterestAdsCreativeLibraryParams, opts ...Option) iter.Seq2[CreativeLibraryItem, error] {
+	return paginate[CreativeLibraryItem](ctx, s.client, &operation{method: "GET", path: "/ads/pinterest_ads/library", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, pagination{style: "cursor", param: "after", items: "data", next: []string{"paging", "after"}}, opts)
+}
+
+// ShowPinterestAdsVideo: The processing of a video delivered to Pinterest Ads
+//
+// Only answers for videos this account received via `POST /ads/pinterest_ads/media`; any other `id` is `404`. It reads Pinterest's media status: `registered` and `processing` answer `processing`, `succeeded` answers `ready`, `failed` answers `failed` (upload it again). Once `ready`, name it in `ad.pinterest_ads.video_id`. Pinterest answers no frame of an upload, so `thumbnail_url` is `null`.
+//
+// GET /ads/pinterest_ads/videos/{id}
+func (s *AdsService) ShowPinterestAdsVideo(ctx context.Context, id string, params *ShowPinterestAdsVideoParams, opts ...Option) (*ShowPinterestAdsVideoResponse, error) {
+	var out ShowPinterestAdsVideoResponse
+	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/pinterest_ads/videos/{id}", body: "", idempotency: "", auth: true, customerToken: true}, map[string]string{"id": id}, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeliverLinkedInAdsMedia: Delivers an image or a video to the LinkedIn Ads account
+//
+// Delivers an image or a video to the LinkedIn Ads account, which keeps it in its media library, owned by the organization the account advertises for. The connected member needs a role on that page (Administrator or Sponsored Content Poster), or it answers `422 organization_role_required`.
+//
+// POST /ads/linkedin_ads/media
+func (s *AdsService) DeliverLinkedInAdsMedia(ctx context.Context, params *DeliverLinkedInAdsMediaParams, opts ...Option) (*DeliverLinkedInAdsMediaResponse, error) {
+	var out DeliverLinkedInAdsMediaResponse
+	if err := s.client.do(ctx, &operation{method: "POST", path: "/ads/linkedin_ads/media", body: "json", idempotency: "required", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ShowLinkedInAdsVideo: The processing of a video delivered to LinkedIn Ads
+//
+// Only answers for videos this account received via `POST /ads/linkedin_ads/media`; any other `id` is `404`. The `id` is the `video_urn`. Once `ready`, name the video in ads by it (`ad.linkedin_ads.video_urn`); `failed` means LinkedIn could not process the file.
+//
+// GET /ads/linkedin_ads/videos/{id}
+func (s *AdsService) ShowLinkedInAdsVideo(ctx context.Context, id string, params *ShowLinkedInAdsVideoParams, opts ...Option) (*ShowLinkedInAdsVideoResponse, error) {
+	var out ShowLinkedInAdsVideoResponse
+	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/linkedin_ads/videos/{id}", body: "", idempotency: "", auth: true, customerToken: true}, map[string]string{"id": id}, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListLinkedInAdsCreativeLibrary: The LinkedIn Ads account's image or video library
+//
+// The images or videos registered to the LinkedIn Ads account, newest first, with the `image_urn` or `video_urn` ads name them by (`ad.linkedin_ads.image_urn`, `ad.linkedin_ads.video_urn`).
+//
+// GET /ads/linkedin_ads/library
+func (s *AdsService) ListLinkedInAdsCreativeLibrary(ctx context.Context, params *ListLinkedInAdsCreativeLibraryParams, opts ...Option) (*ListLinkedInAdsCreativeLibraryResponse, error) {
+	var out ListLinkedInAdsCreativeLibraryResponse
+	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/linkedin_ads/library", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListLinkedInAdsCreativeLibraryAll iterates over every item of ListLinkedInAdsCreativeLibrary, fetching the next page as the loop advances.
+func (s *AdsService) ListLinkedInAdsCreativeLibraryAll(ctx context.Context, params *ListLinkedInAdsCreativeLibraryParams, opts ...Option) iter.Seq2[CreativeLibraryItem, error] {
+	return paginate[CreativeLibraryItem](ctx, s.client, &operation{method: "GET", path: "/ads/linkedin_ads/library", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, pagination{style: "cursor", param: "after", items: "data", next: []string{"paging", "after"}}, opts)
+}
+
+// ListLinkedInAdsOrganizations: The organizations the LinkedIn Ads connection can publish ads as
+//
+// The LinkedIn organizations (company pages) the connected member administers or posts sponsored content for, for `adset.linkedin_ads.organization_id`. LinkedIn publishes an ad as a post of the page, so the member needs one of these roles on it: the page the ad account advertises for is left out when the member has none, and using it answers `422 organization_role_required`. Only on a LinkedIn Ads connection; any other answers `422 ads_unsupported_operation`.
+//
+// GET /ads/linkedin_ads/organizations
+func (s *AdsService) ListLinkedInAdsOrganizations(ctx context.Context, params *ListLinkedInAdsOrganizationsParams, opts ...Option) (*ListLinkedInAdsOrganizationsResponse, error) {
+	var out ListLinkedInAdsOrganizationsResponse
+	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/linkedin_ads/organizations", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DeliverTikTokAdsMedia: Delivers a file to the TikTok Ads account
 //
 // Delivers an image or a video to the TikTok Ads account, which fetches it from the address. An image answers its `image_id` at once, for `ad.tiktok_ads.cover_image_id`. A video answers its `id`, which is the `video_id` ads name it by once `GET /ads/tiktok_ads/videos/{id}` says `ready`; TikTok usually takes from 30 seconds to 5 minutes.
@@ -1059,6 +1160,32 @@ func (s *AdsService) ListTikTokAdsCreativeLibraryAll(ctx context.Context, params
 func (s *AdsService) ListTikTokAdsIdentities(ctx context.Context, params *ListTikTokAdsIdentitiesParams, opts ...Option) (*ListTikTokAdsIdentitiesResponse, error) {
 	var out ListTikTokAdsIdentitiesResponse
 	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/tiktok_ads/identities", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeliverChatgptAdsMedia: Delivers an image to the ChatGPT Ads account
+//
+// Delivers an image, which ChatGPT Ads fetches from the address, and answers the `file_id` ads name it by (`ad.chatgpt_ads.file_id`). ChatGPT Ads has no video: `type: video` answers `422 ads_unsupported_operation`.
+//
+// POST /ads/chatgpt_ads/media
+func (s *AdsService) DeliverChatgptAdsMedia(ctx context.Context, params *DeliverChatgptAdsMediaParams, opts ...Option) (*AdsChatgptMediaResponse, error) {
+	var out AdsChatgptMediaResponse
+	if err := s.client.do(ctx, &operation{method: "POST", path: "/ads/chatgpt_ads/media", body: "json", idempotency: "required", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetChatgptAdsAccount: The ChatGPT Ads ad account
+//
+// The account the connection's key belongs to: its currency, time zone, status and the review of its brand. **Check `review.status` before activating anything:** an account whose brand is still `in_review` delivers nothing, and `POST /ads` is refused with `422 ads_account_not_ready` while it is `rejected` or the account is suspended.
+//
+// GET /ads/chatgpt_ads/account
+func (s *AdsService) GetChatgptAdsAccount(ctx context.Context, params *GetChatgptAdsAccountParams, opts ...Option) (*GetChatgptAdsAccountResponse, error) {
+	var out GetChatgptAdsAccountResponse
+	if err := s.client.do(ctx, &operation{method: "GET", path: "/ads/chatgpt_ads/account", body: "", idempotency: "", auth: true, customerToken: true}, nil, params, nil, nil, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1165,6 +1292,19 @@ func (s *PostsService) CreatePinterestBoard(ctx context.Context, params *CreateP
 func (s *PostsService) ListPinterestBoardSections(ctx context.Context, boardId string, params *ListPinterestBoardSectionsParams, opts ...Option) (*ListPinterestBoardSectionsResponse, error) {
 	var out ListPinterestBoardSectionsResponse
 	if err := s.client.do(ctx, &operation{method: "GET", path: "/posts/pinterest/boards/{board_id}/sections", body: "", idempotency: "", auth: true, customerToken: true}, map[string]string{"board_id": boardId}, params, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreatePinterestBoardSection: Creates a section in a board
+//
+// Creates it on the network and returns the section, without storing anything in Connect.
+//
+// POST /posts/pinterest/boards/{board_id}/sections
+func (s *PostsService) CreatePinterestBoardSection(ctx context.Context, boardId string, params *CreatePinterestBoardSectionParams, opts ...Option) (*CreatePinterestBoardSectionResponse, error) {
+	var out CreatePinterestBoardSectionResponse
+	if err := s.client.do(ctx, &operation{method: "POST", path: "/posts/pinterest/boards/{board_id}/sections", body: "json", idempotency: "", auth: true, customerToken: true}, map[string]string{"board_id": boardId}, params, nil, nil, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

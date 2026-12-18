@@ -109,8 +109,8 @@ final class Metrics extends ApiResource
     /**
      * Requests metrics and receives them by webhook
      *
-     * Responds immediately and delivers the metrics later, in a `POST` to `metrics_webhook_url`. This
-     * is the recommended path for long periods.
+     * Responds immediately with a `request_id` and delivers the metrics later, as a webhook event.
+     * This is the recommended path for long periods.
      *
      * POST /metrics/get-data-async
      *
@@ -130,13 +130,14 @@ final class Metrics extends ApiResource
      *         entity_id?: string,
      *         entity_type?: string
      *     }>,
-     *     metrics_webhook_url: string
+     *     metrics_webhook_url?: string
      * } $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
      * @return array{
      *     success: bool,
-     *     message: string
-     * } SuccessMessage.
+     *     message: string,
+     *     request_id: string
+     * } GetMetricsAsyncResponse.
      *
      * @throws \Reportei\Connect\Exceptions\ApiException
      */

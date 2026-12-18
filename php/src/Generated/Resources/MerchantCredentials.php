@@ -9,12 +9,13 @@ namespace Reportei\Connect\Generated\Resources;
 use Reportei\Connect\Core\ApiResource;
 
 /**
- * Your own Meta app, registered per integration, issuing your customers' new connections. Also
+ * Your own OAuth app, registered per integration, issuing your customers' new connections. Also
  * your OpenAI, Anthropic or Meta API key for the LLM gateway, under `openai`, `anthropic` and
  * `meta` (the key for Meta's Model API, for the Muse models, not the Meta app used by the
- * integrations). Applies to `facebook_ads`, `facebook` and `instagram_business` (Facebook Login,
- * with the Meta app's App ID and App Secret) and to `instagram` (Instagram Login, with the
- * Instagram app's App ID and App Secret).
+ * integrations). Applies to the Meta integrations (`facebook_ads`, `facebook` and
+ * `instagram_business` with Facebook Login and the Meta app's App ID and App Secret; `instagram`
+ * with Instagram Login and the Instagram app's), to the other native integrations whose login is
+ * OAuth with a client id and secret (LinkedIn, Google, Ti…
  */
 final class MerchantCredentials extends ApiResource
 {
@@ -22,8 +23,9 @@ final class MerchantCredentials extends ApiResource
      * Shows the credential of an integration or toolkit
      *
      * The app registered for this integration or toolkit, without the `client_secret`. Includes the
-     * `callback_url` that must be in the Meta app's "Valid OAuth Redirect URIs" (for `instagram`, in
-     * the Instagram app's "Business login settings") and how many active connections it has issued.
+     * `callback_url` to register as a redirect URI in your app (for Meta, in "Valid OAuth Redirect
+     * URIs"; for `instagram`, in the Instagram app's "Business login settings") and how many active
+     * connections it has issued.
      *
      * GET /merchants/credentials/{integration_slug}
      *
@@ -59,15 +61,15 @@ final class MerchantCredentials extends ApiResource
     }
 
     /**
-     * Registers your app for a Meta integration or an OAuth toolkit
+     * Registers your app for a native integration or an OAuth toolkit
      *
      * From here on, every new connection your customers make in this integration goes through your
      * app: the consent screen shows your brand and API usage counts against your quota. Existing
      * connections stay on the Reportei app until they are redone. Before registering, add the
-     * `callback_url` returned here to your Meta app's "Valid OAuth Redirect URIs" (for `instagram`, to
-     * the Instagram app's "Business login settings"), and don't enable "Require App Secret". Connect
-     * doesn't verify or renew the tokens your app issues, and Meta's user token lasts about 60 days:
-     * when Meta invalidates one, the connectio…
+     * `callback_url` returned here as a redirect URI in your app (for Meta, in "Valid OAuth Redirect
+     * URIs", and don't enable "Require App Secret"; for `instagram`, in the Instagram app's "Business
+     * login settings"). Your app must already be approved by the provider for the permissions the
+     * integration asks for, or send your own list…
      *
      * POST /merchants/credentials/{integration_slug}
      *
@@ -110,9 +112,9 @@ final class MerchantCredentials extends ApiResource
      * `client_id` means changing apps**, so every active connection issued by the previous app is
      * marked `expired` and must be redone by the customer; the total comes in
      * `invalidated_connections`. A new `client_secret` for the same app (resetting the secret in the
-     * Meta dashboard) invalidates nothing, and neither does changing only `redirect_url` or `scopes`:
-     * it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces the API
-     * key; there is no connection to invalidate.
+     * provider's dashboard) invalidates nothing, and neither does changing only `redirect_url` or
+     * `scopes`: it applies to subsequent connections. For `openai`, `anthropic` and `meta`, replaces
+     * the API key; there is no connection to invalidate.
      *
      * PUT /merchants/credentials/{integration_slug}
      *
