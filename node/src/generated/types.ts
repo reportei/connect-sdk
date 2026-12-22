@@ -202,6 +202,10 @@ export interface AdsAdsetFacebookAds {
   billing_event?: string | null;
   bid_strategy?: string | null;
   bid_amount?: number | null;
+  daily_min_spend_target?: number | null;
+  daily_spend_cap?: number | null;
+  lifetime_min_spend_target?: number | null;
+  lifetime_spend_cap?: number | null;
   placements?: Record<string, unknown> | null;
   targeting?: AdsAdsetFacebookAdsTargeting | null;
 }
@@ -244,6 +248,14 @@ export interface AdsAdsetInputFacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: AdsAdsetInputFacebookAdsPlacements;
   targeting?: AdsAdsetInputFacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */
@@ -388,6 +400,14 @@ export interface AdsAdsetUpdateFacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: AdsAdsetUpdateFacebookAdsPlacements;
   targeting?: AdsAdsetUpdateFacebookAdsTargeting;
 }
@@ -492,6 +512,14 @@ export interface AdsBoostRequestAdsetVariant2FacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: AdsBoostRequestAdsetVariant2FacebookAdsPlacements;
   targeting?: AdsBoostRequestAdsetVariant2FacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */
@@ -1253,6 +1281,14 @@ export interface AdsTreeRequestAdsetVariant2FacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: AdsTreeRequestAdsetVariant2FacebookAdsPlacements;
   targeting?: AdsTreeRequestAdsetVariant2FacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */
@@ -1389,6 +1425,14 @@ export interface BoostAdsPostParamsAdsetVariant2FacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: BoostAdsPostParamsAdsetVariant2FacebookAdsPlacements;
   targeting?: BoostAdsPostParamsAdsetVariant2FacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */
@@ -1500,6 +1544,14 @@ export interface CreateAdsAdsetParamsFacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: CreateAdsAdsetParamsFacebookAdsPlacements;
   targeting?: CreateAdsAdsetParamsFacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */
@@ -1624,6 +1676,14 @@ export interface CreateAdsParamsAdsetVariant2FacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: CreateAdsParamsAdsetVariant2FacebookAdsPlacements;
   targeting?: CreateAdsParamsAdsetVariant2FacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */
@@ -1830,7 +1890,7 @@ export interface CreatePostParams {
   facebook?: CreatePostParamsFacebook;
   /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`… */
   threads?: CreatePostParamsThreads;
-  /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
+  /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the… */
   linkedin?: CreatePostParamsLinkedin;
   /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
   pinterest?: CreatePostParamsPinterest;
@@ -1873,9 +1933,9 @@ export interface CreatePostParamsGoogleMyBusiness {
   redeem_online_url?: string;
   /** `OFFER` only. */
   terms_conditions?: string;
-  /** `STANDARD` and `EVENT` only. The button, with `cta_url`. */
-  cta_type?: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP";
-  /** `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`. */
+  /** `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`. */
+  cta_type?: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP" | "CALL";
+  /** `STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`. */
   cta_url?: string;
 }
 
@@ -1896,9 +1956,22 @@ export interface CreatePostParamsInstagram {
   is_ai_generated?: boolean;
 }
 
-/** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
+/** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has. */
 export interface CreatePostParamsLinkedin {
   title?: string;
+  /** The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks. */
+  cover_url?: string;
+  poll?: CreatePostParamsLinkedinPoll;
+  /** Published by the account right after the post. A failure does not fail the post. */
+  first_comment?: string;
+  /** Closes the comments right after the post is published. A failure does not fail the post. */
+  comments_disabled?: boolean;
+}
+
+export interface CreatePostParamsLinkedinPoll {
+  question: string;
+  options: string[];
+  duration: "ONE_DAY" | "THREE_DAYS" | "SEVEN_DAYS" | "FOURTEEN_DAYS";
 }
 
 export interface CreatePostParamsMediaItem {
@@ -2022,6 +2095,27 @@ export interface CreatePostParamsYoutube {
   cover_url?: string;
   /** Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video. */
   contains_synthetic_media?: boolean;
+  /** Without it, YouTube uses the standard license (`youtube`). */
+  license?: "youtube" | "creativeCommon";
+  /** Whether other sites may embed the video. YouTube defaults to true. */
+  embeddable?: boolean;
+  /** Whether anyone sees the extended statistics of the video. YouTube defaults to true. */
+  public_stats_viewable?: boolean;
+  /** Declares a paid promotion in the video. */
+  has_paid_product_placement?: boolean;
+  /** BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`. */
+  default_language?: string;
+  /** `Y-m-d`. */
+  recording_date?: string;
+  /** Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them. */
+  localizations?: Record<string, CreatePostParamsYoutubeLocalizationsValue>;
+}
+
+export interface CreatePostParamsYoutubeLocalizationsValue {
+  /** No `<` and `>`. */
+  title: string;
+  /** Up to 5000 bytes, no `<` and `>`. */
+  description?: string;
 }
 
 export interface CreatePostResponse {
@@ -4027,7 +4121,7 @@ export interface PostsCreateRequest {
   facebook?: PostsCreateRequestFacebook;
   /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`… */
   threads?: PostsCreateRequestThreads;
-  /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
+  /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the… */
   linkedin?: PostsCreateRequestLinkedin;
   /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
   pinterest?: PostsCreateRequestPinterest;
@@ -4070,9 +4164,9 @@ export interface PostsCreateRequestGoogleMyBusiness {
   redeem_online_url?: string;
   /** `OFFER` only. */
   terms_conditions?: string;
-  /** `STANDARD` and `EVENT` only. The button, with `cta_url`. */
-  cta_type?: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP";
-  /** `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`. */
+  /** `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`. */
+  cta_type?: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP" | "CALL";
+  /** `STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`. */
   cta_url?: string;
 }
 
@@ -4093,9 +4187,22 @@ export interface PostsCreateRequestInstagram {
   is_ai_generated?: boolean;
 }
 
-/** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
+/** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has. */
 export interface PostsCreateRequestLinkedin {
   title?: string;
+  /** The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks. */
+  cover_url?: string;
+  poll?: PostsCreateRequestLinkedinPoll;
+  /** Published by the account right after the post. A failure does not fail the post. */
+  first_comment?: string;
+  /** Closes the comments right after the post is published. A failure does not fail the post. */
+  comments_disabled?: boolean;
+}
+
+export interface PostsCreateRequestLinkedinPoll {
+  question: string;
+  options: string[];
+  duration: "ONE_DAY" | "THREE_DAYS" | "SEVEN_DAYS" | "FOURTEEN_DAYS";
 }
 
 export interface PostsCreateRequestMediaItem {
@@ -4219,12 +4326,33 @@ export interface PostsCreateRequestYoutube {
   cover_url?: string;
   /** Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video. */
   contains_synthetic_media?: boolean;
+  /** Without it, YouTube uses the standard license (`youtube`). */
+  license?: "youtube" | "creativeCommon";
+  /** Whether other sites may embed the video. YouTube defaults to true. */
+  embeddable?: boolean;
+  /** Whether anyone sees the extended statistics of the video. YouTube defaults to true. */
+  public_stats_viewable?: boolean;
+  /** Declares a paid promotion in the video. */
+  has_paid_product_placement?: boolean;
+  /** BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`. */
+  default_language?: string;
+  /** `Y-m-d`. */
+  recording_date?: string;
+  /** Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them. */
+  localizations?: Record<string, PostsCreateRequestYoutubeLocalizationsValue>;
+}
+
+export interface PostsCreateRequestYoutubeLocalizationsValue {
+  /** No `<` and `>`. */
+  title: string;
+  /** Up to 5000 bytes, no `<` and `>`. */
+  description?: string;
 }
 
 /** The posts module's business refusals. Branch on `error_code`. */
 export interface PostsError {
   message: string;
-  /** `idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progress`, `post_already_published`, `integration_token_invalid` (reconnect the account), `board_not_found`,… */
+  /** `idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `comments_disabled_not_supported` (`linkedin.comments_disabled` on a `linkedin_personal` connection), `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progre… */
   error_code: string;
   /** Only on `409`: the post that already holds that `external_reference` in the account. */
   post_uuid?: string;
@@ -4275,7 +4403,7 @@ export interface PostsPost {
   facebook?: PostsPostFacebook | null;
   /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`… */
   threads?: PostsPostThreads | null;
-  /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
+  /** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the… */
   linkedin?: PostsPostLinkedin | null;
   /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
   pinterest?: PostsPostPinterest | null;
@@ -4320,9 +4448,9 @@ export interface PostsPostGoogleMyBusiness {
   redeem_online_url?: string;
   /** `OFFER` only. */
   terms_conditions?: string;
-  /** `STANDARD` and `EVENT` only. The button, with `cta_url`. */
-  cta_type?: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP";
-  /** `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`. */
+  /** `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`. */
+  cta_type?: "BOOK" | "ORDER" | "SHOP" | "LEARN_MORE" | "SIGN_UP" | "CALL";
+  /** `STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`. */
   cta_url?: string;
 }
 
@@ -4343,9 +4471,22 @@ export interface PostsPostInstagram {
   is_ai_generated?: boolean;
 }
 
-/** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. */
+/** LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has. */
 export interface PostsPostLinkedin {
   title?: string;
+  /** The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks. */
+  cover_url?: string;
+  poll?: PostsPostLinkedinPoll;
+  /** Published by the account right after the post. A failure does not fail the post. */
+  first_comment?: string;
+  /** Closes the comments right after the post is published. A failure does not fail the post. */
+  comments_disabled?: boolean;
+}
+
+export interface PostsPostLinkedinPoll {
+  question: string;
+  options: string[];
+  duration: "ONE_DAY" | "THREE_DAYS" | "SEVEN_DAYS" | "FOURTEEN_DAYS";
 }
 
 /** Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`. */
@@ -4453,6 +4594,27 @@ export interface PostsPostYoutube {
   cover_url?: string;
   /** Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video. */
   contains_synthetic_media?: boolean;
+  /** Without it, YouTube uses the standard license (`youtube`). */
+  license?: "youtube" | "creativeCommon";
+  /** Whether other sites may embed the video. YouTube defaults to true. */
+  embeddable?: boolean;
+  /** Whether anyone sees the extended statistics of the video. YouTube defaults to true. */
+  public_stats_viewable?: boolean;
+  /** Declares a paid promotion in the video. */
+  has_paid_product_placement?: boolean;
+  /** BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`. */
+  default_language?: string;
+  /** `Y-m-d`. */
+  recording_date?: string;
+  /** Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them. */
+  localizations?: Record<string, PostsPostYoutubeLocalizationsValue>;
+}
+
+export interface PostsPostYoutubeLocalizationsValue {
+  /** No `<` and `>`. */
+  title: string;
+  /** Up to 5000 bytes, no `<` and `>`. */
+  description?: string;
 }
 
 /** The publishing state. `error` is filled in when it failed. */
@@ -4910,6 +5072,14 @@ export interface UpdateAdsAdsetParamsFacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: UpdateAdsAdsetParamsFacebookAdsPlacements;
   targeting?: UpdateAdsAdsetParamsFacebookAdsTargeting;
 }
@@ -5061,6 +5231,14 @@ export interface ValidateAdsParamsAdsetVariant2FacebookAds {
   bid_strategy?: "lowest_cost" | "bid_cap" | "cost_cap";
   /** Requires `bid_strategy`. */
   bid_amount?: number;
+  /** Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it. */
+  daily_min_spend_target?: number | null;
+  /** Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it. */
+  daily_spend_cap?: number | null;
+  /** Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it. */
+  lifetime_min_spend_target?: number | null;
+  /** Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it. */
+  lifetime_spend_cap?: number | null;
   placements?: ValidateAdsParamsAdsetVariant2FacebookAdsPlacements;
   targeting?: ValidateAdsParamsAdsetVariant2FacebookAdsTargeting;
   /** Create only. Pixel, page, or custom conversion must belong to the connection's account. */

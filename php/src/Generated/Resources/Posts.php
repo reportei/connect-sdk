@@ -119,7 +119,15 @@ final class Posts extends ApiResource
      *             }
      *         }|null,
      *         linkedin?: array{
-     *             title?: string
+     *             title?: string,
+     *             cover_url?: string,
+     *             poll?: array{
+     *                 question: string,
+     *                 options: list<string>,
+     *                 duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *             },
+     *             first_comment?: string,
+     *             comments_disabled?: bool
      *         }|null,
      *         pinterest?: array{
      *             board_id?: string,
@@ -137,7 +145,17 @@ final class Posts extends ApiResource
      *             made_for_kids?: bool,
      *             notify_subscribers?: bool,
      *             cover_url?: string,
-     *             contains_synthetic_media?: bool
+     *             contains_synthetic_media?: bool,
+     *             license?: 'youtube'|'creativeCommon',
+     *             embeddable?: bool,
+     *             public_stats_viewable?: bool,
+     *             has_paid_product_placement?: bool,
+     *             default_language?: string,
+     *             recording_date?: string,
+     *             localizations?: array<string, array{
+     *                 title: string,
+     *                 description?: string
+     *             }>
      *         }|null,
      *         created_at: string,
      *         tiktok?: array{
@@ -170,7 +188,7 @@ final class Posts extends ApiResource
      *             coupon_code?: string,
      *             redeem_online_url?: string,
      *             terms_conditions?: string,
-     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *             cta_url?: string
      *         }|null
      *     }>,
@@ -297,7 +315,15 @@ final class Posts extends ApiResource
      *         }
      *     }|null,
      *     linkedin?: array{
-     *         title?: string
+     *         title?: string,
+     *         cover_url?: string,
+     *         poll?: array{
+     *             question: string,
+     *             options: list<string>,
+     *             duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *         },
+     *         first_comment?: string,
+     *         comments_disabled?: bool
      *     }|null,
      *     pinterest?: array{
      *         board_id?: string,
@@ -315,7 +341,17 @@ final class Posts extends ApiResource
      *         made_for_kids?: bool,
      *         notify_subscribers?: bool,
      *         cover_url?: string,
-     *         contains_synthetic_media?: bool
+     *         contains_synthetic_media?: bool,
+     *         license?: 'youtube'|'creativeCommon',
+     *         embeddable?: bool,
+     *         public_stats_viewable?: bool,
+     *         has_paid_product_placement?: bool,
+     *         default_language?: string,
+     *         recording_date?: string,
+     *         localizations?: array<string, array{
+     *             title: string,
+     *             description?: string
+     *         }>
      *     }|null,
      *     created_at: string,
      *     tiktok?: array{
@@ -348,7 +384,7 @@ final class Posts extends ApiResource
      *         coupon_code?: string,
      *         redeem_online_url?: string,
      *         terms_conditions?: string,
-     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *         cta_url?: string
      *     }|null
      * }> PostsPost items.
@@ -466,7 +502,15 @@ final class Posts extends ApiResource
      *             }
      *         }|null,
      *         linkedin?: array{
-     *             title?: string
+     *             title?: string,
+     *             cover_url?: string,
+     *             poll?: array{
+     *                 question: string,
+     *                 options: list<string>,
+     *                 duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *             },
+     *             first_comment?: string,
+     *             comments_disabled?: bool
      *         }|null,
      *         pinterest?: array{
      *             board_id?: string,
@@ -484,7 +528,17 @@ final class Posts extends ApiResource
      *             made_for_kids?: bool,
      *             notify_subscribers?: bool,
      *             cover_url?: string,
-     *             contains_synthetic_media?: bool
+     *             contains_synthetic_media?: bool,
+     *             license?: 'youtube'|'creativeCommon',
+     *             embeddable?: bool,
+     *             public_stats_viewable?: bool,
+     *             has_paid_product_placement?: bool,
+     *             default_language?: string,
+     *             recording_date?: string,
+     *             localizations?: array<string, array{
+     *                 title: string,
+     *                 description?: string
+     *             }>
      *         }|null,
      *         created_at: string,
      *         tiktok?: array{
@@ -517,7 +571,7 @@ final class Posts extends ApiResource
      *             coupon_code?: string,
      *             redeem_online_url?: string,
      *             terms_conditions?: string,
-     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *             cta_url?: string
      *         }|null
      *     }>,
@@ -643,7 +697,15 @@ final class Posts extends ApiResource
      *         }
      *     }|null,
      *     linkedin?: array{
-     *         title?: string
+     *         title?: string,
+     *         cover_url?: string,
+     *         poll?: array{
+     *             question: string,
+     *             options: list<string>,
+     *             duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *         },
+     *         first_comment?: string,
+     *         comments_disabled?: bool
      *     }|null,
      *     pinterest?: array{
      *         board_id?: string,
@@ -661,7 +723,17 @@ final class Posts extends ApiResource
      *         made_for_kids?: bool,
      *         notify_subscribers?: bool,
      *         cover_url?: string,
-     *         contains_synthetic_media?: bool
+     *         contains_synthetic_media?: bool,
+     *         license?: 'youtube'|'creativeCommon',
+     *         embeddable?: bool,
+     *         public_stats_viewable?: bool,
+     *         has_paid_product_placement?: bool,
+     *         default_language?: string,
+     *         recording_date?: string,
+     *         localizations?: array<string, array{
+     *             title: string,
+     *             description?: string
+     *         }>
      *     }|null,
      *     created_at: string,
      *     tiktok?: array{
@@ -694,7 +766,7 @@ final class Posts extends ApiResource
      *         coupon_code?: string,
      *         redeem_online_url?: string,
      *         terms_conditions?: string,
-     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *         cta_url?: string
      *     }|null
      * }> PostsPost items.
@@ -782,7 +854,15 @@ final class Posts extends ApiResource
      *         }
      *     },
      *     linkedin?: array{
-     *         title?: string
+     *         title?: string,
+     *         cover_url?: string,
+     *         poll?: array{
+     *             question: string,
+     *             options: list<string>,
+     *             duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *         },
+     *         first_comment?: string,
+     *         comments_disabled?: bool
      *     },
      *     pinterest?: array{
      *         board_id?: string,
@@ -800,7 +880,17 @@ final class Posts extends ApiResource
      *         made_for_kids?: bool,
      *         notify_subscribers?: bool,
      *         cover_url?: string,
-     *         contains_synthetic_media?: bool
+     *         contains_synthetic_media?: bool,
+     *         license?: 'youtube'|'creativeCommon',
+     *         embeddable?: bool,
+     *         public_stats_viewable?: bool,
+     *         has_paid_product_placement?: bool,
+     *         default_language?: string,
+     *         recording_date?: string,
+     *         localizations?: array<string, array{
+     *             title: string,
+     *             description?: string
+     *         }>
      *     },
      *     tiktok?: array{
      *         privacy_level?: 'PUBLIC_TO_EVERYONE'|'MUTUAL_FOLLOW_FRIENDS'|'FOLLOWER_OF_CREATOR'|'SELF_ONLY',
@@ -832,7 +922,7 @@ final class Posts extends ApiResource
      *         coupon_code?: string,
      *         redeem_online_url?: string,
      *         terms_conditions?: string,
-     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *         cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *         cta_url?: string
      *     }
      * } $params
@@ -924,7 +1014,15 @@ final class Posts extends ApiResource
      *             }
      *         }|null,
      *         linkedin?: array{
-     *             title?: string
+     *             title?: string,
+     *             cover_url?: string,
+     *             poll?: array{
+     *                 question: string,
+     *                 options: list<string>,
+     *                 duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *             },
+     *             first_comment?: string,
+     *             comments_disabled?: bool
      *         }|null,
      *         pinterest?: array{
      *             board_id?: string,
@@ -942,7 +1040,17 @@ final class Posts extends ApiResource
      *             made_for_kids?: bool,
      *             notify_subscribers?: bool,
      *             cover_url?: string,
-     *             contains_synthetic_media?: bool
+     *             contains_synthetic_media?: bool,
+     *             license?: 'youtube'|'creativeCommon',
+     *             embeddable?: bool,
+     *             public_stats_viewable?: bool,
+     *             has_paid_product_placement?: bool,
+     *             default_language?: string,
+     *             recording_date?: string,
+     *             localizations?: array<string, array{
+     *                 title: string,
+     *                 description?: string
+     *             }>
      *         }|null,
      *         created_at: string,
      *         tiktok?: array{
@@ -975,7 +1083,7 @@ final class Posts extends ApiResource
      *             coupon_code?: string,
      *             redeem_online_url?: string,
      *             terms_conditions?: string,
-     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *             cta_url?: string
      *         }|null
      *     }
@@ -1089,7 +1197,15 @@ final class Posts extends ApiResource
      *             }
      *         }|null,
      *         linkedin?: array{
-     *             title?: string
+     *             title?: string,
+     *             cover_url?: string,
+     *             poll?: array{
+     *                 question: string,
+     *                 options: list<string>,
+     *                 duration: 'ONE_DAY'|'THREE_DAYS'|'SEVEN_DAYS'|'FOURTEEN_DAYS'
+     *             },
+     *             first_comment?: string,
+     *             comments_disabled?: bool
      *         }|null,
      *         pinterest?: array{
      *             board_id?: string,
@@ -1107,7 +1223,17 @@ final class Posts extends ApiResource
      *             made_for_kids?: bool,
      *             notify_subscribers?: bool,
      *             cover_url?: string,
-     *             contains_synthetic_media?: bool
+     *             contains_synthetic_media?: bool,
+     *             license?: 'youtube'|'creativeCommon',
+     *             embeddable?: bool,
+     *             public_stats_viewable?: bool,
+     *             has_paid_product_placement?: bool,
+     *             default_language?: string,
+     *             recording_date?: string,
+     *             localizations?: array<string, array{
+     *                 title: string,
+     *                 description?: string
+     *             }>
      *         }|null,
      *         created_at: string,
      *         tiktok?: array{
@@ -1140,7 +1266,7 @@ final class Posts extends ApiResource
      *             coupon_code?: string,
      *             redeem_online_url?: string,
      *             terms_conditions?: string,
-     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP',
+     *             cta_type?: 'BOOK'|'ORDER'|'SHOP'|'LEARN_MORE'|'SIGN_UP'|'CALL',
      *             cta_url?: string
      *         }|null
      *     }
