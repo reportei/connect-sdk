@@ -2,6 +2,8 @@
 
 Official clients for the [Reportei Connect API](https://developers.reportei.com/connect) in four languages. Every SDK shares the same behaviour (API key and customer token auth, retries that honour `Retry-After`, automatic `Idempotency-Key`, typed errors, pagination iterators and webhook signature verification), and its methods and types are generated from the API's OpenAPI spec, so they follow the [API reference](https://developers.reportei.com/connect) one to one: one resource per tag, one method per `operationId`.
 
+No account or API key yet? Start with the [implementation guide](https://app.connect.reportei.com/provision.md), written for coding agents: it creates the account, gets the key and ends with a real metric.
+
 | Language | Package | Install | Docs |
 |---|---|---|---|
 | [Node.js / TypeScript](./node) | [`@reportei/connect`](https://www.npmjs.com/package/@reportei/connect) | `npm install @reportei/connect` | [Node SDK](https://developers.reportei.com/connect/sdks/node) |

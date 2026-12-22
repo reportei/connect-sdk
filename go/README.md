@@ -2,6 +2,8 @@
 
 Official Go client for the [Reportei Connect API](https://developers.reportei.com/connect): customers, integration sessions, metrics, ads, posts, media, toolkits and webhooks, with a struct for every request and response.
 
+No account or API key yet? Start with the [implementation guide](https://app.connect.reportei.com/provision.md), written for coding agents: it creates the account, gets the key and ends with a real metric.
+
 ```bash
 go get github.com/reportei/connect-sdk/go
 ```
