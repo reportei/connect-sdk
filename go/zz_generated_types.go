@@ -311,12 +311,16 @@ type AdsAdsetDuplicateRequestSchedule struct {
 }
 
 type AdsAdsetFacebookAds struct {
-	OptimizationGoal *string                       `json:"optimization_goal,omitempty"`
-	BillingEvent     *string                       `json:"billing_event,omitempty"`
-	BidStrategy      *string                       `json:"bid_strategy,omitempty"`
-	BidAmount        *float64                      `json:"bid_amount,omitempty"`
-	Placements       map[string]any                `json:"placements,omitempty"`
-	Targeting        *AdsAdsetFacebookAdsTargeting `json:"targeting,omitempty"`
+	OptimizationGoal       *string                       `json:"optimization_goal,omitempty"`
+	BillingEvent           *string                       `json:"billing_event,omitempty"`
+	BidStrategy            *string                       `json:"bid_strategy,omitempty"`
+	BidAmount              *float64                      `json:"bid_amount,omitempty"`
+	DailyMinSpendTarget    *float64                      `json:"daily_min_spend_target,omitempty"`
+	DailySpendCap          *float64                      `json:"daily_spend_cap,omitempty"`
+	LifetimeMinSpendTarget *float64                      `json:"lifetime_min_spend_target,omitempty"`
+	LifetimeSpendCap       *float64                      `json:"lifetime_spend_cap,omitempty"`
+	Placements             map[string]any                `json:"placements,omitempty"`
+	Targeting              *AdsAdsetFacebookAdsTargeting `json:"targeting,omitempty"`
 }
 
 type AdsAdsetFacebookAdsTargeting struct {
@@ -370,9 +374,17 @@ type AdsAdsetInputFacebookAds struct {
 	BillingEvent string                               `json:"billing_event"`
 	BidStrategy  *AdsAdsetInputFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                            `json:"bid_amount,omitempty"`
-	Placements *AdsAdsetInputFacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *AdsAdsetInputFacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *float64 `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *float64 `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *float64 `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *float64                            `json:"lifetime_spend_cap,omitempty"`
+	Placements       *AdsAdsetInputFacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *AdsAdsetInputFacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.
@@ -567,9 +579,17 @@ type AdsAdsetUpdateFacebookAds struct {
 	BillingEvent *string                               `json:"billing_event,omitempty"`
 	BidStrategy  *AdsAdsetUpdateFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                             `json:"bid_amount,omitempty"`
-	Placements *AdsAdsetUpdateFacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *AdsAdsetUpdateFacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *float64 `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *float64 `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *float64 `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *float64                             `json:"lifetime_spend_cap,omitempty"`
+	Placements       *AdsAdsetUpdateFacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *AdsAdsetUpdateFacebookAdsTargeting  `json:"targeting,omitempty"`
 }
 
 type AdsAdsetUpdateFacebookAdsBidStrategy string
@@ -702,9 +722,17 @@ type AdsBoostRequestAdsetVariant2FacebookAds struct {
 	BillingEvent string                                              `json:"billing_event"`
 	BidStrategy  *AdsBoostRequestAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                           `json:"bid_amount,omitempty"`
-	Placements *AdsBoostRequestAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *AdsBoostRequestAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *float64 `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *float64 `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *float64 `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *float64                                           `json:"lifetime_spend_cap,omitempty"`
+	Placements       *AdsBoostRequestAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *AdsBoostRequestAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.
@@ -1915,9 +1943,17 @@ type AdsTreeRequestAdsetVariant2FacebookAds struct {
 	BillingEvent string                                             `json:"billing_event"`
 	BidStrategy  *AdsTreeRequestAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                          `json:"bid_amount,omitempty"`
-	Placements *AdsTreeRequestAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *AdsTreeRequestAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *float64 `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *float64 `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *float64 `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *float64                                          `json:"lifetime_spend_cap,omitempty"`
+	Placements       *AdsTreeRequestAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *AdsTreeRequestAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.
@@ -2114,9 +2150,17 @@ type BoostAdsPostParamsAdsetVariant2FacebookAds struct {
 	BillingEvent string                                                 `json:"billing_event"`
 	BidStrategy  *BoostAdsPostParamsAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                              `json:"bid_amount,omitempty"`
-	Placements *BoostAdsPostParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *BoostAdsPostParamsAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *Nullable[float64] `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *Nullable[float64] `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *Nullable[float64] `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *Nullable[float64]                                    `json:"lifetime_spend_cap,omitempty"`
+	Placements       *BoostAdsPostParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *BoostAdsPostParamsAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.
@@ -2260,9 +2304,17 @@ type CreateAdsAdsetParamsFacebookAds struct {
 	BillingEvent string                                      `json:"billing_event"`
 	BidStrategy  *CreateAdsAdsetParamsFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                   `json:"bid_amount,omitempty"`
-	Placements *CreateAdsAdsetParamsFacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *CreateAdsAdsetParamsFacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *Nullable[float64] `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *Nullable[float64] `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *Nullable[float64] `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *Nullable[float64]                         `json:"lifetime_spend_cap,omitempty"`
+	Placements       *CreateAdsAdsetParamsFacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *CreateAdsAdsetParamsFacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.
@@ -2451,9 +2503,17 @@ type CreateAdsParamsAdsetVariant2FacebookAds struct {
 	BillingEvent string                                              `json:"billing_event"`
 	BidStrategy  *CreateAdsParamsAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                           `json:"bid_amount,omitempty"`
-	Placements *CreateAdsParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *CreateAdsParamsAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *Nullable[float64] `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *Nullable[float64] `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *Nullable[float64] `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *Nullable[float64]                                 `json:"lifetime_spend_cap,omitempty"`
+	Placements       *CreateAdsParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *CreateAdsParamsAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.
@@ -2704,7 +2764,7 @@ type CreatePostParams struct {
 	Facebook *CreatePostParamsFacebook `json:"facebook,omitempty"`
 	// Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 	Threads *CreatePostParamsThreads `json:"threads,omitempty"`
-	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
+	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comme…
 	Linkedin *CreatePostParamsLinkedin `json:"linkedin,omitempty"`
 	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 	Pinterest *CreatePostParamsPinterest `json:"pinterest,omitempty"`
@@ -2773,9 +2833,9 @@ type CreatePostParamsGoogleMyBusiness struct {
 	RedeemOnlineURL *string `json:"redeem_online_url,omitempty"`
 	// `OFFER` only.
 	TermsConditions *string `json:"terms_conditions,omitempty"`
-	// `STANDARD` and `EVENT` only. The button, with `cta_url`.
+	// `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`.
 	CtaType *CreatePostParamsGoogleMyBusinessCtaType `json:"cta_type,omitempty"`
-	// `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`.
+	// `STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`.
 	CtaURL *string `json:"cta_url,omitempty"`
 }
 
@@ -2788,7 +2848,7 @@ const (
 	CreatePostParamsGoogleMyBusinessTopicTypeOFFER    CreatePostParamsGoogleMyBusinessTopicType = "OFFER"
 )
 
-// CreatePostParamsGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`.
+// CreatePostParamsGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`.
 type CreatePostParamsGoogleMyBusinessCtaType string
 
 const (
@@ -2797,6 +2857,7 @@ const (
 	CreatePostParamsGoogleMyBusinessCtaTypeSHOP      CreatePostParamsGoogleMyBusinessCtaType = "SHOP"
 	CreatePostParamsGoogleMyBusinessCtaTypeLEARNMORE CreatePostParamsGoogleMyBusinessCtaType = "LEARN_MORE"
 	CreatePostParamsGoogleMyBusinessCtaTypeSIGNUP    CreatePostParamsGoogleMyBusinessCtaType = "SIGN_UP"
+	CreatePostParamsGoogleMyBusinessCtaTypeCALL      CreatePostParamsGoogleMyBusinessCtaType = "CALL"
 )
 
 // CreatePostParamsInstagram: Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
@@ -2823,10 +2884,32 @@ const (
 	CreatePostParamsInstagramTrialGraduationStrategySSPERFORMANCE CreatePostParamsInstagramTrialGraduationStrategy = "SS_PERFORMANCE"
 )
 
-// CreatePostParamsLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
+// CreatePostParamsLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comme…
 type CreatePostParamsLinkedin struct {
 	Title *string `json:"title,omitempty"`
+	// The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks.
+	CoverURL *string                       `json:"cover_url,omitempty"`
+	Poll     *CreatePostParamsLinkedinPoll `json:"poll,omitempty"`
+	// Published by the account right after the post. A failure does not fail the post.
+	FirstComment *string `json:"first_comment,omitempty"`
+	// Closes the comments right after the post is published. A failure does not fail the post.
+	CommentsDisabled *bool `json:"comments_disabled,omitempty"`
 }
+
+type CreatePostParamsLinkedinPoll struct {
+	Question string                               `json:"question"`
+	Options  []string                             `json:"options"`
+	Duration CreatePostParamsLinkedinPollDuration `json:"duration"`
+}
+
+type CreatePostParamsLinkedinPollDuration string
+
+const (
+	CreatePostParamsLinkedinPollDurationONEDAY       CreatePostParamsLinkedinPollDuration = "ONE_DAY"
+	CreatePostParamsLinkedinPollDurationTHREEDAYS    CreatePostParamsLinkedinPollDuration = "THREE_DAYS"
+	CreatePostParamsLinkedinPollDurationSEVENDAYS    CreatePostParamsLinkedinPollDuration = "SEVEN_DAYS"
+	CreatePostParamsLinkedinPollDurationFOURTEENDAYS CreatePostParamsLinkedinPollDuration = "FOURTEEN_DAYS"
+)
 
 type CreatePostParamsMediaItem struct {
 	Type CreatePostParamsMediaItemType `json:"type"`
@@ -2983,6 +3066,20 @@ type CreatePostParamsYoutube struct {
 	CoverURL          *string                               `json:"cover_url,omitempty"`
 	// Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video.
 	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
+	// Without it, YouTube uses the standard license (`youtube`).
+	License *CreatePostParamsYoutubeLicense `json:"license,omitempty"`
+	// Whether other sites may embed the video. YouTube defaults to true.
+	Embeddable *bool `json:"embeddable,omitempty"`
+	// Whether anyone sees the extended statistics of the video. YouTube defaults to true.
+	PublicStatsViewable *bool `json:"public_stats_viewable,omitempty"`
+	// Declares a paid promotion in the video.
+	HasPaidProductPlacement *bool `json:"has_paid_product_placement,omitempty"`
+	// BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`.
+	DefaultLanguage *string `json:"default_language,omitempty"`
+	// `Y-m-d`.
+	RecordingDate *string `json:"recording_date,omitempty"`
+	// Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them.
+	Localizations map[string]CreatePostParamsYoutubeLocalizationsValue `json:"localizations,omitempty"`
 }
 
 type CreatePostParamsYoutubePrivacyStatus string
@@ -2992,6 +3089,21 @@ const (
 	CreatePostParamsYoutubePrivacyStatusUnlisted CreatePostParamsYoutubePrivacyStatus = "unlisted"
 	CreatePostParamsYoutubePrivacyStatusPrivate  CreatePostParamsYoutubePrivacyStatus = "private"
 )
+
+// CreatePostParamsYoutubeLicense: Without it, YouTube uses the standard license (`youtube`).
+type CreatePostParamsYoutubeLicense string
+
+const (
+	CreatePostParamsYoutubeLicenseYoutube        CreatePostParamsYoutubeLicense = "youtube"
+	CreatePostParamsYoutubeLicenseCreativeCommon CreatePostParamsYoutubeLicense = "creativeCommon"
+)
+
+type CreatePostParamsYoutubeLocalizationsValue struct {
+	// No `<` and `>`.
+	Title string `json:"title"`
+	// Up to 5000 bytes, no `<` and `>`.
+	Description *string `json:"description,omitempty"`
+}
 
 type CreatePostResponse struct {
 	Post PostsPost `json:"post"`
@@ -5705,7 +5817,7 @@ type PostsCreateRequest struct {
 	Facebook *PostsCreateRequestFacebook `json:"facebook,omitempty"`
 	// Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 	Threads *PostsCreateRequestThreads `json:"threads,omitempty"`
-	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
+	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comme…
 	Linkedin *PostsCreateRequestLinkedin `json:"linkedin,omitempty"`
 	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 	Pinterest *PostsCreateRequestPinterest `json:"pinterest,omitempty"`
@@ -5774,9 +5886,9 @@ type PostsCreateRequestGoogleMyBusiness struct {
 	RedeemOnlineURL *string `json:"redeem_online_url,omitempty"`
 	// `OFFER` only.
 	TermsConditions *string `json:"terms_conditions,omitempty"`
-	// `STANDARD` and `EVENT` only. The button, with `cta_url`.
+	// `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`.
 	CtaType *PostsCreateRequestGoogleMyBusinessCtaType `json:"cta_type,omitempty"`
-	// `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`.
+	// `STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`.
 	CtaURL *string `json:"cta_url,omitempty"`
 }
 
@@ -5789,7 +5901,7 @@ const (
 	PostsCreateRequestGoogleMyBusinessTopicTypeOFFER    PostsCreateRequestGoogleMyBusinessTopicType = "OFFER"
 )
 
-// PostsCreateRequestGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`.
+// PostsCreateRequestGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`.
 type PostsCreateRequestGoogleMyBusinessCtaType string
 
 const (
@@ -5798,6 +5910,7 @@ const (
 	PostsCreateRequestGoogleMyBusinessCtaTypeSHOP      PostsCreateRequestGoogleMyBusinessCtaType = "SHOP"
 	PostsCreateRequestGoogleMyBusinessCtaTypeLEARNMORE PostsCreateRequestGoogleMyBusinessCtaType = "LEARN_MORE"
 	PostsCreateRequestGoogleMyBusinessCtaTypeSIGNUP    PostsCreateRequestGoogleMyBusinessCtaType = "SIGN_UP"
+	PostsCreateRequestGoogleMyBusinessCtaTypeCALL      PostsCreateRequestGoogleMyBusinessCtaType = "CALL"
 )
 
 // PostsCreateRequestInstagram: Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
@@ -5824,10 +5937,32 @@ const (
 	PostsCreateRequestInstagramTrialGraduationStrategySSPERFORMANCE PostsCreateRequestInstagramTrialGraduationStrategy = "SS_PERFORMANCE"
 )
 
-// PostsCreateRequestLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
+// PostsCreateRequestLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comme…
 type PostsCreateRequestLinkedin struct {
 	Title *string `json:"title,omitempty"`
+	// The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks.
+	CoverURL *string                         `json:"cover_url,omitempty"`
+	Poll     *PostsCreateRequestLinkedinPoll `json:"poll,omitempty"`
+	// Published by the account right after the post. A failure does not fail the post.
+	FirstComment *string `json:"first_comment,omitempty"`
+	// Closes the comments right after the post is published. A failure does not fail the post.
+	CommentsDisabled *bool `json:"comments_disabled,omitempty"`
 }
+
+type PostsCreateRequestLinkedinPoll struct {
+	Question string                                 `json:"question"`
+	Options  []string                               `json:"options"`
+	Duration PostsCreateRequestLinkedinPollDuration `json:"duration"`
+}
+
+type PostsCreateRequestLinkedinPollDuration string
+
+const (
+	PostsCreateRequestLinkedinPollDurationONEDAY       PostsCreateRequestLinkedinPollDuration = "ONE_DAY"
+	PostsCreateRequestLinkedinPollDurationTHREEDAYS    PostsCreateRequestLinkedinPollDuration = "THREE_DAYS"
+	PostsCreateRequestLinkedinPollDurationSEVENDAYS    PostsCreateRequestLinkedinPollDuration = "SEVEN_DAYS"
+	PostsCreateRequestLinkedinPollDurationFOURTEENDAYS PostsCreateRequestLinkedinPollDuration = "FOURTEEN_DAYS"
+)
 
 type PostsCreateRequestMediaItem struct {
 	Type PostsCreateRequestMediaItemType `json:"type"`
@@ -5984,6 +6119,20 @@ type PostsCreateRequestYoutube struct {
 	CoverURL          *string                                 `json:"cover_url,omitempty"`
 	// Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video.
 	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
+	// Without it, YouTube uses the standard license (`youtube`).
+	License *PostsCreateRequestYoutubeLicense `json:"license,omitempty"`
+	// Whether other sites may embed the video. YouTube defaults to true.
+	Embeddable *bool `json:"embeddable,omitempty"`
+	// Whether anyone sees the extended statistics of the video. YouTube defaults to true.
+	PublicStatsViewable *bool `json:"public_stats_viewable,omitempty"`
+	// Declares a paid promotion in the video.
+	HasPaidProductPlacement *bool `json:"has_paid_product_placement,omitempty"`
+	// BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`.
+	DefaultLanguage *string `json:"default_language,omitempty"`
+	// `Y-m-d`.
+	RecordingDate *string `json:"recording_date,omitempty"`
+	// Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them.
+	Localizations map[string]PostsCreateRequestYoutubeLocalizationsValue `json:"localizations,omitempty"`
 }
 
 type PostsCreateRequestYoutubePrivacyStatus string
@@ -5994,10 +6143,25 @@ const (
 	PostsCreateRequestYoutubePrivacyStatusPrivate  PostsCreateRequestYoutubePrivacyStatus = "private"
 )
 
+// PostsCreateRequestYoutubeLicense: Without it, YouTube uses the standard license (`youtube`).
+type PostsCreateRequestYoutubeLicense string
+
+const (
+	PostsCreateRequestYoutubeLicenseYoutube        PostsCreateRequestYoutubeLicense = "youtube"
+	PostsCreateRequestYoutubeLicenseCreativeCommon PostsCreateRequestYoutubeLicense = "creativeCommon"
+)
+
+type PostsCreateRequestYoutubeLocalizationsValue struct {
+	// No `<` and `>`.
+	Title string `json:"title"`
+	// Up to 5000 bytes, no `<` and `>`.
+	Description *string `json:"description,omitempty"`
+}
+
 // PostsError: The posts module's business refusals. Branch on `error_code`.
 type PostsError struct {
 	Message string `json:"message"`
-	// `idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progress…
+	// `idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `comments_disabled_not_supported` (`linkedin.comments_disabled` on a `linkedin_personal` co…
 	ErrorCode string `json:"error_code"`
 	// Only on `409`: the post that already holds that `external_reference` in the account.
 	PostUUID *string `json:"post_uuid,omitempty"`
@@ -6056,7 +6220,7 @@ type PostsPost struct {
 	Facebook *PostsPostFacebook `json:"facebook,omitempty"`
 	// Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 	Threads *PostsPostThreads `json:"threads,omitempty"`
-	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
+	// LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comme…
 	Linkedin *PostsPostLinkedin `json:"linkedin,omitempty"`
 	// Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 	Pinterest *PostsPostPinterest `json:"pinterest,omitempty"`
@@ -6120,9 +6284,9 @@ type PostsPostGoogleMyBusiness struct {
 	RedeemOnlineURL *string `json:"redeem_online_url,omitempty"`
 	// `OFFER` only.
 	TermsConditions *string `json:"terms_conditions,omitempty"`
-	// `STANDARD` and `EVENT` only. The button, with `cta_url`.
+	// `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`.
 	CtaType *PostsPostGoogleMyBusinessCtaType `json:"cta_type,omitempty"`
-	// `STANDARD` and `EVENT` only. Where the button leads, with `cta_type`.
+	// `STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`.
 	CtaURL *string `json:"cta_url,omitempty"`
 }
 
@@ -6135,7 +6299,7 @@ const (
 	PostsPostGoogleMyBusinessTopicTypeOFFER    PostsPostGoogleMyBusinessTopicType = "OFFER"
 )
 
-// PostsPostGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`.
+// PostsPostGoogleMyBusinessCtaType: `STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`.
 type PostsPostGoogleMyBusinessCtaType string
 
 const (
@@ -6144,6 +6308,7 @@ const (
 	PostsPostGoogleMyBusinessCtaTypeSHOP      PostsPostGoogleMyBusinessCtaType = "SHOP"
 	PostsPostGoogleMyBusinessCtaTypeLEARNMORE PostsPostGoogleMyBusinessCtaType = "LEARN_MORE"
 	PostsPostGoogleMyBusinessCtaTypeSIGNUP    PostsPostGoogleMyBusinessCtaType = "SIGN_UP"
+	PostsPostGoogleMyBusinessCtaTypeCALL      PostsPostGoogleMyBusinessCtaType = "CALL"
 )
 
 // PostsPostInstagram: Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
@@ -6170,10 +6335,32 @@ const (
 	PostsPostInstagramTrialGraduationStrategySSPERFORMANCE PostsPostInstagramTrialGraduationStrategy = "SS_PERFORMANCE"
 )
 
-// PostsPostLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.
+// PostsPostLinkedin: LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comme…
 type PostsPostLinkedin struct {
 	Title *string `json:"title,omitempty"`
+	// The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks.
+	CoverURL *string                `json:"cover_url,omitempty"`
+	Poll     *PostsPostLinkedinPoll `json:"poll,omitempty"`
+	// Published by the account right after the post. A failure does not fail the post.
+	FirstComment *string `json:"first_comment,omitempty"`
+	// Closes the comments right after the post is published. A failure does not fail the post.
+	CommentsDisabled *bool `json:"comments_disabled,omitempty"`
 }
+
+type PostsPostLinkedinPoll struct {
+	Question string                        `json:"question"`
+	Options  []string                      `json:"options"`
+	Duration PostsPostLinkedinPollDuration `json:"duration"`
+}
+
+type PostsPostLinkedinPollDuration string
+
+const (
+	PostsPostLinkedinPollDurationONEDAY       PostsPostLinkedinPollDuration = "ONE_DAY"
+	PostsPostLinkedinPollDurationTHREEDAYS    PostsPostLinkedinPollDuration = "THREE_DAYS"
+	PostsPostLinkedinPollDurationSEVENDAYS    PostsPostLinkedinPollDuration = "SEVEN_DAYS"
+	PostsPostLinkedinPollDurationFOURTEENDAYS PostsPostLinkedinPollDuration = "FOURTEEN_DAYS"
+)
 
 // PostsPostPinterest: Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt…
 type PostsPostPinterest struct {
@@ -6306,6 +6493,20 @@ type PostsPostYoutube struct {
 	CoverURL          *string                        `json:"cover_url,omitempty"`
 	// Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video.
 	ContainsSyntheticMedia *bool `json:"contains_synthetic_media,omitempty"`
+	// Without it, YouTube uses the standard license (`youtube`).
+	License *PostsPostYoutubeLicense `json:"license,omitempty"`
+	// Whether other sites may embed the video. YouTube defaults to true.
+	Embeddable *bool `json:"embeddable,omitempty"`
+	// Whether anyone sees the extended statistics of the video. YouTube defaults to true.
+	PublicStatsViewable *bool `json:"public_stats_viewable,omitempty"`
+	// Declares a paid promotion in the video.
+	HasPaidProductPlacement *bool `json:"has_paid_product_placement,omitempty"`
+	// BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`.
+	DefaultLanguage *string `json:"default_language,omitempty"`
+	// `Y-m-d`.
+	RecordingDate *string `json:"recording_date,omitempty"`
+	// Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them.
+	Localizations map[string]PostsPostYoutubeLocalizationsValue `json:"localizations,omitempty"`
 }
 
 type PostsPostYoutubePrivacyStatus string
@@ -6315,6 +6516,21 @@ const (
 	PostsPostYoutubePrivacyStatusUnlisted PostsPostYoutubePrivacyStatus = "unlisted"
 	PostsPostYoutubePrivacyStatusPrivate  PostsPostYoutubePrivacyStatus = "private"
 )
+
+// PostsPostYoutubeLicense: Without it, YouTube uses the standard license (`youtube`).
+type PostsPostYoutubeLicense string
+
+const (
+	PostsPostYoutubeLicenseYoutube        PostsPostYoutubeLicense = "youtube"
+	PostsPostYoutubeLicenseCreativeCommon PostsPostYoutubeLicense = "creativeCommon"
+)
+
+type PostsPostYoutubeLocalizationsValue struct {
+	// No `<` and `>`.
+	Title string `json:"title"`
+	// Up to 5000 bytes, no `<` and `>`.
+	Description *string `json:"description,omitempty"`
+}
 
 // PostsPublishing: The publishing state. `error` is filled in when it failed.
 type PostsPublishing struct {
@@ -6985,9 +7201,17 @@ type UpdateAdsAdsetParamsFacebookAds struct {
 	BillingEvent *string                                     `json:"billing_event,omitempty"`
 	BidStrategy  *UpdateAdsAdsetParamsFacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                   `json:"bid_amount,omitempty"`
-	Placements *UpdateAdsAdsetParamsFacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *UpdateAdsAdsetParamsFacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *Nullable[float64] `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *Nullable[float64] `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *Nullable[float64] `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *Nullable[float64]                         `json:"lifetime_spend_cap,omitempty"`
+	Placements       *UpdateAdsAdsetParamsFacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *UpdateAdsAdsetParamsFacebookAdsTargeting  `json:"targeting,omitempty"`
 }
 
 type UpdateAdsAdsetParamsFacebookAdsBidStrategy string
@@ -7178,9 +7402,17 @@ type ValidateAdsParamsAdsetVariant2FacebookAds struct {
 	BillingEvent string                                                `json:"billing_event"`
 	BidStrategy  *ValidateAdsParamsAdsetVariant2FacebookAdsBidStrategy `json:"bid_strategy,omitempty"`
 	// Requires `bid_strategy`.
-	BidAmount  *float64                                             `json:"bid_amount,omitempty"`
-	Placements *ValidateAdsParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
-	Targeting  *ValidateAdsParamsAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
+	BidAmount *float64 `json:"bid_amount,omitempty"`
+	// Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it.
+	DailyMinSpendTarget *Nullable[float64] `json:"daily_min_spend_target,omitempty"`
+	// Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it.
+	DailySpendCap *Nullable[float64] `json:"daily_spend_cap,omitempty"`
+	// Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it.
+	LifetimeMinSpendTarget *Nullable[float64] `json:"lifetime_min_spend_target,omitempty"`
+	// Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it.
+	LifetimeSpendCap *Nullable[float64]                                   `json:"lifetime_spend_cap,omitempty"`
+	Placements       *ValidateAdsParamsAdsetVariant2FacebookAdsPlacements `json:"placements,omitempty"`
+	Targeting        *ValidateAdsParamsAdsetVariant2FacebookAdsTargeting  `json:"targeting,omitempty"`
 	// Create only. Pixel, page, or custom conversion must belong to the connection's account.
 	PromotedObject map[string]any `json:"promoted_object,omitempty"`
 	// Create only.

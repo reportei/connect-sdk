@@ -208,6 +208,7 @@ __all__ = [
     "CreatePostParamsGoogleMyBusiness",
     "CreatePostParamsInstagram",
     "CreatePostParamsLinkedin",
+    "CreatePostParamsLinkedinPoll",
     "CreatePostParamsMediaItem",
     "CreatePostParamsMediaItemUserTagsItem",
     "CreatePostParamsPinterest",
@@ -217,6 +218,7 @@ __all__ = [
     "CreatePostParamsThreadsTextEntitiesItem",
     "CreatePostParamsTiktok",
     "CreatePostParamsYoutube",
+    "CreatePostParamsYoutubeLocalizationsValue",
     "CreatePostResponse",
     "CreateSharedIntegrationSessionParams",
     "CreateSharedIntegrationSessionParamsSourceIdsItem",
@@ -466,6 +468,7 @@ __all__ = [
     "PostsCreateRequestGoogleMyBusiness",
     "PostsCreateRequestInstagram",
     "PostsCreateRequestLinkedin",
+    "PostsCreateRequestLinkedinPoll",
     "PostsCreateRequestMediaItem",
     "PostsCreateRequestMediaItemUserTagsItem",
     "PostsCreateRequestPinterest",
@@ -475,6 +478,7 @@ __all__ = [
     "PostsCreateRequestThreadsTextEntitiesItem",
     "PostsCreateRequestTiktok",
     "PostsCreateRequestYoutube",
+    "PostsCreateRequestYoutubeLocalizationsValue",
     "PostsError",
     "PostsMedia",
     "PostsMediaUserTagsItem",
@@ -484,6 +488,7 @@ __all__ = [
     "PostsPostGoogleMyBusiness",
     "PostsPostInstagram",
     "PostsPostLinkedin",
+    "PostsPostLinkedinPoll",
     "PostsPostPinterest",
     "PostsPostThreads",
     "PostsPostThreadsPollAttachment",
@@ -491,6 +496,7 @@ __all__ = [
     "PostsPostThreadsTextEntitiesItem",
     "PostsPostTiktok",
     "PostsPostYoutube",
+    "PostsPostYoutubeLocalizationsValue",
     "PostsPublishing",
     "PostsPublishingError",
     "RateLimitError",
@@ -792,6 +798,10 @@ class AdsAdsetFacebookAds(TypedDict):
     billing_event: NotRequired[Optional[str]]
     bid_strategy: NotRequired[Optional[str]]
     bid_amount: NotRequired[Optional[float]]
+    daily_min_spend_target: NotRequired[Optional[float]]
+    daily_spend_cap: NotRequired[Optional[float]]
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    lifetime_spend_cap: NotRequired[Optional[float]]
     placements: NotRequired[Optional[Dict[str, Any]]]
     targeting: NotRequired[Optional[AdsAdsetFacebookAdsTargeting]]
 
@@ -836,6 +846,14 @@ class AdsAdsetInputFacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[AdsAdsetInputFacebookAdsPlacements]
     targeting: NotRequired[AdsAdsetInputFacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]
@@ -986,6 +1004,14 @@ class AdsAdsetUpdateFacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[AdsAdsetUpdateFacebookAdsPlacements]
     targeting: NotRequired[AdsAdsetUpdateFacebookAdsTargeting]
 
@@ -1094,6 +1120,14 @@ class AdsBoostRequestAdsetVariant2FacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[AdsBoostRequestAdsetVariant2FacebookAdsPlacements]
     targeting: NotRequired[AdsBoostRequestAdsetVariant2FacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]
@@ -1883,6 +1917,14 @@ class AdsTreeRequestAdsetVariant2FacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[AdsTreeRequestAdsetVariant2FacebookAdsPlacements]
     targeting: NotRequired[AdsTreeRequestAdsetVariant2FacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]
@@ -2022,6 +2064,14 @@ class BoostAdsPostParamsAdsetVariant2FacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[BoostAdsPostParamsAdsetVariant2FacebookAdsPlacements]
     targeting: NotRequired[BoostAdsPostParamsAdsetVariant2FacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]
@@ -2135,6 +2185,14 @@ class CreateAdsAdsetParamsFacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[CreateAdsAdsetParamsFacebookAdsPlacements]
     targeting: NotRequired[CreateAdsAdsetParamsFacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]
@@ -2260,6 +2318,14 @@ class CreateAdsParamsAdsetVariant2FacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[CreateAdsParamsAdsetVariant2FacebookAdsPlacements]
     targeting: NotRequired[CreateAdsParamsAdsetVariant2FacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]
@@ -2466,7 +2532,7 @@ class CreatePostParams(TypedDict):
     threads: NotRequired[CreatePostParamsThreads]
     """Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`…"""
     linkedin: NotRequired[CreatePostParamsLinkedin]
-    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
+    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the…"""
     pinterest: NotRequired[CreatePostParamsPinterest]
     """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
     youtube: NotRequired[CreatePostParamsYoutube]
@@ -2510,10 +2576,10 @@ class CreatePostParamsGoogleMyBusiness(TypedDict):
     """`OFFER` only. Where the offer is redeemed."""
     terms_conditions: NotRequired[str]
     """`OFFER` only."""
-    cta_type: NotRequired[Literal["BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP"]]
-    """`STANDARD` and `EVENT` only. The button, with `cta_url`."""
+    cta_type: NotRequired[Literal["BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP", "CALL"]]
+    """`STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`."""
     cta_url: NotRequired[str]
-    """`STANDARD` and `EVENT` only. Where the button leads, with `cta_type`."""
+    """`STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`."""
 
 
 class CreatePostParamsInstagram(TypedDict):
@@ -2535,9 +2601,22 @@ class CreatePostParamsInstagram(TypedDict):
 
 
 class CreatePostParamsLinkedin(TypedDict):
-    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
+    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has."""
 
     title: NotRequired[str]
+    cover_url: NotRequired[str]
+    """The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks."""
+    poll: NotRequired[CreatePostParamsLinkedinPoll]
+    first_comment: NotRequired[str]
+    """Published by the account right after the post. A failure does not fail the post."""
+    comments_disabled: NotRequired[bool]
+    """Closes the comments right after the post is published. A failure does not fail the post."""
+
+
+class CreatePostParamsLinkedinPoll(TypedDict):
+    question: str
+    options: List[str]
+    duration: Literal["ONE_DAY", "THREE_DAYS", "SEVEN_DAYS", "FOURTEEN_DAYS"]
 
 
 class CreatePostParamsMediaItem(TypedDict):
@@ -2667,6 +2746,27 @@ class CreatePostParamsYoutube(TypedDict):
     cover_url: NotRequired[str]
     contains_synthetic_media: NotRequired[bool]
     """Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video."""
+    license: NotRequired[Literal["youtube", "creativeCommon"]]
+    """Without it, YouTube uses the standard license (`youtube`)."""
+    embeddable: NotRequired[bool]
+    """Whether other sites may embed the video. YouTube defaults to true."""
+    public_stats_viewable: NotRequired[bool]
+    """Whether anyone sees the extended statistics of the video. YouTube defaults to true."""
+    has_paid_product_placement: NotRequired[bool]
+    """Declares a paid promotion in the video."""
+    default_language: NotRequired[str]
+    """BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`."""
+    recording_date: NotRequired[str]
+    """`Y-m-d`."""
+    localizations: NotRequired[Dict[str, CreatePostParamsYoutubeLocalizationsValue]]
+    """Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them."""
+
+
+class CreatePostParamsYoutubeLocalizationsValue(TypedDict):
+    title: str
+    """No `<` and `>`."""
+    description: NotRequired[str]
+    """Up to 5000 bytes, no `<` and `>`."""
 
 
 class CreatePostResponse(TypedDict):
@@ -4687,7 +4787,7 @@ class PostsCreateRequest(TypedDict):
     threads: NotRequired[PostsCreateRequestThreads]
     """Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`…"""
     linkedin: NotRequired[PostsCreateRequestLinkedin]
-    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
+    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the…"""
     pinterest: NotRequired[PostsCreateRequestPinterest]
     """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
     youtube: NotRequired[PostsCreateRequestYoutube]
@@ -4731,10 +4831,10 @@ class PostsCreateRequestGoogleMyBusiness(TypedDict):
     """`OFFER` only. Where the offer is redeemed."""
     terms_conditions: NotRequired[str]
     """`OFFER` only."""
-    cta_type: NotRequired[Literal["BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP"]]
-    """`STANDARD` and `EVENT` only. The button, with `cta_url`."""
+    cta_type: NotRequired[Literal["BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP", "CALL"]]
+    """`STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`."""
     cta_url: NotRequired[str]
-    """`STANDARD` and `EVENT` only. Where the button leads, with `cta_type`."""
+    """`STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`."""
 
 
 class PostsCreateRequestInstagram(TypedDict):
@@ -4756,9 +4856,22 @@ class PostsCreateRequestInstagram(TypedDict):
 
 
 class PostsCreateRequestLinkedin(TypedDict):
-    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
+    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has."""
 
     title: NotRequired[str]
+    cover_url: NotRequired[str]
+    """The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks."""
+    poll: NotRequired[PostsCreateRequestLinkedinPoll]
+    first_comment: NotRequired[str]
+    """Published by the account right after the post. A failure does not fail the post."""
+    comments_disabled: NotRequired[bool]
+    """Closes the comments right after the post is published. A failure does not fail the post."""
+
+
+class PostsCreateRequestLinkedinPoll(TypedDict):
+    question: str
+    options: List[str]
+    duration: Literal["ONE_DAY", "THREE_DAYS", "SEVEN_DAYS", "FOURTEEN_DAYS"]
 
 
 class PostsCreateRequestMediaItem(TypedDict):
@@ -4888,6 +5001,27 @@ class PostsCreateRequestYoutube(TypedDict):
     cover_url: NotRequired[str]
     contains_synthetic_media: NotRequired[bool]
     """Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video."""
+    license: NotRequired[Literal["youtube", "creativeCommon"]]
+    """Without it, YouTube uses the standard license (`youtube`)."""
+    embeddable: NotRequired[bool]
+    """Whether other sites may embed the video. YouTube defaults to true."""
+    public_stats_viewable: NotRequired[bool]
+    """Whether anyone sees the extended statistics of the video. YouTube defaults to true."""
+    has_paid_product_placement: NotRequired[bool]
+    """Declares a paid promotion in the video."""
+    default_language: NotRequired[str]
+    """BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`."""
+    recording_date: NotRequired[str]
+    """`Y-m-d`."""
+    localizations: NotRequired[Dict[str, PostsCreateRequestYoutubeLocalizationsValue]]
+    """Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them."""
+
+
+class PostsCreateRequestYoutubeLocalizationsValue(TypedDict):
+    title: str
+    """No `<` and `>`."""
+    description: NotRequired[str]
+    """Up to 5000 bytes, no `<` and `>`."""
 
 
 class PostsError(TypedDict):
@@ -4895,7 +5029,7 @@ class PostsError(TypedDict):
 
     message: str
     error_code: str
-    """`idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progress`, `post_already_published`, `integration_token_invalid` (reconnect the account), `board_not_found`,…"""
+    """`idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `comments_disabled_not_supported` (`linkedin.comments_disabled` on a `linkedin_personal` connection), `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progre…"""
     post_uuid: NotRequired[str]
     """Only on `409`: the post that already holds that `external_reference` in the account."""
 
@@ -4946,7 +5080,7 @@ class PostsPost(TypedDict):
     threads: NotRequired[Optional[PostsPostThreads]]
     """Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`…"""
     linkedin: NotRequired[Optional[PostsPostLinkedin]]
-    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
+    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the…"""
     pinterest: NotRequired[Optional[PostsPostPinterest]]
     """Opções do Pinterest. `board_id` é obrigatório. Os ids de board e seção vêm de `GET /posts/pinterest/boards`. `cover_url` é a capa do pin de vídeo, recusada em pin de imagem: sem ela, a capa é o primeiro frame. O `alt_text` da mídia vai até 500 caracteres; no carrossel, só a primeira mídia leva `alt_text`."""
     youtube: NotRequired[Optional[PostsPostYoutube]]
@@ -4992,10 +5126,10 @@ class PostsPostGoogleMyBusiness(TypedDict):
     """`OFFER` only. Where the offer is redeemed."""
     terms_conditions: NotRequired[str]
     """`OFFER` only."""
-    cta_type: NotRequired[Literal["BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP"]]
-    """`STANDARD` and `EVENT` only. The button, with `cta_url`."""
+    cta_type: NotRequired[Literal["BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP", "CALL"]]
+    """`STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`."""
     cta_url: NotRequired[str]
-    """`STANDARD` and `EVENT` only. Where the button leads, with `cta_type`."""
+    """`STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`."""
 
 
 class PostsPostInstagram(TypedDict):
@@ -5017,9 +5151,22 @@ class PostsPostInstagram(TypedDict):
 
 
 class PostsPostLinkedin(TypedDict):
-    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document."""
+    """LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has."""
 
     title: NotRequired[str]
+    cover_url: NotRequired[str]
+    """The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks."""
+    poll: NotRequired[PostsPostLinkedinPoll]
+    first_comment: NotRequired[str]
+    """Published by the account right after the post. A failure does not fail the post."""
+    comments_disabled: NotRequired[bool]
+    """Closes the comments right after the post is published. A failure does not fail the post."""
+
+
+class PostsPostLinkedinPoll(TypedDict):
+    question: str
+    options: List[str]
+    duration: Literal["ONE_DAY", "THREE_DAYS", "SEVEN_DAYS", "FOURTEEN_DAYS"]
 
 
 class PostsPostPinterest(TypedDict):
@@ -5133,6 +5280,27 @@ class PostsPostYoutube(TypedDict):
     cover_url: NotRequired[str]
     contains_synthetic_media: NotRequired[bool]
     """Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video."""
+    license: NotRequired[Literal["youtube", "creativeCommon"]]
+    """Without it, YouTube uses the standard license (`youtube`)."""
+    embeddable: NotRequired[bool]
+    """Whether other sites may embed the video. YouTube defaults to true."""
+    public_stats_viewable: NotRequired[bool]
+    """Whether anyone sees the extended statistics of the video. YouTube defaults to true."""
+    has_paid_product_placement: NotRequired[bool]
+    """Declares a paid promotion in the video."""
+    default_language: NotRequired[str]
+    """BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`."""
+    recording_date: NotRequired[str]
+    """`Y-m-d`."""
+    localizations: NotRequired[Dict[str, PostsPostYoutubeLocalizationsValue]]
+    """Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them."""
+
+
+class PostsPostYoutubeLocalizationsValue(TypedDict):
+    title: str
+    """No `<` and `>`."""
+    description: NotRequired[str]
+    """Up to 5000 bytes, no `<` and `>`."""
 
 
 class PostsPublishing(TypedDict):
@@ -5599,6 +5767,14 @@ class UpdateAdsAdsetParamsFacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[UpdateAdsAdsetParamsFacebookAdsPlacements]
     targeting: NotRequired[UpdateAdsAdsetParamsFacebookAdsTargeting]
 
@@ -5751,6 +5927,14 @@ class ValidateAdsParamsAdsetVariant2FacebookAds(TypedDict):
     bid_strategy: NotRequired[Literal["lowest_cost", "bid_cap", "cost_cap"]]
     bid_amount: NotRequired[float]
     """Requires `bid_strategy`."""
+    daily_min_spend_target: NotRequired[Optional[float]]
+    """Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."""
+    daily_spend_cap: NotRequired[Optional[float]]
+    """Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."""
+    lifetime_min_spend_target: NotRequired[Optional[float]]
+    """Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."""
+    lifetime_spend_cap: NotRequired[Optional[float]]
+    """Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."""
     placements: NotRequired[ValidateAdsParamsAdsetVariant2FacebookAdsPlacements]
     targeting: NotRequired[ValidateAdsParamsAdsetVariant2FacebookAdsTargeting]
     promoted_object: NotRequired[Dict[str, Any]]

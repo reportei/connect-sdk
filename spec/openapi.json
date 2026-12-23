@@ -19079,6 +19079,18 @@
               "bid_amount": {
                 "type": ["number", "null"]
               },
+              "daily_min_spend_target": {
+                "type": ["number", "null"]
+              },
+              "daily_spend_cap": {
+                "type": ["number", "null"]
+              },
+              "lifetime_min_spend_target": {
+                "type": ["number", "null"]
+              },
+              "lifetime_spend_cap": {
+                "type": ["number", "null"]
+              },
               "placements": {
                 "type": ["object", "null"],
                 "additionalProperties": true
@@ -19912,6 +19924,26 @@
                 "exclusiveMinimum": 0,
                 "description": "Requires `bid_strategy`."
               },
+              "daily_min_spend_target": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "description": "Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."
+              },
+              "daily_spend_cap": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."
+              },
+              "lifetime_min_spend_target": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "description": "Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."
+              },
+              "lifetime_spend_cap": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."
+              },
               "placements": {
                 "type": "object",
                 "additionalProperties": false,
@@ -20085,6 +20117,26 @@
                 "type": "number",
                 "exclusiveMinimum": 0,
                 "description": "Requires `bid_strategy`."
+              },
+              "daily_min_spend_target": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "description": "Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."
+              },
+              "daily_spend_cap": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."
+              },
+              "lifetime_min_spend_target": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "description": "Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."
+              },
+              "lifetime_spend_cap": {
+                "type": ["number", "null"],
+                "exclusiveMinimum": 0,
+                "description": "Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."
               },
               "placements": {
                 "type": "object",
@@ -20551,6 +20603,26 @@
                         "exclusiveMinimum": 0,
                         "description": "Requires `bid_strategy`."
                       },
+                      "daily_min_spend_target": {
+                        "type": ["number", "null"],
+                        "minimum": 0,
+                        "description": "Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."
+                      },
+                      "daily_spend_cap": {
+                        "type": ["number", "null"],
+                        "exclusiveMinimum": 0,
+                        "description": "Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."
+                      },
+                      "lifetime_min_spend_target": {
+                        "type": ["number", "null"],
+                        "minimum": 0,
+                        "description": "Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."
+                      },
+                      "lifetime_spend_cap": {
+                        "type": ["number", "null"],
+                        "exclusiveMinimum": 0,
+                        "description": "Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."
+                      },
                       "placements": {
                         "type": "object",
                         "additionalProperties": false,
@@ -20817,6 +20889,26 @@
                         "type": "number",
                         "exclusiveMinimum": 0,
                         "description": "Requires `bid_strategy`."
+                      },
+                      "daily_min_spend_target": {
+                        "type": ["number", "null"],
+                        "minimum": 0,
+                        "description": "Daily minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a daily budget. `0` or `null` removes it."
+                      },
+                      "daily_spend_cap": {
+                        "type": ["number", "null"],
+                        "exclusiveMinimum": 0,
+                        "description": "Daily maximum spend for this ad set, in the account's currency. Only under a campaign with a daily budget. `null` removes it."
+                      },
+                      "lifetime_min_spend_target": {
+                        "type": ["number", "null"],
+                        "minimum": 0,
+                        "description": "Lifetime minimum spend for this ad set, in the account's currency. Meta aims for it, without guaranteeing it. Only under a campaign with a lifetime budget. `0` or `null` removes it."
+                      },
+                      "lifetime_spend_cap": {
+                        "type": ["number", "null"],
+                        "exclusiveMinimum": 0,
+                        "description": "Lifetime maximum spend for this ad set, in the account's currency. Only under a campaign with a lifetime budget. `null` removes it."
                       },
                       "placements": {
                         "type": "object",
@@ -21723,11 +21815,49 @@
           },
           "linkedin": {
             "type": ["object", "null"],
-            "description": "LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.",
+            "description": "LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has.",
             "properties": {
               "title": {
                 "type": "string",
                 "maxLength": 255
+              },
+              "cover_url": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048,
+                "description": "The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks."
+              },
+              "poll": {
+                "type": "object",
+                "required": ["question", "options", "duration"],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "maxLength": 140
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 30
+                    }
+                  },
+                  "duration": {
+                    "type": "string",
+                    "enum": ["ONE_DAY", "THREE_DAYS", "SEVEN_DAYS", "FOURTEEN_DAYS"]
+                  }
+                }
+              },
+              "first_comment": {
+                "type": "string",
+                "maxLength": 1250,
+                "description": "Published by the account right after the post. A failure does not fail the post."
+              },
+              "comments_disabled": {
+                "type": "boolean",
+                "description": "Closes the comments right after the post is published. A failure does not fail the post."
               }
             }
           },
@@ -21805,6 +21935,52 @@
               "contains_synthetic_media": {
                 "type": "boolean",
                 "description": "Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video."
+              },
+              "license": {
+                "type": "string",
+                "enum": ["youtube", "creativeCommon"],
+                "description": "Without it, YouTube uses the standard license (`youtube`)."
+              },
+              "embeddable": {
+                "type": "boolean",
+                "description": "Whether other sites may embed the video. YouTube defaults to true."
+              },
+              "public_stats_viewable": {
+                "type": "boolean",
+                "description": "Whether anyone sees the extended statistics of the video. YouTube defaults to true."
+              },
+              "has_paid_product_placement": {
+                "type": "boolean",
+                "description": "Declares a paid promotion in the video."
+              },
+              "default_language": {
+                "type": "string",
+                "maxLength": 35,
+                "description": "BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`."
+              },
+              "recording_date": {
+                "type": "string",
+                "format": "date",
+                "description": "`Y-m-d`."
+              },
+              "localizations": {
+                "type": "object",
+                "description": "Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them.",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["title"],
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "description": "No `<` and `>`."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Up to 5000 bytes, no `<` and `>`."
+                    }
+                  }
+                }
               }
             }
           },
@@ -21971,15 +22147,16 @@
                   "ORDER",
                   "SHOP",
                   "LEARN_MORE",
-                  "SIGN_UP"
+                  "SIGN_UP",
+                  "CALL"
                 ],
-                "description": "`STANDARD` and `EVENT` only. The button, with `cta_url`."
+                "description": "`STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`."
               },
               "cta_url": {
                 "type": "string",
                 "format": "uri",
                 "maxLength": 2048,
-                "description": "`STANDARD` and `EVENT` only. Where the button leads, with `cta_type`."
+                "description": "`STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`."
               }
             }
           }
@@ -22279,11 +22456,49 @@
           },
           "linkedin": {
             "type": "object",
-            "description": "LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document.",
+            "description": "LinkedIn options (`linkedin` and `linkedin_personal`), feed only. `title` goes only on a single video or document, and is required on a document. `cover_url` goes on a single video only. `poll` goes on a text post only. `comments_disabled` goes on a page only (`linkedin_personal` answers 422 `comments_disabled_not_supported`) and does not go with `first_comment`: closing the comments deletes the ones the post has.",
             "properties": {
               "title": {
                 "type": "string",
                 "maxLength": 255
+              },
+              "cover_url": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048,
+                "description": "The cover of the video. If LinkedIn does not take it, the video goes out with the frame LinkedIn picks."
+              },
+              "poll": {
+                "type": "object",
+                "required": ["question", "options", "duration"],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "maxLength": 140
+                  },
+                  "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 30
+                    }
+                  },
+                  "duration": {
+                    "type": "string",
+                    "enum": ["ONE_DAY", "THREE_DAYS", "SEVEN_DAYS", "FOURTEEN_DAYS"]
+                  }
+                }
+              },
+              "first_comment": {
+                "type": "string",
+                "maxLength": 1250,
+                "description": "Published by the account right after the post. A failure does not fail the post."
+              },
+              "comments_disabled": {
+                "type": "boolean",
+                "description": "Closes the comments right after the post is published. A failure does not fail the post."
               }
             }
           },
@@ -22361,6 +22576,52 @@
               "contains_synthetic_media": {
                 "type": "boolean",
                 "description": "Discloses realistic altered or synthetic content (made or edited with AI). YouTube shows the label on the video."
+              },
+              "license": {
+                "type": "string",
+                "enum": ["youtube", "creativeCommon"],
+                "description": "Without it, YouTube uses the standard license (`youtube`)."
+              },
+              "embeddable": {
+                "type": "boolean",
+                "description": "Whether other sites may embed the video. YouTube defaults to true."
+              },
+              "public_stats_viewable": {
+                "type": "boolean",
+                "description": "Whether anyone sees the extended statistics of the video. YouTube defaults to true."
+              },
+              "has_paid_product_placement": {
+                "type": "boolean",
+                "description": "Declares a paid promotion in the video."
+              },
+              "default_language": {
+                "type": "string",
+                "maxLength": 35,
+                "description": "BCP-47 code of the language of `title` and `caption`, such as `pt-BR`. Required with `localizations`."
+              },
+              "recording_date": {
+                "type": "string",
+                "format": "date",
+                "description": "`Y-m-d`."
+              },
+              "localizations": {
+                "type": "object",
+                "description": "Title and description in other languages, keyed by the BCP-47 code. The `default_language` is not one of them.",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["title"],
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 100,
+                      "description": "No `<` and `>`."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Up to 5000 bytes, no `<` and `>`."
+                    }
+                  }
+                }
               }
             }
           },
@@ -22523,15 +22784,16 @@
                   "ORDER",
                   "SHOP",
                   "LEARN_MORE",
-                  "SIGN_UP"
+                  "SIGN_UP",
+                  "CALL"
                 ],
-                "description": "`STANDARD` and `EVENT` only. The button, with `cta_url`."
+                "description": "`STANDARD` and `EVENT` only. The button, with `cta_url`; `CALL` dials the phone of the profile and takes no `cta_url`."
               },
               "cta_url": {
                 "type": "string",
                 "format": "uri",
                 "maxLength": 2048,
-                "description": "`STANDARD` and `EVENT` only. Where the button leads, with `cta_type`."
+                "description": "`STANDARD` and `EVENT` only. Where the button leads, with every `cta_type` but `CALL`."
               }
             }
           }
@@ -22547,7 +22809,7 @@
           },
           "error_code": {
             "type": "string",
-            "description": "`idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progress`, `post_already_published`, `integration_token_invalid` (reconnect the account), `board_not_found`, `network_refused`, `network_unavailable`."
+            "description": "`idempotency_key_reused`, `integration_not_found`, `integration_ambiguous` (more than one active connection with that name: use `customer_integration`), `integration_inactive`, `carousel_tags_not_supported`, `comments_disabled_not_supported` (`linkedin.comments_disabled` on a `linkedin_personal` connection), `audio_search_not_supported` (audio search on an `instagram` connection), `post_in_progress`, `post_already_published`, `integration_token_invalid` (reconnect the account), `board_not_found`, `network_refused`, `network_unavailable`."
           },
           "post_uuid": {
             "type": "string",
