@@ -3387,6 +3387,8 @@ export interface ListMerchantToolExecutionsResponse {
 export interface ListMetricDefinitionsParams {
   /** Language of `references` and of the `label` values in `meta.setup`. Does not change any key. */
   language?: "en" | "pt_br" | "es" | "fr" | "it" | "de";
+  /** `true` for only the main metrics of the platform, most relevant first, `false` for only the others. `1` and `0` are accepted too. Without it, the whole catalog is listed. A platform without main metrics answers an empty list with `true`: choose from the whole catalog then. */
+  recommended?: boolean;
 }
 
 export interface ListMetricDefinitionsResponse {
@@ -3927,6 +3929,8 @@ export interface MetricDefinition {
   metrics: string[];
   /** The default breakdown. Tables bring `{"field": ...}` objects; send them as they came. Any key from `meta.setup.dimensions` can replace them. */
   dimensions: Array<string | MetricDefinitionDimensionsItemVariant2>;
+  /** Whether this is one of the main metrics of the platform, the ones `recommended=true` returns. */
+  recommended: boolean;
   /** How the metric presents itself to a person, in the requested language. */
   references: MetricDefinitionReferences;
 }

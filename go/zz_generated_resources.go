@@ -405,7 +405,7 @@ type MetricsService struct {
 
 // ListMetricDefinitions: The metrics a platform offers
 //
-// A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+// A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 //
 // GET /metrics/{integration_slug}
 func (s *MetricsService) ListMetricDefinitions(ctx context.Context, integrationSlug string, params *ListMetricDefinitionsParams, opts ...Option) (*ListMetricDefinitionsResponse, error) {
