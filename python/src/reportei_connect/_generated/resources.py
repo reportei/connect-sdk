@@ -268,7 +268,7 @@ _OP_GET_CUSTOMER_INTEGRATION = OperationSpec("GET", "/customer-integrations/{uui
 _OP_DELETE_CUSTOMER_INTEGRATION = OperationSpec("DELETE", "/customer-integrations/{uuid}", query=("session_id",), body=None, idempotency=None, auth=False, customer_token=False)
 _OP_UPDATE_CUSTOMER_INTEGRATION_STATUS = OperationSpec("POST", "/customer-integrations/{uuid}/update-status", query=(), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_CREATE_SHARED_INTEGRATION_SESSION = OperationSpec("POST", "/customer-integrations/session-shared", query=(), body="json", idempotency=None, auth=True, customer_token=True)
-_OP_LIST_METRIC_DEFINITIONS = OperationSpec("GET", "/metrics/{integration_slug}", query=("language",), body=None, idempotency=None, auth=True, customer_token=False)
+_OP_LIST_METRIC_DEFINITIONS = OperationSpec("GET", "/metrics/{integration_slug}", query=("language", "recommended"), body=None, idempotency=None, auth=True, customer_token=False)
 _OP_GET_METRICS = OperationSpec("POST", "/metrics/get-data", query=(), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_GET_METRICS_ASYNC = OperationSpec("POST", "/metrics/get-data-async", query=(), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_LIST_MERCHANT_ADS_CAMPAIGNS = OperationSpec("GET", "/merchants/ads/campaigns", query=("customer", "customer_integration", "status", "effective_status", "include_deleted", "page", "per_page", "refresh"), body=None, idempotency=None, auth=True, customer_token=False)
@@ -776,7 +776,7 @@ class MetricsResourceWithResponse(SyncAPIResource):
     ) -> APIResponse[ListMetricDefinitionsResponse]:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
@@ -2765,7 +2765,7 @@ class MetricsResource(SyncAPIResource):
     ) -> ListMetricDefinitionsResponse:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
@@ -4934,7 +4934,7 @@ class AsyncMetricsResourceWithResponse(AsyncAPIResource):
     ) -> APIResponse[ListMetricDefinitionsResponse]:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
@@ -6923,7 +6923,7 @@ class AsyncMetricsResource(AsyncAPIResource):
     ) -> ListMetricDefinitionsResponse:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """

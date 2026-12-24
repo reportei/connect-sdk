@@ -4863,6 +4863,8 @@ type ListMerchantToolExecutionsResponse struct {
 type ListMetricDefinitionsParams struct {
 	// Language of `references` and of the `label` values in `meta.setup`. Does not change any key.
 	Language *ListMetricDefinitionsParamsLanguage `query:"language" json:"-"`
+	// `true` for only the main metrics of the platform, most relevant first, `false` for only the others. `1` and `0` are accepted too. Without it, the whole catalog is listed. A platform without main metrics answers an empty list with `true`: choose from the whole catalog then.
+	Recommended *bool `query:"recommended" json:"-"`
 }
 
 // ListMetricDefinitionsParamsLanguage: Language of `references` and of the `label` values in `meta.setup`. Does not change any key.
@@ -5588,6 +5590,8 @@ type MetricDefinition struct {
 	Metrics []string `json:"metrics"`
 	// The default breakdown. Tables bring `{"field": ...}` objects; send them as they came. Any key from `meta.setup.dimensions` can replace them.
 	Dimensions []any `json:"dimensions"`
+	// Whether this is one of the main metrics of the platform, the ones `recommended=true` returns.
+	Recommended bool `json:"recommended"`
 	// How the metric presents itself to a person, in the requested language.
 	References MetricDefinitionReferences `json:"references"`
 }
