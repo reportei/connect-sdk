@@ -6,7 +6,7 @@ Each SDK has a **hand-written core** (auth, retries, idempotency, typed errors, 
 |---|---|---|
 | [`node/`](./node) | `@reportei/connect` (npm) | `node/src/generated/` |
 | [`python/`](./python) | `reportei-connect` (PyPI) | `python/src/reportei_connect/_generated/` |
-| [`php/`](./php) | `reportei/connect-php` (Packagist) | `php/src/Generated/`, plus the root `composer.json` |
+| [`php/`](./php) | `reportei-connect/connect-php` (Packagist) | `php/src/Generated/`, plus the root `composer.json` |
 | [`go/`](./go) | `github.com/reportei/connect-sdk/go` | `go/zz_generated_*.go` |
 
 Never edit generated files by hand: CI runs `check`, which generates in memory and fails when the committed code differs.
@@ -59,5 +59,5 @@ Before the first release:
 - the `reportei` organization on npm. npm publishes through trusted publishing, with no token, but it's set up on a package that already exists: publish the first version of `@reportei/connect` by hand (`npm ci` and `npm publish --access public` in `node/`, with 2FA; `prepublishOnly` builds `dist`), then add a trusted publisher in the package settings for `reportei/connect-sdk`, `publish.yml` and the `npm` environment;
 - the `reportei-connect` project on PyPI with trusted publishing for this repository, the `publish.yml` workflow and the `pypi` environment;
 - the `npm`, `pypi` and `release` environments in the repository settings, each with required reviewers and limited to `main`, so a release needs someone's approval. `release` guards the tag, which is the whole release for PHP and Go, so Node and Python ask for two approvals;
-- `reportei/connect-php` registered on Packagist from this repository, with the GitHub hook so new tags show up;
+- `reportei-connect/connect-php` registered on Packagist from this repository, with the GitHub hook so new tags show up;
 - for the spec sync: "Allow GitHub Actions to create and approve pull requests" in the repository settings, and a `SPEC_SYNC_TOKEN` secret if its pull requests should start CI on their own.

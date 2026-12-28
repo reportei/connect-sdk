@@ -5,7 +5,7 @@ Official PHP client for the [Reportei Connect API](https://developers.reportei.c
 No account or API key yet? Start with the [implementation guide](https://app.connect.reportei.com/provision.md), written for coding agents: it creates the account, gets the key and ends with a real metric.
 
 ```bash
-composer require reportei/connect-php
+composer require reportei-connect/connect-php
 ```
 
 PHP 8.1 or newer, with Guzzle 7.

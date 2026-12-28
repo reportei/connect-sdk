@@ -8,7 +8,7 @@ No account or API key yet? Start with the [implementation guide](https://app.con
 |---|---|---|---|
 | [Node.js / TypeScript](./node) | [`@reportei/connect`](https://www.npmjs.com/package/@reportei/connect) | `npm install @reportei/connect` | [Node SDK](https://developers.reportei.com/connect/sdks/node) |
 | [Python](./python) | [`reportei-connect`](https://pypi.org/project/reportei-connect/) | `pip install reportei-connect` | [Python SDK](https://developers.reportei.com/connect/sdks/python) |
-| [PHP](./php) | [`reportei/connect-php`](https://packagist.org/packages/reportei/connect-php) | `composer require reportei/connect-php` | [PHP SDK](https://developers.reportei.com/connect/sdks/php) |
+| [PHP](./php) | [`reportei-connect/connect-php`](https://packagist.org/packages/reportei-connect/connect-php) | `composer require reportei-connect/connect-php` | [PHP SDK](https://developers.reportei.com/connect/sdks/php) |
 | [Go](./go) | [`github.com/reportei/connect-sdk/go`](https://pkg.go.dev/github.com/reportei/connect-sdk/go) | `go get github.com/reportei/connect-sdk/go` | [Go SDK](https://developers.reportei.com/connect/sdks/go) |
 
 Each folder has its own README with a first call, and runnable snippets in `examples/`.
