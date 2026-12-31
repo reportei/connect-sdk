@@ -205,6 +205,8 @@ __all__ = [
     "CreatePinterestBoardSectionResponseSection",
     "CreatePostParams",
     "CreatePostParamsFacebook",
+    "CreatePostParamsFacebookLinkCardsItem",
+    "CreatePostParamsFacebookTargeting",
     "CreatePostParamsGoogleMyBusiness",
     "CreatePostParamsInstagram",
     "CreatePostParamsLinkedin",
@@ -465,6 +467,8 @@ __all__ = [
     "Post",
     "PostsCreateRequest",
     "PostsCreateRequestFacebook",
+    "PostsCreateRequestFacebookLinkCardsItem",
+    "PostsCreateRequestFacebookTargeting",
     "PostsCreateRequestGoogleMyBusiness",
     "PostsCreateRequestInstagram",
     "PostsCreateRequestLinkedin",
@@ -485,6 +489,8 @@ __all__ = [
     "PostsPinterestBoard",
     "PostsPost",
     "PostsPostFacebook",
+    "PostsPostFacebookLinkCardsItem",
+    "PostsPostFacebookTargeting",
     "PostsPostGoogleMyBusiness",
     "PostsPostInstagram",
     "PostsPostLinkedin",
@@ -1459,7 +1465,7 @@ class AdsError(TypedDict):
 
     message: str
     error_code: str
-    """`validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_lost_answer_ambiguous`,…"""
+    """`validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `integration_revoked`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_…"""
     errors: NotRequired[Dict[str, List[str]]]
     """Only in `validation_error`: field → messages."""
     supported_values: NotRequired[Dict[str, List[str]]]
@@ -1467,7 +1473,7 @@ class AdsError(TypedDict):
     integration_error: NotRequired[Optional[AdsErrorIntegrationError]]
     """The integration's raw error, when the refusal came from it."""
     integration_status: NotRequired[str]
-    """In `ads_connection_expired`: the connection's new status."""
+    """In `ads_connection_expired`: the connection's new status. In `integration_revoked`: `revoked`."""
     created: NotRequired[List[AdsErrorCreatedItem]]
     """What the operation created and **couldn't** undo, for you to remove. Everything is created paused, so it doesn't spend."""
     video_id: NotRequired[str]
@@ -2528,7 +2534,7 @@ class CreatePostParams(TypedDict):
     instagram: NotRequired[CreatePostParamsInstagram]
     """Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`."""
     facebook: NotRequired[CreatePostParamsFacebook]
-    """Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`."""
+    """Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video)."""
     threads: NotRequired[CreatePostParamsThreads]
     """Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`…"""
     linkedin: NotRequired[CreatePostParamsLinkedin]
@@ -2544,13 +2550,35 @@ class CreatePostParams(TypedDict):
 
 
 class CreatePostParamsFacebook(TypedDict):
-    """Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`."""
+    """Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video)."""
 
     link: NotRequired[str]
     title: NotRequired[str]
     cover_url: NotRequired[str]
     is_ai_generated: NotRequired[bool]
-    """Shows the AI info label on the reel. Reels only."""
+    """Shows the AI info label on the reel, or on the videos of a story. Reels and story only."""
+    call_to_action: NotRequired[Literal["LEARN_MORE", "SIGN_UP", "DOWNLOAD", "BOOK_TRAVEL", "WATCH_MORE"]]
+    """Button of a link post. It opens `link`, which is required. Feed only."""
+    link_cards: NotRequired[List[CreatePostParamsFacebookLinkCardsItem]]
+    """Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only."""
+    targeting: NotRequired[CreatePostParamsFacebookTargeting]
+    """Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only."""
+
+
+class CreatePostParamsFacebookLinkCardsItem(TypedDict):
+    link: str
+    image_url: str
+    """Public https URL of the card image. Square, from 458 x 458 pixels, looks best."""
+    title: NotRequired[str]
+    """The network usually cuts it after 35 characters."""
+
+
+class CreatePostParamsFacebookTargeting(TypedDict):
+    """Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only."""
+
+    countries: NotRequired[List[str]]
+    """ISO 3166-1 alpha-2 codes, such as BR."""
+    age_min: NotRequired[int]
 
 
 class CreatePostParamsGoogleMyBusiness(TypedDict):
@@ -3001,6 +3029,8 @@ class CustomerWithIntegrationsAndToolkitsIntegrationsItem(TypedDict):
     """Connected account name."""
     slug: Optional[str]
     status: IntegrationStatus
+    deactivated_at: Optional[str]
+    """When you last changed this connection from `active` to another status. It stays set after the connection is active again, and is null if you never did."""
     icon: Optional[CustomerWithIntegrationsAndToolkitsIntegrationsItemIcon]
 
 
@@ -4043,6 +4073,8 @@ class ListMerchantToolExecutionsResponse(TypedDict):
 class ListMetricDefinitionsParams(TypedDict):
     language: NotRequired[Literal["en", "pt_br", "es", "fr", "it", "de"]]
     """Language of `references` and of the `label` values in `meta.setup`. Does not change any key."""
+    recommended: NotRequired[bool]
+    """`true` for only the main metrics of the platform, most relevant first, `false` for only the others. `1` and `0` are accepted too. Without it, the whole catalog is listed. A platform without main metrics answers an empty list with `true`: choose from the whole catalog then."""
 
 
 class ListMetricDefinitionsResponse(TypedDict):
@@ -4596,6 +4628,8 @@ class MetricDefinition(TypedDict):
     """The values the metric returns by default. Any key from `meta.setup.metrics` can replace them."""
     dimensions: List[Union[str, MetricDefinitionDimensionsItemVariant2]]
     """The default breakdown. Tables bring `{"field": ...}` objects; send them as they came. Any key from `meta.setup.dimensions` can replace them."""
+    recommended: bool
+    """Whether this is one of the main metrics of the platform, the ones `recommended=true` returns."""
     references: MetricDefinitionReferences
     """How the metric presents itself to a person, in the requested language."""
 
@@ -4670,9 +4704,11 @@ class MetricsValidationError(TypedDict):
 
     message: str
     error_code: str
-    """Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`."""
+    """Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `integration_revoked` (revoked connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`."""
     extra: NotRequired[Optional[Dict[str, Any]]]
     """Context of the refusal. For an expired connection, carries `integration_status`."""
+    integration_status: NotRequired[str]
+    """Only on `integration_revoked`: the connection's status."""
     plan: NotRequired[Literal["trial", "free"]]
     """Only on `trial_history_limit` and `trial_metrics_limit`: the plan whose limit refused the request."""
     max_history_days: NotRequired[int]
@@ -4783,7 +4819,7 @@ class PostsCreateRequest(TypedDict):
     instagram: NotRequired[PostsCreateRequestInstagram]
     """Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`."""
     facebook: NotRequired[PostsCreateRequestFacebook]
-    """Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`."""
+    """Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video)."""
     threads: NotRequired[PostsCreateRequestThreads]
     """Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`…"""
     linkedin: NotRequired[PostsCreateRequestLinkedin]
@@ -4799,13 +4835,35 @@ class PostsCreateRequest(TypedDict):
 
 
 class PostsCreateRequestFacebook(TypedDict):
-    """Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`."""
+    """Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video)."""
 
     link: NotRequired[str]
     title: NotRequired[str]
     cover_url: NotRequired[str]
     is_ai_generated: NotRequired[bool]
-    """Shows the AI info label on the reel. Reels only."""
+    """Shows the AI info label on the reel, or on the videos of a story. Reels and story only."""
+    call_to_action: NotRequired[Literal["LEARN_MORE", "SIGN_UP", "DOWNLOAD", "BOOK_TRAVEL", "WATCH_MORE"]]
+    """Button of a link post. It opens `link`, which is required. Feed only."""
+    link_cards: NotRequired[List[PostsCreateRequestFacebookLinkCardsItem]]
+    """Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only."""
+    targeting: NotRequired[PostsCreateRequestFacebookTargeting]
+    """Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only."""
+
+
+class PostsCreateRequestFacebookLinkCardsItem(TypedDict):
+    link: str
+    image_url: str
+    """Public https URL of the card image. Square, from 458 x 458 pixels, looks best."""
+    title: NotRequired[str]
+    """The network usually cuts it after 35 characters."""
+
+
+class PostsCreateRequestFacebookTargeting(TypedDict):
+    """Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only."""
+
+    countries: NotRequired[List[str]]
+    """ISO 3166-1 alpha-2 codes, such as BR."""
+    age_min: NotRequired[int]
 
 
 class PostsCreateRequestGoogleMyBusiness(TypedDict):
@@ -5076,7 +5134,7 @@ class PostsPost(TypedDict):
     instagram: NotRequired[Optional[PostsPostInstagram]]
     """Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`."""
     facebook: NotRequired[Optional[PostsPostFacebook]]
-    """Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`."""
+    """Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video)."""
     threads: NotRequired[Optional[PostsPostThreads]]
     """Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`…"""
     linkedin: NotRequired[Optional[PostsPostLinkedin]]
@@ -5094,13 +5152,35 @@ class PostsPost(TypedDict):
 
 
 class PostsPostFacebook(TypedDict):
-    """Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`."""
+    """Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video)."""
 
     link: NotRequired[str]
     title: NotRequired[str]
     cover_url: NotRequired[str]
     is_ai_generated: NotRequired[bool]
-    """Shows the AI info label on the reel. Reels only."""
+    """Shows the AI info label on the reel, or on the videos of a story. Reels and story only."""
+    call_to_action: NotRequired[Literal["LEARN_MORE", "SIGN_UP", "DOWNLOAD", "BOOK_TRAVEL", "WATCH_MORE"]]
+    """Button of a link post. It opens `link`, which is required. Feed only."""
+    link_cards: NotRequired[List[PostsPostFacebookLinkCardsItem]]
+    """Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only."""
+    targeting: NotRequired[PostsPostFacebookTargeting]
+    """Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only."""
+
+
+class PostsPostFacebookLinkCardsItem(TypedDict):
+    link: str
+    image_url: str
+    """Public https URL of the card image. Square, from 458 x 458 pixels, looks best."""
+    title: NotRequired[str]
+    """The network usually cuts it after 35 characters."""
+
+
+class PostsPostFacebookTargeting(TypedDict):
+    """Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only."""
+
+    countries: NotRequired[List[str]]
+    """ISO 3166-1 alpha-2 codes, such as BR."""
+    age_min: NotRequired[int]
 
 
 class PostsPostGoogleMyBusiness(TypedDict):
@@ -6110,7 +6190,7 @@ ExecuteToolResponse: TypeAlias = Any
 
 
 IntegrationStatus: TypeAlias = Literal["active", "expired", "revoked", "synchronizing", "synchronization_error"]
-"""Only `active` produces metrics. `expired` and `revoked` require the customer to reauthorize through a new session."""
+"""Only `active` is meant for use. `expired` is refused by metrics, posts and live ads calls, even if the access still works, until the customer reauthorizes through a new session. `revoked` is refused by every call that uses the connection, until it is set back to `active` or the customer reauthorizes."""
 
 
 # There are no `links`. `sortBy` and `descending` echo the parameters sent.

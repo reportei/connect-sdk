@@ -16,12 +16,14 @@ final class Metrics extends ApiResource
      *
      * A platform's catalog: every available `reference_key`, with its default `component`, `metrics`,
      * and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into
-     * `metrics[]` of `/metrics/get-data` and the query works. To request a different value or
-     * breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+     * `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items:
+     * start with `recommended=true`, which returns only the main ones, in the order of Reportei's
+     * default report for that platform. To request a different value or breakdown, swap
+     * `metrics`/`dimensions` for keys from `meta.setup`.
      *
      * GET /metrics/{integration_slug}
      *
-     * @param array{language?: 'en'|'pt_br'|'es'|'fr'|'it'|'de'} $params
+     * @param array{language?: 'en'|'pt_br'|'es'|'fr'|'it'|'de', recommended?: bool} $params
      * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
      * @return array{
      *     data: list<array{
@@ -32,6 +34,7 @@ final class Metrics extends ApiResource
      *         dimensions: list<string|array{
      *             field: string
      *         }>,
+     *         recommended: bool,
      *         references: array{
      *             title?: string|null,
      *             description?: string|null,
@@ -57,7 +60,7 @@ final class Metrics extends ApiResource
     public function listMetricDefinitions(string|int $integrationSlug, array $params = [], array $options = []): mixed
     {
         return $this->request(
-            ['method' => 'GET', 'path' => '/metrics/{integration_slug}', 'query' => ['language'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => false],
+            ['method' => 'GET', 'path' => '/metrics/{integration_slug}', 'query' => ['language', 'recommended'], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => false],
             ['integration_slug' => $integrationSlug],
             $params,
             $options,

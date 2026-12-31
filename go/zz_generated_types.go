@@ -1223,7 +1223,7 @@ type AdsDuplicateRequest struct {
 // AdsError: The ads module's single error envelope. Branch on `error_code`, never on the message.
 type AdsError struct {
 	Message string `json:"message"`
-	// `validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `ads_unsupported_integration`, `ad…
+	// `validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `integration_revoked`, `ads_unsupp…
 	ErrorCode string `json:"error_code"`
 	// Only in `validation_error`: field → messages.
 	Errors map[string][]string `json:"errors,omitempty"`
@@ -1231,7 +1231,7 @@ type AdsError struct {
 	SupportedValues map[string][]string `json:"supported_values,omitempty"`
 	// The integration's raw error, when the refusal came from it.
 	IntegrationError *AdsErrorIntegrationError `json:"integration_error,omitempty"`
-	// In `ads_connection_expired`: the connection's new status.
+	// In `ads_connection_expired`: the connection's new status. In `integration_revoked`: `revoked`.
 	IntegrationStatus *string `json:"integration_status,omitempty"`
 	// What the operation created and **couldn't** undo, for you to remove. Everything is created paused, so it doesn't spend.
 	Created []AdsErrorCreatedItem `json:"created,omitempty"`
@@ -2760,7 +2760,7 @@ type CreatePostParams struct {
 	Media []CreatePostParamsMediaItem `json:"media,omitempty"`
 	// Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
 	Instagram *CreatePostParamsInstagram `json:"instagram,omitempty"`
-	// Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
+	// Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generate…
 	Facebook *CreatePostParamsFacebook `json:"facebook,omitempty"`
 	// Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 	Threads *CreatePostParamsThreads `json:"threads,omitempty"`
@@ -2802,13 +2802,45 @@ const (
 	CreatePostParamsFormatPhoto  CreatePostParamsFormat = "photo"
 )
 
-// CreatePostParamsFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
+// CreatePostParamsFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generate…
 type CreatePostParamsFacebook struct {
 	Link     *string `json:"link,omitempty"`
 	Title    *string `json:"title,omitempty"`
 	CoverURL *string `json:"cover_url,omitempty"`
-	// Shows the AI info label on the reel. Reels only.
+	// Shows the AI info label on the reel, or on the videos of a story. Reels and story only.
 	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
+	// Button of a link post. It opens `link`, which is required. Feed only.
+	CallToAction *CreatePostParamsFacebookCallToAction `json:"call_to_action,omitempty"`
+	// Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only.
+	LinkCards []CreatePostParamsFacebookLinkCardsItem `json:"link_cards,omitempty"`
+	// Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.
+	Targeting *CreatePostParamsFacebookTargeting `json:"targeting,omitempty"`
+}
+
+// CreatePostParamsFacebookCallToAction: Button of a link post. It opens `link`, which is required. Feed only.
+type CreatePostParamsFacebookCallToAction string
+
+const (
+	CreatePostParamsFacebookCallToActionLEARNMORE  CreatePostParamsFacebookCallToAction = "LEARN_MORE"
+	CreatePostParamsFacebookCallToActionSIGNUP     CreatePostParamsFacebookCallToAction = "SIGN_UP"
+	CreatePostParamsFacebookCallToActionDOWNLOAD   CreatePostParamsFacebookCallToAction = "DOWNLOAD"
+	CreatePostParamsFacebookCallToActionBOOKTRAVEL CreatePostParamsFacebookCallToAction = "BOOK_TRAVEL"
+	CreatePostParamsFacebookCallToActionWATCHMORE  CreatePostParamsFacebookCallToAction = "WATCH_MORE"
+)
+
+type CreatePostParamsFacebookLinkCardsItem struct {
+	Link string `json:"link"`
+	// Public https URL of the card image. Square, from 458 x 458 pixels, looks best.
+	ImageURL string `json:"image_url"`
+	// The network usually cuts it after 35 characters.
+	Title *string `json:"title,omitempty"`
+}
+
+// CreatePostParamsFacebookTargeting: Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.
+type CreatePostParamsFacebookTargeting struct {
+	// ISO 3166-1 alpha-2 codes, such as BR.
+	Countries []string `json:"countries,omitempty"`
+	AgeMin    *int     `json:"age_min,omitempty"`
 }
 
 // CreatePostParamsGoogleMyBusiness: Google Business Profile options. The fields depend on `topic_type`.
@@ -3379,10 +3411,12 @@ type CustomerWithIntegrationsAndToolkitsIntegrationsItem struct {
 	// Platform name.
 	Integration *string `json:"integration"`
 	// Connected account name.
-	Name   string                                                   `json:"name"`
-	Slug   *string                                                  `json:"slug"`
-	Status IntegrationStatus                                        `json:"status"`
-	Icon   *CustomerWithIntegrationsAndToolkitsIntegrationsItemIcon `json:"icon"`
+	Name   string            `json:"name"`
+	Slug   *string           `json:"slug"`
+	Status IntegrationStatus `json:"status"`
+	// When you last changed this connection from `active` to another status. It stays set after the connection is active again, and is null if you never did.
+	DeactivatedAt *string                                                  `json:"deactivated_at"`
+	Icon          *CustomerWithIntegrationsAndToolkitsIntegrationsItemIcon `json:"icon"`
 }
 
 type CustomerWithIntegrationsAndToolkitsIntegrationsItemIcon struct {
@@ -4141,7 +4175,7 @@ type IntegrationSessionRequestSourceIdsItem struct {
 	SourceID     string `json:"source_id"`
 }
 
-// IntegrationStatus: Only `active` produces metrics. `expired` and `revoked` require the customer to reauthorize through a new session.
+// IntegrationStatus: Only `active` is meant for use. `expired` is refused by metrics, posts and live ads calls, even if the access still works, until the customer reauthorizes through a new session. `revoked` is refused by every call that uses the connection, until it is set back to `active` or the customer reauthorize…
 type IntegrationStatus string
 
 const (
@@ -4863,6 +4897,8 @@ type ListMerchantToolExecutionsResponse struct {
 type ListMetricDefinitionsParams struct {
 	// Language of `references` and of the `label` values in `meta.setup`. Does not change any key.
 	Language *ListMetricDefinitionsParamsLanguage `query:"language" json:"-"`
+	// `true` for only the main metrics of the platform, most relevant first, `false` for only the others. `1` and `0` are accepted too. Without it, the whole catalog is listed. A platform without main metrics answers an empty list with `true`: choose from the whole catalog then.
+	Recommended *bool `query:"recommended" json:"-"`
 }
 
 // ListMetricDefinitionsParamsLanguage: Language of `references` and of the `label` values in `meta.setup`. Does not change any key.
@@ -5588,6 +5624,8 @@ type MetricDefinition struct {
 	Metrics []string `json:"metrics"`
 	// The default breakdown. Tables bring `{"field": ...}` objects; send them as they came. Any key from `meta.setup.dimensions` can replace them.
 	Dimensions []any `json:"dimensions"`
+	// Whether this is one of the main metrics of the platform, the ones `recommended=true` returns.
+	Recommended bool `json:"recommended"`
 	// How the metric presents itself to a person, in the requested language.
 	References MetricDefinitionReferences `json:"references"`
 }
@@ -5666,10 +5704,12 @@ type MetricsRequest struct {
 // MetricsValidationError: The other 422 envelope, used by the metrics endpoints' refusals.
 type MetricsValidationError struct {
 	Message string `json:"message"`
-	// Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`.
+	// Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `integration_revoked` (revoked connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`.
 	ErrorCode string `json:"error_code"`
 	// Context of the refusal. For an expired connection, carries `integration_status`.
 	Extra map[string]any `json:"extra,omitempty"`
+	// Only on `integration_revoked`: the connection's status.
+	IntegrationStatus *string `json:"integration_status,omitempty"`
 	// Only on `trial_history_limit` and `trial_metrics_limit`: the plan whose limit refused the request.
 	Plan *MetricsValidationErrorPlan `json:"plan,omitempty"`
 	// Only on `trial_history_limit`: how many days back the plan reads.
@@ -5813,7 +5853,7 @@ type PostsCreateRequest struct {
 	Media []PostsCreateRequestMediaItem `json:"media,omitempty"`
 	// Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
 	Instagram *PostsCreateRequestInstagram `json:"instagram,omitempty"`
-	// Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
+	// Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generate…
 	Facebook *PostsCreateRequestFacebook `json:"facebook,omitempty"`
 	// Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 	Threads *PostsCreateRequestThreads `json:"threads,omitempty"`
@@ -5855,13 +5895,45 @@ const (
 	PostsCreateRequestFormatPhoto  PostsCreateRequestFormat = "photo"
 )
 
-// PostsCreateRequestFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
+// PostsCreateRequestFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generate…
 type PostsCreateRequestFacebook struct {
 	Link     *string `json:"link,omitempty"`
 	Title    *string `json:"title,omitempty"`
 	CoverURL *string `json:"cover_url,omitempty"`
-	// Shows the AI info label on the reel. Reels only.
+	// Shows the AI info label on the reel, or on the videos of a story. Reels and story only.
 	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
+	// Button of a link post. It opens `link`, which is required. Feed only.
+	CallToAction *PostsCreateRequestFacebookCallToAction `json:"call_to_action,omitempty"`
+	// Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only.
+	LinkCards []PostsCreateRequestFacebookLinkCardsItem `json:"link_cards,omitempty"`
+	// Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.
+	Targeting *PostsCreateRequestFacebookTargeting `json:"targeting,omitempty"`
+}
+
+// PostsCreateRequestFacebookCallToAction: Button of a link post. It opens `link`, which is required. Feed only.
+type PostsCreateRequestFacebookCallToAction string
+
+const (
+	PostsCreateRequestFacebookCallToActionLEARNMORE  PostsCreateRequestFacebookCallToAction = "LEARN_MORE"
+	PostsCreateRequestFacebookCallToActionSIGNUP     PostsCreateRequestFacebookCallToAction = "SIGN_UP"
+	PostsCreateRequestFacebookCallToActionDOWNLOAD   PostsCreateRequestFacebookCallToAction = "DOWNLOAD"
+	PostsCreateRequestFacebookCallToActionBOOKTRAVEL PostsCreateRequestFacebookCallToAction = "BOOK_TRAVEL"
+	PostsCreateRequestFacebookCallToActionWATCHMORE  PostsCreateRequestFacebookCallToAction = "WATCH_MORE"
+)
+
+type PostsCreateRequestFacebookLinkCardsItem struct {
+	Link string `json:"link"`
+	// Public https URL of the card image. Square, from 458 x 458 pixels, looks best.
+	ImageURL string `json:"image_url"`
+	// The network usually cuts it after 35 characters.
+	Title *string `json:"title,omitempty"`
+}
+
+// PostsCreateRequestFacebookTargeting: Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.
+type PostsCreateRequestFacebookTargeting struct {
+	// ISO 3166-1 alpha-2 codes, such as BR.
+	Countries []string `json:"countries,omitempty"`
+	AgeMin    *int     `json:"age_min,omitempty"`
 }
 
 // PostsCreateRequestGoogleMyBusiness: Google Business Profile options. The fields depend on `topic_type`.
@@ -6216,7 +6288,7 @@ type PostsPost struct {
 	Media           []PostsMedia     `json:"media"`
 	// Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`.
 	Instagram *PostsPostInstagram `json:"instagram,omitempty"`
-	// Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
+	// Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generate…
 	Facebook *PostsPostFacebook `json:"facebook,omitempty"`
 	// Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the…
 	Threads *PostsPostThreads `json:"threads,omitempty"`
@@ -6253,13 +6325,45 @@ const (
 	PostsPostStatusFailed     PostsPostStatus = "failed"
 )
 
-// PostsPostFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.
+// PostsPostFacebook: Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generate…
 type PostsPostFacebook struct {
 	Link     *string `json:"link,omitempty"`
 	Title    *string `json:"title,omitempty"`
 	CoverURL *string `json:"cover_url,omitempty"`
-	// Shows the AI info label on the reel. Reels only.
+	// Shows the AI info label on the reel, or on the videos of a story. Reels and story only.
 	IsAiGenerated *bool `json:"is_ai_generated,omitempty"`
+	// Button of a link post. It opens `link`, which is required. Feed only.
+	CallToAction *PostsPostFacebookCallToAction `json:"call_to_action,omitempty"`
+	// Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only.
+	LinkCards []PostsPostFacebookLinkCardsItem `json:"link_cards,omitempty"`
+	// Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.
+	Targeting *PostsPostFacebookTargeting `json:"targeting,omitempty"`
+}
+
+// PostsPostFacebookCallToAction: Button of a link post. It opens `link`, which is required. Feed only.
+type PostsPostFacebookCallToAction string
+
+const (
+	PostsPostFacebookCallToActionLEARNMORE  PostsPostFacebookCallToAction = "LEARN_MORE"
+	PostsPostFacebookCallToActionSIGNUP     PostsPostFacebookCallToAction = "SIGN_UP"
+	PostsPostFacebookCallToActionDOWNLOAD   PostsPostFacebookCallToAction = "DOWNLOAD"
+	PostsPostFacebookCallToActionBOOKTRAVEL PostsPostFacebookCallToAction = "BOOK_TRAVEL"
+	PostsPostFacebookCallToActionWATCHMORE  PostsPostFacebookCallToAction = "WATCH_MORE"
+)
+
+type PostsPostFacebookLinkCardsItem struct {
+	Link string `json:"link"`
+	// Public https URL of the card image. Square, from 458 x 458 pixels, looks best.
+	ImageURL string `json:"image_url"`
+	// The network usually cuts it after 35 characters.
+	Title *string `json:"title,omitempty"`
+}
+
+// PostsPostFacebookTargeting: Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.
+type PostsPostFacebookTargeting struct {
+	// ISO 3166-1 alpha-2 codes, such as BR.
+	Countries []string `json:"countries,omitempty"`
+	AgeMin    *int     `json:"age_min,omitempty"`
 }
 
 // PostsPostGoogleMyBusiness: Google Business Profile options sent on creation, without the empty fields.

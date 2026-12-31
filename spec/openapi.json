@@ -3,7 +3,7 @@
   "info": {
     "title": "Reportei Connect API",
     "version": "1.0.0",
-    "description": "Collect metrics from social networks, ad platforms, CRMs and e-commerces through a single API, without implementing OAuth for any of them.\n\n## The model\n\n```\nmerchant  →  customers  →  integration session  →  metrics\n```\n\n- **merchant** is the account that integrates. One API key, which authenticates everything.\n- **customer** is each of the merchant's customers. Created through the API, and each one has its own token.\n- **integration session** is the temporary link where the customer authorizes their accounts.\n- **metrics** are requested by stating which of that customer's connections you want to read.\n\nWhat is available to request doesn't depend on any customer: `GET /integrations` lists the platforms and `GET /metrics/{integration_slug}` lists the metrics of each one.\n\n## Authentication\n\nTwo headers, which are not the same thing. `Authorization: Bearer` identifies the merchant and goes on every request. `x-customer-token` restricts the call to one customer, and applies only to the endpoints marked with it. Getting this distinction wrong is the most common cause of 401 in this API.\n\nThe customer token is returned **only once**, at creation. No endpoint retrieves it.\n\n## Errors\n\nEvery error body carries `message` and `error_code`:\n\n```json\n{\"message\": \"The given data was invalid.\", \"error_code\": \"validation_error\", \"errors\": {\"field\": [\"message\"]}}\n```\n\n- `error_code` is the contract: a stable `snake_case` code for each case. Branch and translate on it.\n- `message` is an English sentence for whoever reads the raw response. It may be reworded, so never branch on it.\n- Some refusals add fields next to these two, such as `errors` on a 422 from validation or `extra` on the metrics endpoints.\n- On the LLM routes (`/llm/models` and `/llm/chat/completions`), the gateway's own refusals are the exception: they answer in OpenAI's error format, with the code in `error.code`. Authentication (401) and the plan block (403 `merchant_access_denied` or `free_plan_over_limit`) come before the gateway and keep `message` and `error_code`.\n\nBranch on the HTTP status, then on `error_code`.\n\n**An unknown resource can respond 403, not 404.** The ownership check doesn't distinguish \"doesn't exist\" from \"isn't yours\", and responds `403` with `error_code` `forbidden` in both cases.\n\n## Webhooks\n\nRegister addresses at `/webhooks/endpoints` (up to 5 per account) and choose the events. Each delivery is a `POST` with the `WebhookEvent` body, and `data.object` is the resource as its `GET` returns it. On `metrics.completed` and `metrics.failed` it is the answer to a `POST /metrics/get-data-async` request.\n\n**Verify the signature before trusting the body.** The `Connect-Signature` header carries `t=<unix>,v1=<hex>`. Compute `HMAC-SHA256(secret, \"{t}.{body}\")` over the received bytes, without reformatting the JSON, compare in constant time against each `v1` (in the 24 hours after a rotation there are two) and reject a `t` more than 5 minutes off from your clock.\n\nDelivery is *at least once* with no guaranteed order: deduplicate by the event `id`. Respond 2xx within 10 seconds. Any other response, including a redirect, counts as a failure, and the event is resent over about 3 days (5 min, 30 min, 2 h, 6 h, 12 h, 24 h and 24 h). An endpoint that keeps failing nonstop for 72 hours is deactivated, and a `410` deactivates it immediately. A failure that arrives more than 25 hours after the previous one restarts the count. Reactivate with `PUT` and `active: true`.\n\n`/webhook-subscriptions` is the previous format, without a body signature, and is deprecated.\n\n## Limits\n\nTwo request limits apply, both per merchant, and both answer 429 with `too_many_requests`, the window that ran out (`window`), its limit (`limit`) and how many seconds to wait (`retry_after`, also in the `Retry-After` header). A refused call still counts.\n\n- **Account limit:** per second and per minute, on every call, configured per account.\n- **Endpoint limit:** on the expensive endpoints, per second, per minute and per day, with values set by the account's plan (`plan` in `GET /merchants/settings`). All the routes of a row share one count.\n\n| Endpoints | Trial and free (second / minute / day) | Paid (second / minute / day) |\n|---|---|---|\n| `POST /metrics/get-data`, `POST /metrics/get-data-async` | 5 / 60 / 200 | 10 / 120 / 5000 |\n| `POST /llm/chat/completions`, `POST /llm/mcp/tools` | 1 / 20 / 500 | 5 / 120 / no limit |\n| `POST /tools/{tool_slug}/execute` | 1 / 10 / 200 | 3 / 60 / 5000 |\n| `POST /posts` | 1 / 10 / 50 | 2 / 30 / 1000 |\n| `/posts/pinterest/*`, `/posts/youtube/*` | 1 / 10 / 200 | 2 / 30 / 2000 |\n| Ads writes: create, update, delete, boost and duplicate ads, campaigns and ad sets, and create custom conversions | 1 / 5 / 30 | 1 / 20 / 500 |\n| Every other `/ads` route | 1 / 20 / 500 | 3 / 60 / 5000 |\n\nOn the LLM routes, except `POST /llm/mcp/tools`, the refusal comes in the OpenAI error format, with the same fields inside `error`.\n\n## Plans\n\nEvery account is on one plan, returned as `plan` in `GET /merchants/settings` together with its `limits` and `usage`: `trial` (the first days of the account), `free` (after the trial, without paying), `paid`, or `blocked` (payment pending: 403 `merchant_access_denied` across the whole API).\n\n- **Trial and free:** up to 2 connected accounts in total (deleting a connection doesn't free the slot) and up to 2 toolkit accounts, active or expired (deleting a toolkit connection frees its slot).\n- **Free:** an account over these limits, connected before they existed, gets 403 `free_plan_over_limit` on every endpoint except listing and deleting customers and connections, until it is back within the limit or subscribes.\n- **Trial and free:** an account that another non-paying merchant connected can't be connected, metrics accept a `start` and a `comparison_start` of up to 62 days back and up to 15 items in `metrics` per request, and the endpoint limits above use their trial and free values.\n\nEach refusal carries its own `error_code`: `trial_connection_limit`, `free_connection_limit`, `toolkit_connection_limit`, `trial_account_in_use`, `trial_history_limit` and `trial_metrics_limit` (the last two also on the free plan, with `plan` in the body). Subscribing removes them and moves the endpoint limits to the paid values.",
+    "description": "One API to collect metrics, publish posts and manage ads across social networks, ad platforms, CRMs and e-commerce, and to run actions in the apps your customers use, without implementing OAuth.\n\nNo account or API key yet? Follow https://app.connect.reportei.com/provision.md: it creates the account, gets the API key and ends with a real metric.\n\n## The model\n\n```\nmerchant  →  customers  →  integration session  →  metrics\n```\n\n- **merchant** is the account that integrates. One API key, which authenticates everything.\n- **customer** is each of the merchant's customers. Created through the API, and each one has its own token.\n- **integration session** is the temporary link where the customer authorizes their accounts.\n- **metrics** are requested by stating which of that customer's connections you want to read.\n\nWhat is available to request doesn't depend on any customer: `GET /integrations` lists the platforms and `GET /metrics/{integration_slug}` lists the metrics of each one.\n\n## Authentication\n\nTwo headers, which are not the same thing. `Authorization: Bearer` identifies the merchant and goes on every request. `x-customer-token` restricts the call to one customer, and applies only to the endpoints marked with it. Getting this distinction wrong is the most common cause of 401 in this API.\n\nThe customer token is returned **only once**, at creation. No endpoint retrieves it.\n\n## Errors\n\nEvery error body carries `message` and `error_code`:\n\n```json\n{\"message\": \"The given data was invalid.\", \"error_code\": \"validation_error\", \"errors\": {\"field\": [\"message\"]}}\n```\n\n- `error_code` is the contract: a stable `snake_case` code for each case. Branch and translate on it.\n- `message` is an English sentence for whoever reads the raw response. It may be reworded, so never branch on it.\n- Some refusals add fields next to these two, such as `errors` on a 422 from validation or `extra` on the metrics endpoints.\n- On the LLM routes (`/llm/models` and `/llm/chat/completions`), the gateway's own refusals are the exception: they answer in OpenAI's error format, with the code in `error.code`. Authentication (401) and the plan block (403 `merchant_access_denied` or `free_plan_over_limit`) come before the gateway and keep `message` and `error_code`.\n\nBranch on the HTTP status, then on `error_code`.\n\n**An unknown resource can respond 403, not 404.** The ownership check doesn't distinguish \"doesn't exist\" from \"isn't yours\", and responds `403` with `error_code` `forbidden` in both cases.\n\n## Webhooks\n\nRegister addresses at `/webhooks/endpoints` (up to 5 per account) and choose the events. Each delivery is a `POST` with the `WebhookEvent` body, and `data.object` is the resource as its `GET` returns it. On `metrics.completed` and `metrics.failed` it is the answer to a `POST /metrics/get-data-async` request.\n\n**Verify the signature before trusting the body.** The `Connect-Signature` header carries `t=<unix>,v1=<hex>`. Compute `HMAC-SHA256(secret, \"{t}.{body}\")` over the received bytes, without reformatting the JSON, compare in constant time against each `v1` (in the 24 hours after a rotation there are two) and reject a `t` more than 5 minutes off from your clock.\n\nDelivery is *at least once* with no guaranteed order: deduplicate by the event `id`. Respond 2xx within 10 seconds. Any other response, including a redirect, counts as a failure, and the event is resent over about 3 days (5 min, 30 min, 2 h, 6 h, 12 h, 24 h and 24 h). An endpoint that keeps failing nonstop for 72 hours is deactivated, and a `410` deactivates it immediately. A failure that arrives more than 25 hours after the previous one restarts the count. Reactivate with `PUT` and `active: true`.\n\n`/webhook-subscriptions` is the previous format, without a body signature, and is deprecated.\n\n## Limits\n\nTwo request limits apply, both per merchant, and both answer 429 with `too_many_requests`, the window that ran out (`window`), its limit (`limit`) and how many seconds to wait (`retry_after`, also in the `Retry-After` header). A refused call still counts.\n\n- **Account limit:** per second and per minute, on every call, configured per account.\n- **Endpoint limit:** on the expensive endpoints, per second, per minute and per day, with values set by the account's plan (`plan` in `GET /merchants/settings`). All the routes of a row share one count.\n\n| Endpoints | Trial and free (second / minute / day) | Paid (second / minute / day) |\n|---|---|---|\n| `POST /metrics/get-data`, `POST /metrics/get-data-async` | 5 / 60 / 200 | 10 / 120 / 5000 |\n| `POST /llm/chat/completions`, `POST /llm/mcp/tools` | 1 / 20 / 500 | 5 / 120 / no limit |\n| `POST /tools/{tool_slug}/execute` | 1 / 10 / 200 | 3 / 60 / 5000 |\n| `POST /posts` | 1 / 10 / 50 | 2 / 30 / 1000 |\n| `/posts/pinterest/*`, `/posts/youtube/*` | 1 / 10 / 200 | 2 / 30 / 2000 |\n| Ads writes: create, update, delete, boost and duplicate ads, campaigns and ad sets, and create custom conversions | 1 / 5 / 30 | 1 / 20 / 500 |\n| Every other `/ads` route | 1 / 20 / 500 | 3 / 60 / 5000 |\n\nOn the LLM routes, except `POST /llm/mcp/tools`, the refusal comes in the OpenAI error format, with the same fields inside `error`.\n\n## Plans\n\nEvery account is on one plan, returned as `plan` in `GET /merchants/settings` together with its `limits` and `usage`: `trial` (the first days of the account), `free` (after the trial, without paying), `paid`, or `blocked` (payment pending: 403 `merchant_access_denied` across the whole API).\n\n- **Trial and free:** up to 2 connected accounts in total (deleting a connection doesn't free the slot) and up to 2 toolkit accounts, active or expired (deleting a toolkit connection frees its slot).\n- **Free:** an account over these limits, connected before they existed, gets 403 `free_plan_over_limit` on every endpoint except listing and deleting customers and connections, until it is back within the limit or subscribes.\n- **Trial and free:** an account that another non-paying merchant connected can't be connected, metrics accept a `start` and a `comparison_start` of up to 62 days back and up to 15 items in `metrics` per request, and the endpoint limits above use their trial and free values.\n\nEach refusal carries its own `error_code`: `trial_connection_limit`, `free_connection_limit`, `toolkit_connection_limit`, `trial_account_in_use`, `trial_history_limit` and `trial_metrics_limit` (the last two also on the free plan, with `plan` in the body). Subscribing removes them and moves the endpoint limits to the paid values.",
     "contact": {
       "name": "Reportei",
       "url": "https://lp.connect.reportei.com"
@@ -930,7 +930,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_adwords`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. For `google_adwords`, the Google Cloud project that owns the client needs the Google Ads API enabled and at least Explorer access. Any other responds 422 (Google Local Services does not take a merchant app, Microsoft Ads needs a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "responses": {
@@ -1022,7 +1022,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of an enabled toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`). Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_adwords`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of an enabled toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`). Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. For `google_adwords`, the Google Cloud project that owns the client needs the Google Ads API enabled and at least Explorer access. Any other responds 422 (Google Local Services does not take a merchant app, Microsoft Ads needs a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "requestBody": {
@@ -1168,7 +1168,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_adwords`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. For `google_adwords`, the Google Cloud project that owns the client needs the Google Ads API enabled and at least Explorer access. Any other responds 422 (Google Local Services does not take a merchant app, Microsoft Ads needs a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "requestBody": {
@@ -1319,7 +1319,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. Any other responds 422 (Google Ads, Google Local Services and Microsoft Ads need a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
+            "description": "The integration: `facebook_ads`, `facebook` and `instagram_business` (Facebook app), `instagram` (Instagram app, Instagram Login), `threads`, `linkedin`, `linkedin_ads`, `linkedin_personal`, `youtube`, `google_analytics_4`, `google_adwords`, `google_my_business`, `search_console`, `google_sheets`, `tiktok`, `tiktok_business`, `pinterest`, `pinterest_ads`, `hubspot_marketing`, `hubspot_crm`, `rdstation`, `pipedrive`, `kommo`, `go_high_level`, `klaviyo`, `eduzz`, `spotify_ads`, or the `slug` of a toolkit that connects via OAuth (`oauth2` mode in `GET /toolkits`), even if disabled. Also the LLM provider `openai`, `anthropic` or `meta`, for your own LLM gateway API key. For `google_adwords`, the Google Cloud project that owns the client needs the Google Ads API enabled and at least Explorer access. Any other responds 422 (Google Local Services does not take a merchant app, Microsoft Ads needs a developer token, TikTok Ads an app-specific `rid`, and the others connect by key, install or device code)."
           }
         ],
         "responses": {
@@ -2660,7 +2660,7 @@
         "tags": ["Customer Integrations"],
         "operationId": "deleteCustomerIntegration",
         "summary": "Removes a customer connection",
-        "description": "**This endpoint authenticates differently from all the others.** It doesn't use `Authorization: Bearer` or `x-customer-token`: authorization is the integration session, passed in `session_id` in the query string. It's the endpoint the authorization screen itself calls, and the connection must belong to that session's customer.\n\nWithout a valid, unexpired `session_id`, it responds 401.",
+        "description": "**This endpoint authenticates differently from all the others.** It doesn't use `Authorization: Bearer` or `x-customer-token`: authorization is the integration session, passed in `session_id` in the query string. It's the endpoint the authorization screen itself calls, and the connection must belong to that session's customer.\n\nWithout a valid, unexpired `session_id`, it responds 401. To remove a connection from your server, use `DELETE /customers/integrations/{uuid}`, which takes the merchant key and the customer token.",
         "security": [],
         "parameters": [
           {
@@ -2724,7 +2724,7 @@
         "tags": ["Metrics"],
         "operationId": "listMetricDefinitions",
         "summary": "The metrics a platform offers",
-        "description": "A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.\n\nMerchant key only: the catalog is the same for every customer and every connection. Find the `integration_slug` in `GET /integrations` or in the `slug` of the customer's connections.\n\nThe response is stable for weeks and cached on the Connect side, so fetch it once and store it, not on every metric query.\n\nAn account may have metrics restricted by contract; in that case `/metrics/get-data` refuses the key with 422 and names it in the message. The catalog does not reflect that restriction.",
+        "description": "A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.\n\nMerchant key only: the catalog is the same for every customer and every connection. Find the `integration_slug` in `GET /integrations` or in the `slug` of the customer's connections.\n\nThe response is stable for weeks and cached on the Connect side, so fetch it once and store it, not on every metric query.\n\nAn account may have metrics restricted by contract; in that case `/metrics/get-data` refuses the key with 422 and names it in the message. The catalog does not reflect that restriction.\n\nA platform Connect has no metrics for, such as `airtable`, `google_sheets` and `tiktok_business`, answers 200 with an empty `data`.",
         "security": [
           {
             "bearerAuth": []
@@ -2750,6 +2750,15 @@
               "type": "string",
               "enum": ["en", "pt_br", "es", "fr", "it", "de"],
               "default": "en"
+            }
+          },
+          {
+            "name": "recommended",
+            "in": "query",
+            "required": false,
+            "description": "`true` for only the main metrics of the platform, most relevant first, `false` for only the others. `1` and `0` are accepted too. Without it, the whole catalog is listed. A platform without main metrics answers an empty list with `true`: choose from the whole catalog then.",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -2793,6 +2802,7 @@
                       "component": "number_v1",
                       "metrics": ["spend"],
                       "dimensions": [],
+                      "recommended": true,
                       "references": {
                         "title": "Amount spent",
                         "description": "The total estimated amount you spent on your campaign, ad set, or ad during its schedule.",
@@ -2822,6 +2832,7 @@
                           "field": "campaign"
                         }
                       ],
+                      "recommended": true,
                       "references": {
                         "title": "Top campaigns",
                         "description": "Campaigns that had the greatest impact on your audience in the analyzed period.",
@@ -2898,7 +2909,7 @@
             }
           },
           "422": {
-            "description": "`language` not in the accepted list",
+            "description": "`language` or `recommended` with a value that is not accepted",
             "content": {
               "application/json": {
                 "schema": {
@@ -3043,7 +3054,7 @@
             "$ref": "#/components/responses/NotYoursOrNotFound"
           },
           "422": {
-            "description": "Validation. **Two possible envelopes here**, and they differ: body rules return `errors`, while refusals for metric access, expired token, or trial history return `message`, with `extra` or `error_code`.\n\nOn trial and on the free plan, `start` can go back at most 62 days and `metrics` accepts up to 15 items (columns inside an item don't count). An older `start` responds `error_code` `trial_history_limit`, and more than 15 items respond `trial_metrics_limit`.",
+            "description": "Validation. **Two possible envelopes here**, and they differ: body rules return `errors`, while refusals for metric access, expired token, revoked connection, or trial history return `message`, with `extra` or `error_code`.\n\nOn trial and on the free plan, `start` can go back at most 62 days and `metrics` accepts up to 15 items (columns inside an item don't count). An older `start` responds `error_code` `trial_history_limit`, and more than 15 items respond `trial_metrics_limit`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3074,6 +3085,14 @@
                       "extra": {
                         "integration_status": "expired"
                       }
+                    }
+                  },
+                  "connection_revoked": {
+                    "summary": "The connection is revoked: set it back to active first",
+                    "value": {
+                      "message": "This customer integration is revoked. Set its status back to active or connect the account again.",
+                      "error_code": "integration_revoked",
+                      "integration_status": "revoked"
                     }
                   },
                   "history_beyond_trial": {
@@ -9181,12 +9200,66 @@
         }
       }
     },
+    "/customers/integrations/{uuid}": {
+      "delete": {
+        "tags": ["Customer Integrations"],
+        "operationId": "removeCustomerIntegration",
+        "summary": "Removes a customer connection from your server",
+        "description": "Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.\n\nTo stop using a connection without losing it, set it to `revoked` in `POST /customer-integrations/{uuid}/update-status` instead.",
+        "security": [
+          {
+            "bearerAuth": [],
+            "customerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IntegrationUuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Record successfully removed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Removal failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/CustomerTokenError"
+          },
+          "403": {
+            "$ref": "#/components/responses/NotYoursOrNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
     "/customer-integrations/{uuid}/update-status": {
       "post": {
         "tags": ["Customer Integrations"],
         "operationId": "updateCustomerIntegrationStatus",
         "summary": "Changes a connection's status",
-        "description": "Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.",
+        "description": "Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.\n\nWhile a connection is `revoked`, no call works with it: metrics and ads answer 422 `integration_revoked`, and posts answer 422 `integration_inactive`. Listing the connection, changing its status and removing it still work.\n\nSet it back to `active` to use it again, with no new authorization while the access the customer granted is still valid. Connect does not renew that access while the connection is revoked, so after a long time the customer may need to authorize again.\n\nRevoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.",
         "security": [
           {
             "bearerAuth": [],
@@ -17317,7 +17390,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["uuid", "integration", "name", "slug", "status", "icon"],
+              "required": ["uuid", "integration", "name", "slug", "status", "deactivated_at", "icon"],
               "properties": {
                 "uuid": {
                   "type": "string",
@@ -17337,6 +17410,11 @@
                 },
                 "status": {
                   "$ref": "#/components/schemas/IntegrationStatus"
+                },
+                "deactivated_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time",
+                  "description": "When you last changed this connection from `active` to another status. It stays set after the connection is active again, and is null if you never did."
                 },
                 "icon": {
                   "type": ["object", "null"],
@@ -17457,7 +17535,7 @@
           "synchronizing",
           "synchronization_error"
         ],
-        "description": "Only `active` produces metrics. `expired` and `revoked` require the customer to reauthorize through a new session."
+        "description": "Only `active` is meant for use. `expired` is refused by metrics, posts and live ads calls, even if the access still works, until the customer reauthorizes through a new session. `revoked` is refused by every call that uses the connection, until it is set back to `active` or the customer reauthorizes."
       },
       "IntegrationSessionRequest": {
         "type": "object",
@@ -17983,13 +18061,18 @@
           },
           "error_code": {
             "type": "string",
-            "description": "Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`.",
+            "description": "Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `integration_revoked` (revoked connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`.",
             "example": "validation_error"
           },
           "extra": {
             "description": "Context of the refusal. For an expired connection, carries `integration_status`.",
             "type": ["object", "null"],
             "additionalProperties": true
+          },
+          "integration_status": {
+            "type": "string",
+            "description": "Only on `integration_revoked`: the connection's status.",
+            "example": "revoked"
           },
           "plan": {
             "type": "string",
@@ -18474,7 +18557,8 @@
           "component",
           "metrics",
           "dimensions",
-          "references"
+          "references",
+          "recommended"
         ],
         "properties": {
           "id": {
@@ -18518,6 +18602,10 @@
               ]
             },
             "description": "The default breakdown. Tables bring `{\"field\": ...}` objects; send them as they came. Any key from `meta.setup.dimensions` can replace them."
+          },
+          "recommended": {
+            "type": "boolean",
+            "description": "Whether this is one of the main metrics of the platform, the ones `recommended=true` returns."
           },
           "references": {
             "type": "object",
@@ -18580,7 +18668,7 @@
           "error_code": {
             "type": "string",
             "example": "validation_error",
-            "description": "`validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_lost_answer_ambiguous`, `ads_operation_out_of_time`, `ads_integration_permission_denied`, `ads_integration_error`, `ads_parent_required`, `ads_account_not_ready`, `ads_unsupported_operation`, `budget_below_minimum`, `bid_required`, `bid_strategy_mismatch`, `parent_archived`, `chatgpt_ads_forbidden`, `image_not_ready` (422, LinkedIn Ads: LinkedIn is still processing the image; nothing was created, retry in a moment), `video_not_ready` (422, LinkedIn Ads: the video stopped being ready between the check and the write; nothing was created, check `GET /ads/linkedin_ads/videos/{id}`), `video_url_too_small` (422, LinkedIn Ads: the video file is under LinkedIn's 75 KB), `creative_under_review` (422, LinkedIn Ads: the ad is still under LinkedIn review and cannot be paused; retry after the review ends), `ad_format_mismatch` (422, LinkedIn Ads: the ad is not of the format the existing ad set runs; `ad_format` says which), `landing_page_required` (422, LinkedIn Ads: an ad without `link_url` for an existing Website visit ad set), or the refusal code the integration returned, in lowercase."
+            "description": "`validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `integration_revoked`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_lost_answer_ambiguous`, `ads_operation_out_of_time`, `ads_integration_permission_denied`, `ads_integration_error`, `ads_parent_required`, `ads_account_not_ready`, `ads_unsupported_operation`, `budget_below_minimum`, `bid_required`, `bid_strategy_mismatch`, `parent_archived`, `chatgpt_ads_forbidden`, `image_not_ready` (422, LinkedIn Ads: LinkedIn is still processing the image; nothing was created, retry in a moment), `video_not_ready` (422, LinkedIn Ads: the video stopped being ready between the check and the write; nothing was created, check `GET /ads/linkedin_ads/videos/{id}`), `video_url_too_small` (422, LinkedIn Ads: the video file is under LinkedIn's 75 KB), `creative_under_review` (422, LinkedIn Ads: the ad is still under LinkedIn review and cannot be paused; retry after the review ends), `ad_format_mismatch` (422, LinkedIn Ads: the ad is not of the format the existing ad set runs; `ad_format` says which), `landing_page_required` (422, LinkedIn Ads: an ad without `link_url` for an existing Website visit ad set), or the refusal code the integration returned, in lowercase."
           },
           "errors": {
             "type": "object",
@@ -18624,7 +18712,7 @@
           },
           "integration_status": {
             "type": "string",
-            "description": "In `ads_connection_expired`: the connection's new status.",
+            "description": "In `ads_connection_expired`: the connection's new status. In `integration_revoked`: `revoked`.",
             "example": "expired"
           },
           "created": {
@@ -21669,7 +21757,7 @@
           },
           "facebook": {
             "type": ["object", "null"],
-            "description": "Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.",
+            "description": "Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video).",
             "properties": {
               "link": {
                 "type": "string",
@@ -21687,7 +21775,62 @@
               },
               "is_ai_generated": {
                 "type": "boolean",
-                "description": "Shows the AI info label on the reel. Reels only."
+                "description": "Shows the AI info label on the reel, or on the videos of a story. Reels and story only."
+              },
+              "call_to_action": {
+                "type": "string",
+                "enum": ["LEARN_MORE", "SIGN_UP", "DOWNLOAD", "BOOK_TRAVEL", "WATCH_MORE"],
+                "description": "Button of a link post. It opens `link`, which is required. Feed only."
+              },
+              "link_cards": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 5,
+                "description": "Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["link", "image_url"],
+                  "properties": {
+                    "link": {
+                      "type": "string",
+                      "format": "uri",
+                      "maxLength": 2048
+                    },
+                    "image_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "maxLength": 2048,
+                      "description": "Public https URL of the card image. Square, from 458 x 458 pixels, looks best."
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "description": "The network usually cuts it after 35 characters."
+                    }
+                  }
+                }
+              },
+              "targeting": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.",
+                "properties": {
+                  "countries": {
+                    "type": "array",
+                    "maxItems": 25,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "description": "ISO 3166-1 alpha-2 codes, such as BR."
+                  },
+                  "age_min": {
+                    "type": "integer",
+                    "enum": [13, 15, 18, 21, 25]
+                  }
+                }
               }
             }
           },
@@ -22164,7 +22307,7 @@
       },
       "PostsCreateRequest": {
         "type": "object",
-        "description": "Sem `customer_integration` na query, `integration_slug` e `source_name` são obrigatórios. Com ele, não mande nenhum dos dois.\n\nPor rede:\n\n- **Instagram** (`instagram`, `instagram_business`): `feed` (1 imagem, ou carrossel de 2 a 10 imagens e vídeos; um vídeo sozinho vai como `reels`), `reels` (1 vídeo), `story` (1 mídia, sem legenda). Legenda até 2200 caracteres, 30 hashtags e 20 menções.\n- **Facebook** (`facebook`, Página): `feed` (texto, link ou até 10 fotos; vídeo vai como `reels`), `reels` (1 vídeo), `story` (1 mídia, sem legenda).\n- **Threads** (`threads`): só `feed`, texto ou até 20 mídias. Legenda até 500 caracteres.\n- **LinkedIn** (`linkedin`, `linkedin_personal`): só `feed`, texto, de 2 a 20 imagens, ou 1 vídeo, ou 1 documento. Legenda até 3000 caracteres.\n- **Pinterest** (`pinterest`): só `feed`, 1 imagem, 1 vídeo ou carrossel de 2 a 5 imagens. Legenda até 800 caracteres.\n- **YouTube** (`youtube`): só `shorts`, 1 vídeo sem `alt_text`. Descrição até 5000 bytes.\n- **TikTok** (`tiktok`, `tiktok_business`): `feed` (1 vídeo) ou `photo` (de 1 a 35 imagens), sem `alt_text`. Legenda até 2200 caracteres no vídeo e 4000 no `photo`. O bloco `tiktok` com `privacy_level` é obrigatório. O TikTok só baixa mídia dos domínios verificados no app: o Connect copia cada mídia para o próprio bucket antes de publicar (uma URL que não entrega o arquivo falha com `media_unreachable`), e uma mídia já enviada por `POST /media` vai como está.\n- **Google Meu Negócio** (`google_my_business`): só `feed`, texto ou 1 imagem, sem `alt_text`. Legenda até 1500 caracteres. O bloco `google_my_business` define o tipo em `topic_type`: atualização (`STANDARD`), evento (`EVENT`) ou oferta (`OFFER`). O Google baixa a imagem por uma URL pública: o Connect copia a imagem para o próprio bucket antes de publicar (uma URL que não entrega o arquivo falha com `media_unreachable`).\n\nO bloco de opções de uma rede só é aceito para ela, e só com os campos do formato enviado. Documento só no LinkedIn.",
+        "description": "Sem `customer_integration` na query, `integration_slug` e `source_name` são obrigatórios. Com ele, não mande nenhum dos dois.\n\nPor rede:\n\n- **Instagram** (`instagram`, `instagram_business`): `feed` (1 imagem, ou carrossel de 2 a 10 imagens e vídeos; um vídeo sozinho vai como `reels`), `reels` (1 vídeo), `story` (1 mídia, sem legenda). Legenda até 2200 caracteres, 30 hashtags e 20 menções.\n- **Facebook** (`facebook`, Página): `feed` (texto, link ou até 10 fotos; vídeo vai como `reels`), `reels` (1 vídeo), `story` (1 mídia, sem legenda).\n- **Threads** (`threads`): só `feed`, texto ou até 20 mídias. Legenda até 500 caracteres.\n- **LinkedIn** (`linkedin`, `linkedin_personal`): só `feed`, texto, de 2 a 20 imagens, ou 1 vídeo, ou 1 documento. Legenda até 3000 caracteres.\n- **Pinterest** (`pinterest`): só `feed`, 1 imagem, 1 vídeo ou carrossel de 2 a 5 imagens. Legenda até 800 caracteres.\n- **YouTube** (`youtube`): só `shorts`, 1 vídeo sem `alt_text`. Descrição até 5000 bytes.\n- **TikTok** (`tiktok`, `tiktok_business`): `feed` (1 vídeo) ou `photo` (de 1 a 35 imagens), sem `alt_text`. Legenda até 2200 caracteres no vídeo e 4000 no `photo`. O bloco `tiktok` com `privacy_level` é obrigatório. O TikTok só baixa mídia dos domínios verificados no app: o Connect copia cada mídia para o próprio bucket antes de publicar (uma URL que não entrega o arquivo falha com `media_unreachable`), e uma mídia já enviada por `POST /media` vai como está. Numa conexão feita com o seu próprio app, o TikTok não aceita esse bucket: o post falha com `media_bucket_not_configured` até o suporte configurar um em domínio verificado no seu app.\n- **Google Meu Negócio** (`google_my_business`): só `feed`, texto ou 1 imagem, sem `alt_text`. Legenda até 1500 caracteres. O bloco `google_my_business` define o tipo em `topic_type`: atualização (`STANDARD`), evento (`EVENT`) ou oferta (`OFFER`). O Google baixa a imagem por uma URL pública: o Connect copia a imagem para o próprio bucket antes de publicar (uma URL que não entrega o arquivo falha com `media_unreachable`).\n\nO bloco de opções de uma rede só é aceito para ela, e só com os campos do formato enviado. Documento só no LinkedIn.",
         "required": ["external_reference", "format"],
         "properties": {
           "integration_slug": {
@@ -22310,7 +22453,7 @@
           },
           "facebook": {
             "type": "object",
-            "description": "Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`.",
+            "description": "Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video).",
             "properties": {
               "link": {
                 "type": "string",
@@ -22328,7 +22471,62 @@
               },
               "is_ai_generated": {
                 "type": "boolean",
-                "description": "Shows the AI info label on the reel. Reels only."
+                "description": "Shows the AI info label on the reel, or on the videos of a story. Reels and story only."
+              },
+              "call_to_action": {
+                "type": "string",
+                "enum": ["LEARN_MORE", "SIGN_UP", "DOWNLOAD", "BOOK_TRAVEL", "WATCH_MORE"],
+                "description": "Button of a link post. It opens `link`, which is required. Feed only."
+              },
+              "link_cards": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 5,
+                "description": "Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["link", "image_url"],
+                  "properties": {
+                    "link": {
+                      "type": "string",
+                      "format": "uri",
+                      "maxLength": 2048
+                    },
+                    "image_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "maxLength": 2048,
+                      "description": "Public https URL of the card image. Square, from 458 x 458 pixels, looks best."
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "description": "The network usually cuts it after 35 characters."
+                    }
+                  }
+                }
+              },
+              "targeting": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only.",
+                "properties": {
+                  "countries": {
+                    "type": "array",
+                    "maxItems": 25,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "description": "ISO 3166-1 alpha-2 codes, such as BR."
+                  },
+                  "age_min": {
+                    "type": "integer",
+                    "enum": [13, 15, 18, 21, 25]
+                  }
+                }
               }
             }
           },
@@ -25080,7 +25278,7 @@
         }
       },
       "AdsValidationError": {
-        "description": "The request was refused before reaching the integration: an invalid field (`validation_error`, with `errors` and `supported_values`), the `Idempotency-Key` missing or reused, the connection expired (`ads_connection_expired`) or outside the ads integrations (`ads_unsupported_integration`), a live listing of ad groups or ads on ChatGPT Ads without its parent (`ads_parent_required`: send `campaign_id` or `adset_id`, with `source=external`), or a create refused because the ChatGPT Ads account cannot deliver (`ads_account_not_ready`: brand review rejected or account suspended). A ChatGPT Ads budget below the account's minimum answers `budget_below_minimum`, with the minimum in the message. ChatGPT Ads also refuses, before writing, a fixed bid without its amount (`bid_required`), a bid strategy the campaign or the ad group does not take (`bid_strategy_mismatch`: maximize clicks outside a Traffic campaign with a daily budget, or sent with an amount), anything created under an archived campaign or ad group (`parent_archived`), and what the account's key has no permission or feature for (`chatgpt_ads_forbidden`). An ad group or an ad under a campaign that is neither Traffic nor Reach answers `ads_unsupported_operation`. On LinkedIn Ads, an ad for an existing ad set is checked against that ad set: another format than the one it runs answers `ad_format_mismatch`, with the ad set's `ad_format`, and a missing `link_url` on a Website visit ad set answers `landing_page_required`. A business refusal from the integration itself can also arrive as 422, with `integration_error`.",
+        "description": "The request was refused before reaching the integration: an invalid field (`validation_error`, with `errors` and `supported_values`), the `Idempotency-Key` missing or reused, the connection expired (`ads_connection_expired`), revoked (`integration_revoked`) or outside the ads integrations (`ads_unsupported_integration`), a live listing of ad groups or ads on ChatGPT Ads without its parent (`ads_parent_required`: send `campaign_id` or `adset_id`, with `source=external`), or a create refused because the ChatGPT Ads account cannot deliver (`ads_account_not_ready`: brand review rejected or account suspended). A ChatGPT Ads budget below the account's minimum answers `budget_below_minimum`, with the minimum in the message. ChatGPT Ads also refuses, before writing, a fixed bid without its amount (`bid_required`), a bid strategy the campaign or the ad group does not take (`bid_strategy_mismatch`: maximize clicks outside a Traffic campaign with a daily budget, or sent with an amount), anything created under an archived campaign or ad group (`parent_archived`), and what the account's key has no permission or feature for (`chatgpt_ads_forbidden`). An ad group or an ad under a campaign that is neither Traffic nor Reach answers `ads_unsupported_operation`. On LinkedIn Ads, an ad for an existing ad set is checked against that ad set: another format than the one it runs answers `ad_format_mismatch`, with the ad set's `ad_format`, and a missing `link_url` on a Website visit ad set answers `landing_page_required`. A business refusal from the integration itself can also arrive as 422, with `integration_error`.",
         "content": {
           "application/json": {
             "schema": {

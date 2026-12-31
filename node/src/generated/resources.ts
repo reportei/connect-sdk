@@ -503,9 +503,20 @@ export class CustomerIntegrations extends APIResource {
   }
 
   /**
+   * Removes a customer connection from your server
+   *
+   * Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.
+   *
+   * DELETE /customers/integrations/{uuid}
+   */
+  removeCustomerIntegration(uuid: string | number, options?: RequestOptions): APIPromise<SuccessMessage> {
+    return this._client.request<SuccessMessage>({ method: "DELETE", path: "/customers/integrations/{uuid}", query: [], body: null, idempotency: null, auth: true, customerToken: true }, { "uuid": uuid }, undefined, options);
+  }
+
+  /**
    * Changes a connection's status
    *
-   * Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.
+   * Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.
    *
    * POST /customer-integrations/{uuid}/update-status
    */
@@ -530,12 +541,12 @@ export class Metrics extends APIResource {
   /**
    * The metrics a platform offers
    *
-   * A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+   * A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
    *
    * GET /metrics/{integration_slug}
    */
   listMetricDefinitions(integrationSlug: string | number, params?: ListMetricDefinitionsParams, options?: RequestOptions): APIPromise<ListMetricDefinitionsResponse> {
-    return this._client.request<ListMetricDefinitionsResponse>({ method: "GET", path: "/metrics/{integration_slug}", query: ["language"], body: null, idempotency: null, auth: true, customerToken: false }, { "integration_slug": integrationSlug }, params, options);
+    return this._client.request<ListMetricDefinitionsResponse>({ method: "GET", path: "/metrics/{integration_slug}", query: ["language", "recommended"], body: null, idempotency: null, auth: true, customerToken: false }, { "integration_slug": integrationSlug }, params, options);
   }
 
   /**

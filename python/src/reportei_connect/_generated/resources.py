@@ -266,9 +266,10 @@ _OP_LIST_CUSTOMER_INTEGRATIONS = OperationSpec("GET", "/customer-integrations", 
 _PAGES_LIST_CUSTOMER_INTEGRATIONS = Pagination("page")
 _OP_GET_CUSTOMER_INTEGRATION = OperationSpec("GET", "/customer-integrations/{uuid}", query=(), body=None, idempotency=None, auth=True, customer_token=True)
 _OP_DELETE_CUSTOMER_INTEGRATION = OperationSpec("DELETE", "/customer-integrations/{uuid}", query=("session_id",), body=None, idempotency=None, auth=False, customer_token=False)
+_OP_REMOVE_CUSTOMER_INTEGRATION = OperationSpec("DELETE", "/customers/integrations/{uuid}", query=(), body=None, idempotency=None, auth=True, customer_token=True)
 _OP_UPDATE_CUSTOMER_INTEGRATION_STATUS = OperationSpec("POST", "/customer-integrations/{uuid}/update-status", query=(), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_CREATE_SHARED_INTEGRATION_SESSION = OperationSpec("POST", "/customer-integrations/session-shared", query=(), body="json", idempotency=None, auth=True, customer_token=True)
-_OP_LIST_METRIC_DEFINITIONS = OperationSpec("GET", "/metrics/{integration_slug}", query=("language",), body=None, idempotency=None, auth=True, customer_token=False)
+_OP_LIST_METRIC_DEFINITIONS = OperationSpec("GET", "/metrics/{integration_slug}", query=("language", "recommended"), body=None, idempotency=None, auth=True, customer_token=False)
 _OP_GET_METRICS = OperationSpec("POST", "/metrics/get-data", query=(), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_GET_METRICS_ASYNC = OperationSpec("POST", "/metrics/get-data-async", query=(), body="json", idempotency=None, auth=True, customer_token=True)
 _OP_LIST_MERCHANT_ADS_CAMPAIGNS = OperationSpec("GET", "/merchants/ads/campaigns", query=("customer", "customer_integration", "status", "effective_status", "include_deleted", "page", "per_page", "refresh"), body=None, idempotency=None, auth=True, customer_token=False)
@@ -732,6 +733,21 @@ class CustomerIntegrationsResourceWithResponse(SyncAPIResource):
         """
         return self._client._request(_OP_DELETE_CUSTOMER_INTEGRATION, {"uuid": uuid}, params, request_options)
 
+    def remove_customer_integration(
+        self,
+        uuid: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[SuccessMessage]:
+        """Removes a customer connection from your server
+
+        Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.
+
+        DELETE /customers/integrations/{uuid}
+        """
+        return self._client._request(_OP_REMOVE_CUSTOMER_INTEGRATION, {"uuid": uuid}, {}, request_options)
+
     def update_customer_integration_status(
         self,
         uuid: Union[str, int],
@@ -742,7 +758,7 @@ class CustomerIntegrationsResourceWithResponse(SyncAPIResource):
     ) -> APIResponse[UpdateCustomerIntegrationStatusResponse]:
         """Changes a connection's status
 
-        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.
+        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.
 
         POST /customer-integrations/{uuid}/update-status
         """
@@ -776,7 +792,7 @@ class MetricsResourceWithResponse(SyncAPIResource):
     ) -> APIResponse[ListMetricDefinitionsResponse]:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
@@ -2716,6 +2732,21 @@ class CustomerIntegrationsResource(SyncAPIResource):
         """
         return cast(SuccessMessage, self._client._request(_OP_DELETE_CUSTOMER_INTEGRATION, {"uuid": uuid}, params, request_options).data)
 
+    def remove_customer_integration(
+        self,
+        uuid: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> SuccessMessage:
+        """Removes a customer connection from your server
+
+        Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.
+
+        DELETE /customers/integrations/{uuid}
+        """
+        return cast(SuccessMessage, self._client._request(_OP_REMOVE_CUSTOMER_INTEGRATION, {"uuid": uuid}, {}, request_options).data)
+
     def update_customer_integration_status(
         self,
         uuid: Union[str, int],
@@ -2726,7 +2757,7 @@ class CustomerIntegrationsResource(SyncAPIResource):
     ) -> UpdateCustomerIntegrationStatusResponse:
         """Changes a connection's status
 
-        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.
+        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.
 
         POST /customer-integrations/{uuid}/update-status
         """
@@ -2765,7 +2796,7 @@ class MetricsResource(SyncAPIResource):
     ) -> ListMetricDefinitionsResponse:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
@@ -4890,6 +4921,21 @@ class AsyncCustomerIntegrationsResourceWithResponse(AsyncAPIResource):
         """
         return await self._client._request(_OP_DELETE_CUSTOMER_INTEGRATION, {"uuid": uuid}, params, request_options)
 
+    async def remove_customer_integration(
+        self,
+        uuid: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[SuccessMessage]:
+        """Removes a customer connection from your server
+
+        Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.
+
+        DELETE /customers/integrations/{uuid}
+        """
+        return await self._client._request(_OP_REMOVE_CUSTOMER_INTEGRATION, {"uuid": uuid}, {}, request_options)
+
     async def update_customer_integration_status(
         self,
         uuid: Union[str, int],
@@ -4900,7 +4946,7 @@ class AsyncCustomerIntegrationsResourceWithResponse(AsyncAPIResource):
     ) -> APIResponse[UpdateCustomerIntegrationStatusResponse]:
         """Changes a connection's status
 
-        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.
+        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.
 
         POST /customer-integrations/{uuid}/update-status
         """
@@ -4934,7 +4980,7 @@ class AsyncMetricsResourceWithResponse(AsyncAPIResource):
     ) -> APIResponse[ListMetricDefinitionsResponse]:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
@@ -6874,6 +6920,21 @@ class AsyncCustomerIntegrationsResource(AsyncAPIResource):
         """
         return cast(SuccessMessage, (await self._client._request(_OP_DELETE_CUSTOMER_INTEGRATION, {"uuid": uuid}, params, request_options)).data)
 
+    async def remove_customer_integration(
+        self,
+        uuid: Union[str, int],
+        /,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> SuccessMessage:
+        """Removes a customer connection from your server
+
+        Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.
+
+        DELETE /customers/integrations/{uuid}
+        """
+        return cast(SuccessMessage, (await self._client._request(_OP_REMOVE_CUSTOMER_INTEGRATION, {"uuid": uuid}, {}, request_options)).data)
+
     async def update_customer_integration_status(
         self,
         uuid: Union[str, int],
@@ -6884,7 +6945,7 @@ class AsyncCustomerIntegrationsResource(AsyncAPIResource):
     ) -> UpdateCustomerIntegrationStatusResponse:
         """Changes a connection's status
 
-        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.
+        Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.
 
         POST /customer-integrations/{uuid}/update-status
         """
@@ -6923,7 +6984,7 @@ class AsyncMetricsResource(AsyncAPIResource):
     ) -> ListMetricDefinitionsResponse:
         """The metrics a platform offers
 
-        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+        A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 
         GET /metrics/{integration_slug}
         """
