@@ -833,7 +833,7 @@ export interface AdsDuplicateRequest {
 /** The ads module's single error envelope. Branch on `error_code`, never on the message. */
 export interface AdsError {
   message: string;
-  /** `validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_lost_answer_ambiguous`,… */
+  /** `validation_error`, `forbidden`, `idempotency_key_required`, `idempotency_key_invalid`, `idempotency_key_reused`, `operation_in_progress`, `budget_level_mismatch`, `boosted_creative_not_replaceable`, `asset_feed_creative_not_replaceable`, `ads_connection_expired`, `integration_revoked`, `ads_unsupported_integration`, `ads_object_not_found`, `ads_video_not_ready`, `ads_video_upload_timeout`, `ads_… */
   error_code: string;
   /** Only in `validation_error`: field → messages. */
   errors?: Record<string, string[]>;
@@ -841,7 +841,7 @@ export interface AdsError {
   supported_values?: Record<string, string[]>;
   /** The integration's raw error, when the refusal came from it. */
   integration_error?: AdsErrorIntegrationError | null;
-  /** In `ads_connection_expired`: the connection's new status. */
+  /** In `ads_connection_expired`: the connection's new status. In `integration_revoked`: `revoked`. */
   integration_status?: string;
   /** What the operation created and **couldn't** undo, for you to remove. Everything is created paused, so it doesn't spend. */
   created?: AdsErrorCreatedItem[];
@@ -1886,7 +1886,7 @@ export interface CreatePostParams {
   media?: CreatePostParamsMediaItem[];
   /** Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`. */
   instagram?: CreatePostParamsInstagram;
-  /** Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`. */
+  /** Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video). */
   facebook?: CreatePostParamsFacebook;
   /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`… */
   threads?: CreatePostParamsThreads;
@@ -1902,13 +1902,34 @@ export interface CreatePostParams {
   google_my_business?: CreatePostParamsGoogleMyBusiness;
 }
 
-/** Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`. */
+/** Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video). */
 export interface CreatePostParamsFacebook {
   link?: string;
   title?: string;
   cover_url?: string;
-  /** Shows the AI info label on the reel. Reels only. */
+  /** Shows the AI info label on the reel, or on the videos of a story. Reels and story only. */
   is_ai_generated?: boolean;
+  /** Button of a link post. It opens `link`, which is required. Feed only. */
+  call_to_action?: "LEARN_MORE" | "SIGN_UP" | "DOWNLOAD" | "BOOK_TRAVEL" | "WATCH_MORE";
+  /** Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only. */
+  link_cards?: CreatePostParamsFacebookLinkCardsItem[];
+  /** Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only. */
+  targeting?: CreatePostParamsFacebookTargeting;
+}
+
+export interface CreatePostParamsFacebookLinkCardsItem {
+  link: string;
+  /** Public https URL of the card image. Square, from 458 x 458 pixels, looks best. */
+  image_url: string;
+  /** The network usually cuts it after 35 characters. */
+  title?: string;
+}
+
+/** Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only. */
+export interface CreatePostParamsFacebookTargeting {
+  /** ISO 3166-1 alpha-2 codes, such as BR. */
+  countries?: string[];
+  age_min?: number;
 }
 
 /** Google Business Profile options. The fields depend on `topic_type`. */
@@ -2345,6 +2366,8 @@ export interface CustomerWithIntegrationsAndToolkitsIntegrationsItem {
   name: string;
   slug: string | null;
   status: IntegrationStatus;
+  /** When you last changed this connection from `active` to another status. It stays set after the connection is active again, and is null if you never did. */
+  deactivated_at: string | null;
   icon: CustomerWithIntegrationsAndToolkitsIntegrationsItemIcon | null;
 }
 
@@ -2913,7 +2936,7 @@ export interface IntegrationSessionRequestSourceIdsItem {
   source_id: string;
 }
 
-/** Only `active` produces metrics. `expired` and `revoked` require the customer to reauthorize through a new session. */
+/** Only `active` is meant for use. `expired` is refused by metrics, posts and live ads calls, even if the access still works, until the customer reauthorizes through a new session. `revoked` is refused by every call that uses the connection, until it is set back to `active` or the customer reauthorizes. */
 export type IntegrationStatus = "active" | "expired" | "revoked" | "synchronizing" | "synchronization_error";
 
 export interface ListAdsAdsetsParams {
@@ -3387,6 +3410,8 @@ export interface ListMerchantToolExecutionsResponse {
 export interface ListMetricDefinitionsParams {
   /** Language of `references` and of the `label` values in `meta.setup`. Does not change any key. */
   language?: "en" | "pt_br" | "es" | "fr" | "it" | "de";
+  /** `true` for only the main metrics of the platform, most relevant first, `false` for only the others. `1` and `0` are accepted too. Without it, the whole catalog is listed. A platform without main metrics answers an empty list with `true`: choose from the whole catalog then. */
+  recommended?: boolean;
 }
 
 export interface ListMetricDefinitionsResponse {
@@ -3927,6 +3952,8 @@ export interface MetricDefinition {
   metrics: string[];
   /** The default breakdown. Tables bring `{"field": ...}` objects; send them as they came. Any key from `meta.setup.dimensions` can replace them. */
   dimensions: Array<string | MetricDefinitionDimensionsItemVariant2>;
+  /** Whether this is one of the main metrics of the platform, the ones `recommended=true` returns. */
+  recommended: boolean;
   /** How the metric presents itself to a person, in the requested language. */
   references: MetricDefinitionReferences;
 }
@@ -3996,10 +4023,12 @@ export interface MetricsRequest {
 /** The other 422 envelope, used by the metrics endpoints' refusals. */
 export interface MetricsValidationError {
   message: string;
-  /** Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`. */
+  /** Stable identifier of the refusal: `validation_error`, `integration_expired` (expired connection), `integration_revoked` (revoked connection), `trial_history_limit`, `trial_metrics_limit` and, on the async request, `metrics_webhook_not_configured` or `metrics_webhook_not_registered`. */
   error_code: string;
   /** Context of the refusal. For an expired connection, carries `integration_status`. */
   extra?: Record<string, unknown> | null;
+  /** Only on `integration_revoked`: the connection's status. */
+  integration_status?: string;
   /** Only on `trial_history_limit` and `trial_metrics_limit`: the plan whose limit refused the request. */
   plan?: "trial" | "free";
   /** Only on `trial_history_limit`: how many days back the plan reads. */
@@ -4117,7 +4146,7 @@ export interface PostsCreateRequest {
   media?: PostsCreateRequestMediaItem[];
   /** Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`. */
   instagram?: PostsCreateRequestInstagram;
-  /** Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`. */
+  /** Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video). */
   facebook?: PostsCreateRequestFacebook;
   /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`… */
   threads?: PostsCreateRequestThreads;
@@ -4133,13 +4162,34 @@ export interface PostsCreateRequest {
   google_my_business?: PostsCreateRequestGoogleMyBusiness;
 }
 
-/** Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`. */
+/** Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video). */
 export interface PostsCreateRequestFacebook {
   link?: string;
   title?: string;
   cover_url?: string;
-  /** Shows the AI info label on the reel. Reels only. */
+  /** Shows the AI info label on the reel, or on the videos of a story. Reels and story only. */
   is_ai_generated?: boolean;
+  /** Button of a link post. It opens `link`, which is required. Feed only. */
+  call_to_action?: "LEARN_MORE" | "SIGN_UP" | "DOWNLOAD" | "BOOK_TRAVEL" | "WATCH_MORE";
+  /** Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only. */
+  link_cards?: PostsCreateRequestFacebookLinkCardsItem[];
+  /** Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only. */
+  targeting?: PostsCreateRequestFacebookTargeting;
+}
+
+export interface PostsCreateRequestFacebookLinkCardsItem {
+  link: string;
+  /** Public https URL of the card image. Square, from 458 x 458 pixels, looks best. */
+  image_url: string;
+  /** The network usually cuts it after 35 characters. */
+  title?: string;
+}
+
+/** Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only. */
+export interface PostsCreateRequestFacebookTargeting {
+  /** ISO 3166-1 alpha-2 codes, such as BR. */
+  countries?: string[];
+  age_min?: number;
 }
 
 /** Google Business Profile options. The fields depend on `topic_type`. */
@@ -4399,7 +4449,7 @@ export interface PostsPost {
   media: PostsMedia[];
   /** Instagram options (`instagram` and `instagram_business`). Feed: `collaborators`, `location_id`, `first_comment`, `comments_disabled`. Reels: the feed ones plus `share_to_feed`, `cover_url`, `audio_id`, `audio_volume`, `video_volume`, `trial_graduation_strategy`. Story: `collaborators`. */
   instagram?: PostsPostInstagram | null;
-  /** Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`. */
+  /** Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video). */
   facebook?: PostsPostFacebook | null;
   /** Threads options, feed only. `link_attachment` goes on a text-only post. A ghost post (`is_ghost_post`) is a text-only post the network archives after 24 hours: it takes no media and none of the other options except `first_comment` and `text_entities`. A post has at most 5 unique links, counting the ones in the caption, `link_attachment` and `text_attachment.link_attachment_url`. `poll_attachment`… */
   threads?: PostsPostThreads | null;
@@ -4417,13 +4467,34 @@ export interface PostsPost {
   google_my_business?: PostsPostGoogleMyBusiness | null;
 }
 
-/** Facebook (Page) options. Feed: `link` (a post with a link carries no media). Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks) and `is_ai_generated`. */
+/** Facebook (Page) options. Feed: `link` (a post with a link carries no media), `call_to_action` (needs `link`), `link_cards` (instead of `link` and media) and `targeting`. Reels: `title`, `cover_url` (cover; if the network refuses the image, the reel goes out with the cover it picks), `is_ai_generated` and `targeting`. Story: `is_ai_generated` (needs a video). */
 export interface PostsPostFacebook {
   link?: string;
   title?: string;
   cover_url?: string;
-  /** Shows the AI info label on the reel. Reels only. */
+  /** Shows the AI info label on the reel, or on the videos of a story. Reels and story only. */
   is_ai_generated?: boolean;
+  /** Button of a link post. It opens `link`, which is required. Feed only. */
+  call_to_action?: "LEARN_MORE" | "SIGN_UP" | "DOWNLOAD" | "BOOK_TRAVEL" | "WATCH_MORE";
+  /** Carousel of links, in order. It does not go with media, `link` or `call_to_action`. Feed only. */
+  link_cards?: PostsPostFacebookLinkCardsItem[];
+  /** Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only. */
+  targeting?: PostsPostFacebookTargeting;
+}
+
+export interface PostsPostFacebookLinkCardsItem {
+  link: string;
+  /** Public https URL of the card image. Square, from 458 x 458 pixels, looks best. */
+  image_url: string;
+  /** The network usually cuts it after 35 characters. */
+  title?: string;
+}
+
+/** Who can see the post. Everyone else, including people without a Facebook login, does not see it. Feed and reels only. */
+export interface PostsPostFacebookTargeting {
+  /** ISO 3166-1 alpha-2 codes, such as BR. */
+  countries?: string[];
+  age_min?: number;
 }
 
 /** Google Business Profile options sent on creation, without the empty fields. */

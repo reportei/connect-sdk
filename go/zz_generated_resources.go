@@ -372,9 +372,22 @@ func (s *CustomerIntegrationsService) DeleteCustomerIntegration(ctx context.Cont
 	return &out, nil
 }
 
+// RemoveCustomerIntegration: Removes a customer connection from your server
+//
+// Removes the connection for good, with the merchant key and the customer token, without an integration session. The connection must belong to the `x-customer-token`'s customer. Revoking or removing a connection doesn't take it off billing automatically: the period it was used is charged, and the lower price applies from the next renewal.
+//
+// DELETE /customers/integrations/{uuid}
+func (s *CustomerIntegrationsService) RemoveCustomerIntegration(ctx context.Context, uuid string, opts ...Option) (*SuccessMessage, error) {
+	var out SuccessMessage
+	if err := s.client.do(ctx, &operation{method: "DELETE", path: "/customers/integrations/{uuid}", body: "", idempotency: "", auth: true, customerToken: true}, map[string]string{"uuid": uuid}, nil, nil, nil, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // UpdateCustomerIntegrationStatus: Changes a connection's status
 //
-// Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side.
+// Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you already know, for example, that your customer revoked access on the network side, or to pause a connection you don't want to use for now.
 //
 // POST /customer-integrations/{uuid}/update-status
 func (s *CustomerIntegrationsService) UpdateCustomerIntegrationStatus(ctx context.Context, uuid string, params *UpdateCustomerIntegrationStatusParams, opts ...Option) (*UpdateCustomerIntegrationStatusResponse, error) {
@@ -405,7 +418,7 @@ type MetricsService struct {
 
 // ListMetricDefinitions: The metrics a platform offers
 //
-// A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
+// A platform's catalog: every available `reference_key`, with its default `component`, `metrics`, and `dimensions`. **Each item in `data` is already a valid MetricRequestItem**: copy it into `metrics[]` of `/metrics/get-data` and the query works. A platform can have hundreds of items: start with `recommended=true`, which returns only the main ones, in the order of Reportei's default report for that platform. To request a different value or breakdown, swap `metrics`/`dimensions` for keys from `meta.setup`.
 //
 // GET /metrics/{integration_slug}
 func (s *MetricsService) ListMetricDefinitions(ctx context.Context, integrationSlug string, params *ListMetricDefinitionsParams, opts ...Option) (*ListMetricDefinitionsResponse, error) {

@@ -90,7 +90,17 @@ final class Posts extends ApiResource
      *             link?: string,
      *             title?: string,
      *             cover_url?: string,
-     *             is_ai_generated?: bool
+     *             is_ai_generated?: bool,
+     *             call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *             link_cards?: list<array{
+     *                 link: string,
+     *                 image_url: string,
+     *                 title?: string
+     *             }>,
+     *             targeting?: array{
+     *                 countries?: list<string>,
+     *                 age_min?: int
+     *             }
      *         }|null,
      *         threads?: array{
      *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
@@ -286,7 +296,17 @@ final class Posts extends ApiResource
      *         link?: string,
      *         title?: string,
      *         cover_url?: string,
-     *         is_ai_generated?: bool
+     *         is_ai_generated?: bool,
+     *         call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *         link_cards?: list<array{
+     *             link: string,
+     *             image_url: string,
+     *             title?: string
+     *         }>,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int
+     *         }
      *     }|null,
      *     threads?: array{
      *         reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
@@ -473,7 +493,17 @@ final class Posts extends ApiResource
      *             link?: string,
      *             title?: string,
      *             cover_url?: string,
-     *             is_ai_generated?: bool
+     *             is_ai_generated?: bool,
+     *             call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *             link_cards?: list<array{
+     *                 link: string,
+     *                 image_url: string,
+     *                 title?: string
+     *             }>,
+     *             targeting?: array{
+     *                 countries?: list<string>,
+     *                 age_min?: int
+     *             }
      *         }|null,
      *         threads?: array{
      *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
@@ -668,7 +698,17 @@ final class Posts extends ApiResource
      *         link?: string,
      *         title?: string,
      *         cover_url?: string,
-     *         is_ai_generated?: bool
+     *         is_ai_generated?: bool,
+     *         call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *         link_cards?: list<array{
+     *             link: string,
+     *             image_url: string,
+     *             title?: string
+     *         }>,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int
+     *         }
      *     }|null,
      *     threads?: array{
      *         reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
@@ -825,7 +865,17 @@ final class Posts extends ApiResource
      *         link?: string,
      *         title?: string,
      *         cover_url?: string,
-     *         is_ai_generated?: bool
+     *         is_ai_generated?: bool,
+     *         call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *         link_cards?: list<array{
+     *             link: string,
+     *             image_url: string,
+     *             title?: string
+     *         }>,
+     *         targeting?: array{
+     *             countries?: list<string>,
+     *             age_min?: int
+     *         }
      *     },
      *     threads?: array{
      *         reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
@@ -985,7 +1035,17 @@ final class Posts extends ApiResource
      *             link?: string,
      *             title?: string,
      *             cover_url?: string,
-     *             is_ai_generated?: bool
+     *             is_ai_generated?: bool,
+     *             call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *             link_cards?: list<array{
+     *                 link: string,
+     *                 image_url: string,
+     *                 title?: string
+     *             }>,
+     *             targeting?: array{
+     *                 countries?: list<string>,
+     *                 age_min?: int
+     *             }
      *         }|null,
      *         threads?: array{
      *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',
@@ -1168,7 +1228,17 @@ final class Posts extends ApiResource
      *             link?: string,
      *             title?: string,
      *             cover_url?: string,
-     *             is_ai_generated?: bool
+     *             is_ai_generated?: bool,
+     *             call_to_action?: 'LEARN_MORE'|'SIGN_UP'|'DOWNLOAD'|'BOOK_TRAVEL'|'WATCH_MORE',
+     *             link_cards?: list<array{
+     *                 link: string,
+     *                 image_url: string,
+     *                 title?: string
+     *             }>,
+     *             targeting?: array{
+     *                 countries?: list<string>,
+     *                 age_min?: int
+     *             }
      *         }|null,
      *         threads?: array{
      *             reply_control?: 'everyone'|'accounts_you_follow'|'mentioned_only'|'parent_post_author_only'|'followers_only',

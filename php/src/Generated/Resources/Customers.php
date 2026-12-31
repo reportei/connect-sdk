@@ -354,6 +354,7 @@ final class Customers extends ApiResource
      *             name: string,
      *             slug: string|null,
      *             status: 'active'|'expired'|'revoked'|'synchronizing'|'synchronization_error',
+     *             deactivated_at: string|null,
      *             icon: array{
      *                 name?: string,
      *                 color?: string

@@ -329,10 +329,39 @@ final class CustomerIntegrations extends ApiResource
     }
 
     /**
+     * Removes a customer connection from your server
+     *
+     * Removes the connection for good, with the merchant key and the customer token, without an
+     * integration session. The connection must belong to the `x-customer-token`'s customer. Revoking
+     * or removing a connection doesn't take it off billing automatically: the period it was used is
+     * charged, and the lower price applies from the next renewal.
+     *
+     * DELETE /customers/integrations/{uuid}
+     *
+     * @param array{idempotencyKey?: string, customerToken?: string, locale?: string, timeout?: float, maxRetries?: int, headers?: array<string, string>} $options
+     * @return array{
+     *     success: bool,
+     *     message: string
+     * } SuccessMessage.
+     *
+     * @throws \Reportei\Connect\Exceptions\ApiException
+     */
+    public function removeCustomerIntegration(string|int $uuid, array $options = []): mixed
+    {
+        return $this->request(
+            ['method' => 'DELETE', 'path' => '/customers/integrations/{uuid}', 'query' => [], 'body' => null, 'files' => [], 'idempotency' => null, 'auth' => true, 'customerToken' => true],
+            ['uuid' => $uuid],
+            [],
+            $options,
+        );
+    }
+
+    /**
      * Changes a connection's status
      *
      * Marks the connection as active, expired, or revoked. Use it to reflect in Connect something you
-     * already know, for example, that your customer revoked access on the network side.
+     * already know, for example, that your customer revoked access on the network side, or to pause a
+     * connection you don't want to use for now.
      *
      * POST /customer-integrations/{uuid}/update-status
      *
